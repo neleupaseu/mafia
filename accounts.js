@@ -35,7 +35,7 @@ var MafiaAccounts = (function (Roles, Texts) {
     if (store.all().some(function (a) { return a.id.toLowerCase() === id.toLowerCase(); })) err('acct_taken');
     nick = checkNick(store, nick, null);
     var salt = rand();
-    var acc = { id: id, nick: nick, nickChanges: 0, xp: 0, coins: 0, games: 0, wins: 0, survived: 0, owned: [], inv: {}, title: '', nickFx: '', bg: '', exec: '', hat: '', outfit: '', base: '', scene: '', joined: now, last: '', pwHash: pwHash(sha, salt, pw), salt: salt, tokens: [] };
+    var acc = { id: id, nick: nick, nickChanges: 0, xp: 0, createdAt: Date.now(), coins: 0, games: 0, wins: 0, survived: 0, owned: [], inv: {}, title: '', nickFx: '', bg: '', exec: '', hat: '', outfit: '', base: '', scene: '', joined: now, last: '', pwHash: pwHash(sha, salt, pw), salt: salt, tokens: [] };
     var tk = issue(acc, sha, rand);
     store.put(acc);
     return { token: tk, account: pub(acc, store) };
@@ -78,7 +78,7 @@ var MafiaAccounts = (function (Roles, Texts) {
     var h = sha('tk:' + token); acc.tokens = acc.tokens.filter(function (x) { return x !== h; }); store.put(acc);
   }
   // 남에게 보여도 되는 것만
-  var KINDS = ['title', 'nickFx', 'bg', 'exec', 'hat', 'outfit', 'base', 'scene', 'will'];   // exec: 시간 안에 고르지 않았을 때 쓸 기본 처형 방식
+  var KINDS = ['title', 'nickFx', 'bg', 'exec', 'hat', 'outfit', 'base', 'scene', 'will', 'pet'];   // exec: 시간 안에 고르지 않았을 때 쓸 기본 처형 방식
   // 본인에게만 (아이디 포함)
   // 레벨: 판, 승리, 생존으로 쌓는 경험치 (나중에 따로 저장할 때까지 임시 계산)
   // 경험치 = 판이 끝나서 받은 재화 (미션 보상, 그 밖에 판 밖에서 받은 재화는 빼고). xp 칸이 없던 예전 계정은 판, 승리, 생존으로 한 번 환산
@@ -89,7 +89,7 @@ var MafiaAccounts = (function (Roles, Texts) {
     while (xp >= need) { xp -= need; lv++; need = 60 + (lv - 1) * 40; }
     return { level: lv, xp: xp, xpNext: need };
   }
-  function pub(a, store) { var L = level(a); return { level: L.level, xp: L.xp, xpNext: L.xpNext, hat: a.hat || '', outfit: a.outfit || '', base: a.base || '', scene: a.scene || '', will: a.will || '', id: a.id, nick: a.nick || a.id, nickFree: Math.max(0, FREE_NICK_CHANGES - (+a.nickChanges || 0)), inv: (function (o) { var r = {}; Object.keys(o || {}).forEach(function (k) { var v = Math.max(0, Math.floor(+o[k] || 0)); if (v) r[k] = v; }); return r; })(a.inv), admin: isAdmin(store, a) || undefined, coins: a.coins, games: a.games, wins: a.wins, survived: a.survived, owned: (a.owned || []).slice(), title: a.title || '', nickFx: a.nickFx || '', bg: a.bg || '', exec: a.exec || '' }; }
+  function pub(a, store) { var L = level(a); return { level: L.level, xp: L.xp, xpNext: L.xpNext, hat: a.hat || '', outfit: a.outfit || '', base: a.base || '', scene: a.scene || '', will: a.will || '', pet: a.pet || '', id: a.id, nick: a.nick || a.id, nickFree: Math.max(0, FREE_NICK_CHANGES - (+a.nickChanges || 0)), inv: (function (o) { var r = {}; Object.keys(o || {}).forEach(function (k) { var v = Math.max(0, Math.floor(+o[k] || 0)); if (v) r[k] = v; }); return r; })(a.inv), admin: isAdmin(store, a) || undefined, coins: a.coins, games: a.games, wins: a.wins, survived: a.survived, owned: (a.owned || []).slice(), title: a.title || '', nickFx: a.nickFx || '', bg: a.bg || '', exec: a.exec || '' }; }
   function item(id) { return Texts.SHOP.filter(function (x) { return x.id === id; })[0] || null; }
   function buy(store, acc, itemId) {
     var it = item(itemId); if (!it) err('shop_item');
@@ -349,4 +349,59 @@ var MafiaBugs = (function () {
   return { ST: ST, add: add, list: list, bundle: bundle, parse: parse, attach: attach, setStatus: setStatus };
 })();
 MafiaAccounts.Bugs = MafiaBugs;
+
+/* 우편 (서버와 데모가 함께 쓰는 규칙)
+ * 우편 저장소 = { all(), add(우편) }. 우편: { no, at(글자 시각), atMs, to: '*'(모두) 또는 '아이디,아이디', from, title, body, coins }
+ * 받는 사람마다의 상태는 계정의 mailSt: { 번호: 'r' 읽음 | 'c' 첨부 받음 | 'd' 지움 }
+ * 모두에게 보낸 우편은 보낸 때 이미 가입해 있던 계정만 받는다 (createdAt 이 없는 예전 계정은 받음)
+ */
+var MafiaMail = (function () {
+  var MAX_TITLE = 60, MAX_BODY = 2000, MAX_COINS = 100000;
+  function err(code) { var e = new Error(code); e.code = code; throw e; }
+  function clean(t, n) { return String(t == null ? '' : t).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n); }
+  function st(acc) { if (!acc.mailSt || typeof acc.mailSt !== 'object') acc.mailSt = {}; return acc.mailSt; }
+  function forMe(m, acc) {
+    if (m.to === '*') return !acc.createdAt || !m.atMs || +acc.createdAt <= +m.atMs;
+    return String(m.to || '').split(',').indexOf(acc.id) >= 0;
+  }
+  function mine(store, acc) { var S = st(acc); return store.all().filter(function (m) { return forMe(m, acc) && S[m.no] !== 'd'; }); }
+  function view(m, acc) { var f = st(acc)[m.no]; return { no: m.no, at: m.at, from: m.from, title: m.title, body: m.body, coins: +m.coins || 0, read: !!f, claimed: f === 'c', all: m.to === '*' }; }
+  function list(store, acc) { return mine(store, acc).sort(function (a, b) { return b.no - a.no; }).map(function (m) { return view(m, acc); }); }
+  function unread(store, acc) { var S = st(acc); return mine(store, acc).filter(function (m) { return !S[m.no]; }).length; }
+  function find(store, acc, no) { var m = mine(store, acc).filter(function (x) { return x.no === +no; })[0]; if (!m) err('mail_none'); return m; }
+  function read(store, accStore, acc, no) { var m = find(store, acc, no), S = st(acc); if (!S[m.no]) { S[m.no] = 'r'; accStore.put(acc); } return view(m, acc); }
+  function claim(store, accStore, acc, no) {
+    var m = find(store, acc, no), S = st(acc), c = +m.coins || 0;
+    if (!c) err('mail_nocoins'); if (S[m.no] === 'c') err('mail_claimed');
+    acc.coins = (+acc.coins || 0) + c; S[m.no] = 'c'; accStore.put(acc); return c;
+  }
+  // 지우기: 받지 않은 첨부 재화가 있으면 먼저 받는다 (잃지 않게)
+  function del(store, accStore, acc, no) {
+    var m = find(store, acc, no), S = st(acc), got = 0;
+    if ((+m.coins || 0) > 0 && S[m.no] !== 'c') { got = +m.coins; acc.coins = (+acc.coins || 0) + got; }
+    S[m.no] = 'd'; accStore.put(acc); return got;
+  }
+  // 관리자가 보내기: to 'all' 이면 모두, 아니면 닉네임 목록. 없는 닉네임이 있으면 보내지 않고 알려 준다
+  function send(store, accStore, from, q, nowMs, whenText) {
+    var title = clean(q.title, MAX_TITLE), body = clean(String(q.body || '').replace(/\r/g, ''), MAX_BODY), coins = Math.floor(+q.coins || 0);
+    if (title.length < 1) err('mail_title'); if (coins < 0 || coins > MAX_COINS) err('mail_coins');
+    var to = '*', n = 0, missing = [];
+    if (q.to !== 'all') {
+      var names = (Array.isArray(q.to) ? q.to : String(q.to || '').split(/[,\s]+/)).map(function (x) { return String(x).trim(); }).filter(Boolean);
+      if (!names.length) err('mail_to');
+      var ids = [];
+      names.forEach(function (nk) {
+        var a = accStore.all().filter(function (x) { return String(x.nick || x.id).toLowerCase() === nk.toLowerCase(); })[0];
+        if (a) { if (ids.indexOf(a.id) < 0) ids.push(a.id); } else missing.push(nk);
+      });
+      if (missing.length) return { sent: 0, missing: missing };
+      to = ids.join(','); n = ids.length;
+    } else n = accStore.all().length;
+    var no = store.all().reduce(function (m, x) { return Math.max(m, +x.no || 0); }, 0) + 1;
+    store.add({ no: no, at: whenText, atMs: nowMs, to: to, from: from || '운영자', title: title, body: body, coins: coins });
+    return { sent: n, missing: [], no: no };
+  }
+  return { list: list, unread: unread, read: read, claim: claim, del: del, send: send, MAX_COINS: MAX_COINS };
+})();
+MafiaAccounts.Mail = MafiaMail;
 if (typeof module !== 'undefined') module.exports = MafiaAccounts;
