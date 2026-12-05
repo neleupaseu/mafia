@@ -123,6 +123,22 @@
   .pbody { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 4px 20px 20px; }
   .rolegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
   .rolebox { background: var(--panel2); border-radius: 12px; padding: 12px 14px; } .rolebox h3 { margin: 0 0 4px; } .rolebox p { margin: 0; font-size: 14px; }
+  .profh { margin: 14px 0 4px; font-size: 16px; } .achgot { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .achchip { border: 1px solid #b4935a; color: #f5cf9c; border-radius: 999px; padding: 2px 10px; font-size: 13px; cursor: help; } .achchip.special { border-color: #a78bfa; color: #ddd6fe; } .achchip.faction, .achchip.all { border-color: #fbbf24; color: #fde68a; font-weight: 700; }
+  .achlist { list-style: none; margin: 0 0 8px; padding: 0; } .achrow { display: flex; justify-content: space-between; gap: 12px; padding: 10px 4px; border-bottom: 1px solid var(--line); opacity: .72; }
+  .achrow.ok { opacity: 1; } .achrow.ok .achmain b { color: #f5cf9c; } .achmain { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .achleft { color: #9aa1b2; margin-top: 2px; }
+  .achside { display: flex; align-items: center; gap: 10px; flex: none; } .achrw { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; } .achrw svg { width: 16px; height: 16px; }
+  .achdone { font-size: 12px; font-weight: 800; color: #15171c; background: #f5cf9c; border-radius: 999px; padding: 1px 8px; } .achprog { font-size: 13px; color: var(--muted); font-weight: 700; }
+  svg .spin { animation: spinr 12s linear infinite; } @keyframes spinr { to { transform: rotate(360deg); } }
+  svg .smokeup { animation: smokeup 6s ease-in-out infinite alternate; } @keyframes smokeup { from { transform: translateY(4px); opacity: .7; } to { transform: translateY(-8px); opacity: 1; } }
+  svg .smoke { animation: smokeup 3s ease-in-out infinite alternate; }
+  @media (prefers-reduced-motion: reduce) { svg .spin, svg .smokeup, svg .smoke { animation: none; } }
+  .stile.locked .ic { filter: grayscale(.7) brightness(.7); } .lockd { display: inline-flex; align-items: center; gap: 3px; color: #a1a1aa; } .lockd svg, .lockmsg svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 3px; } .lockmsg { color: #f5cf9c !important; }
+  .endach { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; margin: 6px 0; } .endach b { color: #f5cf9c; margin-right: 4px; }
+  .aatable { overflow: auto; max-height: 60vh; border: 1px solid var(--line); border-radius: 10px; } .aatable table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .aatable th, .aatable td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; } .aatable th { position: sticky; top: 0; background: var(--panel2); color: var(--muted); font-weight: 600; }
+  .aatable tbody tr { cursor: pointer; } .aatable tbody tr:hover, .aatable tbody tr:focus { background: rgba(224,181,74,.08); outline: none; }
+  .aahead h3 { margin: 12px 0 2px; } .aabox { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 10px; } .aabox h4 { margin: 0 0 8px; display: flex; gap: 10px; align-items: center; } .aacoin { display: inline-flex; gap: 4px; align-items: center; } .aacoin svg { width: 18px; height: 18px; }
   .htabs { display: flex; gap: 6px; padding: 0 16px 10px; flex: none; overflow-x: auto; scrollbar-width: none; } .htabs::-webkit-scrollbar { display: none; }
   .htabs button { flex: none; white-space: nowrap; border-radius: 999px; min-height: 40px; padding: 6px 14px; background: #161a20; color: var(--muted); font-weight: 700; }
   .htabs button[aria-selected="true"] { background: var(--bone); color: #15171c; }
@@ -220,7 +236,7 @@
   .tchip .tx:hover { background: var(--crimson); border-color: var(--crimson); }
   .tbtns { display: flex; gap: 8px; flex: none; } .tbtns button { white-space: nowrap; } .tsum { display: inline-flex; align-items: center; gap: 3px; } .tsum svg { width: 14px; height: 14px; }
   /* 사기 창 */
-  .buyitem { display: flex; gap: 18px; align-items: center; } .buyitem .bic { width: 120px; height: 120px; flex: none; display: grid; place-items: center; background: #0e1116; border-radius: 14px; overflow: hidden; }
+  .buyitem { display: flex; gap: 18px; align-items: center; } .buyitem .bic { position: relative; width: 120px; height: 120px; flex: none; display: grid; place-items: center; background: #0e1116; border-radius: 14px; overflow: hidden; }
   .buyitem .bic > svg, .buyitem .bic .minibg { width: 120px; height: 120px; } .buyitem .bic .willmock.mini { width: 100px; height: 100px; } .buyitem h2 { margin: 0 0 4px; } .buyitem p { margin: 0 0 8px; color: #cfcab9; }
   .bprice { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 18px; } .bprice svg { width: 20px; height: 20px; }
   /* 미션 */
@@ -239,7 +255,9 @@
   @media (max-width: 760px) { .sbar { flex-wrap: wrap; } .tbtns { width: 100%; justify-content: flex-end; } .crrows { grid-template-columns: 70px minmax(0, 1fr); padding: 16px 14px 6px; } .crhint { display: none; }
     .mis { grid-template-columns: minmax(0, 1fr) auto; } .mis .mfac { grid-column: 1 / -1; justify-self: start; } .mis .mrew { justify-self: end; } .mis .mact { grid-column: 1 / -1; justify-content: flex-end; } .stcode input { width: 130px; } }
   /* 테마 미리 보기: 로비 배경을 비워 게임 맨 뒤 효과가 보이게 */
-  body.bgpreview .hub { background: rgba(5,6,10,.28); } body.bgpreview #bgfx { opacity: .95; }
+  body.bgpreview .hub, body.hastheme .hub { background: rgba(5,6,10,.32); } body.hastheme #bgfx { opacity: .9; }
+  body.hastheme #lobby .panel { background: rgba(29,32,39,.84); backdrop-filter: blur(2px); }
+  body.bgpreview #bgfx { opacity: .95; }
   /* 상점 미리 보기: 채팅 예시, 유언 창 예시 */
   .sbanner.alt { background: #0e1116; display: flex; align-items: stretch; }
   .chatmock { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 10px 14px; width: 100%; } .cmcol { display: flex; flex-direction: column; min-width: 0; }
@@ -259,6 +277,16 @@
   .pop.m-will.wfx-gold .card, .mcard.wfx-gold, .willmock.wfx-gold { background: #15130e; color: #f6e7b8; border: 6px double #d4a640; font-family: "Nanum Myeongjo", serif; } .pop.m-will.wfx-gold .t { color: #e8c766 !important; }
   .pop.m-will.wfx-eldritch .card, .mcard.wfx-eldritch, .willmock.wfx-eldritch { background: radial-gradient(ellipse at 50% 120%, #123029, #071210 70%); color: #d9e8e3; border: 3px solid #3f7a6f; box-shadow: 0 0 36px rgba(63,122,111,.6), inset 0 0 20px rgba(63,122,111,.35); }
   .pop.m-will.wfx-eldritch .t { color: #7fd1bf !important; letter-spacing: .2em; }
+  .pop.m-will.wfx-news .card, .mcard.wfx-news, .willmock.wfx-news { background: #ece6d6; color: #1c1b18; border: 2px solid #1c1b18; border-radius: 2px; font-family: "Nanum Myeongjo", "Batang", serif; box-shadow: 4px 4px 0 #1c1b18; }
+  .pop.m-will.wfx-news .t, .pop.m-will.wfx-news .s { color: #1c1b18 !important; } .pop.m-will.wfx-news .t { border-bottom: 3px double #1c1b18; letter-spacing: .1em; }
+  .pop.m-will.wfx-ice .card, .mcard.wfx-ice, .willmock.wfx-ice { background: linear-gradient(160deg, #e0f2fe, #bae6fd 60%, #e0f2fe); color: #0c2f4a; border: 2px solid #7dd3fc; box-shadow: 0 0 26px rgba(125,211,252,.55), inset 0 0 18px rgba(255,255,255,.8); }
+  .pop.m-will.wfx-ice .t, .pop.m-will.wfx-ice .s { color: #0c2f4a !important; }
+  .pop.m-will.wfx-ash .card, .mcard.wfx-ash, .willmock.wfx-ash { background: radial-gradient(ellipse at center, #d8cfbd 55%, #8a7a62 80%, #2b2118); color: #2b2118; border: none; box-shadow: 0 0 0 3px #1a120c, 0 0 24px rgba(249,115,22,.45); }
+  .pop.m-will.wfx-ash .t, .pop.m-will.wfx-ash .s { color: #2b2118 !important; }
+  .pop.m-will.wfx-royal .card, .mcard.wfx-royal, .willmock.wfx-royal { background: linear-gradient(#2e1065, #1e0b45); color: #f5e7c0; border: 4px double #e0b54a; font-family: "Nanum Myeongjo", serif; }
+  .pop.m-will.wfx-royal .t { color: #e0b54a !important; }
+  .pop.m-will.wfx-neon .card, .mcard.wfx-neon, .willmock.wfx-neon { background: #0b0410; color: #ffd6f5; border: 2px solid #f472b6; box-shadow: 0 0 14px #f472b6, inset 0 0 14px rgba(244,114,182,.5); }
+  .pop.m-will.wfx-neon .t { color: #f9a8d4 !important; text-shadow: 0 0 8px #f472b6; }
   /* 시작 창 */
   .sthead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; background: #23272f; border-bottom: 2px solid #0c0e12; flex-wrap: wrap; }
   .sthead h2 { margin: 0; font-family: var(--disp); font-weight: 400; font-size: 30px; }
@@ -311,6 +339,8 @@
   #hNextTop.subtle, .subtle { background: transparent; border: 1px solid var(--line); color: var(--muted); font-weight: 600; }
   #hNextTop.subtle { height: 36px; }
   body, button, input, select, textarea { font-family: var(--uiFont, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif); }
+  .m.pending { opacity: .55; }
+  [data-act].wait, [data-v].wait { outline: 2px dashed var(--accent); outline-offset: 2px; }
   #game .msgs .m, #lMsgs .m { font-size: var(--chatFs, 15px); } #game .msgs .sys, #game .msgs .div, #lMsgs .sys, #lMsgs .div { font-size: var(--sysFs, 13px); }
   .prefprev { margin: 8px 0; } .msgs.prefprev .m { font-size: var(--chatFs, 15px); } .msgs.prefprev .sys, .msgs.prefprev .div { font-size: var(--sysFs, 13px); }
   .msgs .sys.log-count { font-size: calc(var(--sysFs, 13px) + 9px); font-weight: 900; color: var(--accent); border-left-color: var(--accent); }
@@ -558,6 +588,9 @@
     }
     @media (max-width: 1100px) { .g3 { grid-template-columns: 250px minmax(0,1fr) 320px; } }
     .hrow { display: flex; justify-content: space-between; align-items: baseline; }
+  .slotx { flex: none; font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 999px; border: 1px solid #b4935a; color: #f5cf9c; cursor: help; line-height: 18px; margin-left: 2px; }
+  #hoverTip { position: fixed; z-index: 9999; max-width: min(320px, 90vw); background: #0f1014; border: 1px solid #4b5163; border-radius: 10px; padding: 8px 12px; font-size: 13px; line-height: 1.55; color: #e5e7eb; pointer-events: none; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+  .rwc { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 6px; } .rwc > div { margin-top: 4px; } .rwc ul { margin: 2px 0 0; padding-left: 18px; } .rwc .crn { font-weight: 700; color: #f5cf9c; margin-right: 4px; }
     .slotlist { margin: 0; padding: 0; list-style: none; }
     .slotlist li { display: flex; align-items: center; gap: 8px; min-height: 24px; }
     .slotlist .bar { width: 4px; height: 16px; border-radius: 2px; flex: none; background: var(--line); }
@@ -702,6 +735,11 @@
     .nfx-breath { animation: nbreath 3s ease-in-out infinite alternate; }
     @keyframes nbreath { from { filter: brightness(1); text-shadow: none; } to { filter: brightness(1.35); text-shadow: 0 0 8px currentColor; } }
     @media (prefers-reduced-motion: reduce) { .nfx-breath { animation: none; text-shadow: 0 0 8px currentColor; } }
+    .nfx-ember { text-shadow: 0 0 4px #f97316, 0 -2px 8px rgba(239,68,68,.7); }
+    .nfx-frost { text-shadow: 0 0 3px #e0f2fe, 0 0 8px #7dd3fc; }
+    .nfx-neon { text-shadow: 0 0 2px #fff, 0 0 6px currentColor, 0 0 14px currentColor; }
+    .nfx-gold { background: linear-gradient(90deg, #fde68a, #e0b54a, #fff7cc, #e0b54a); -webkit-background-clip: text; background-clip: text; color: transparent !important; text-shadow: none; filter: drop-shadow(0 0 3px rgba(224,181,74,.6)); }
+    .nfx-abyss { animation: nabyss 4s ease-in-out infinite alternate; } @keyframes nabyss { from { text-shadow: 0 2px 6px #3f7a6f; } to { text-shadow: 0 -2px 10px #7fd1bf; } }
     .ptitle { font-size: 12px; color: var(--accent); border: 1px solid rgba(224,181,74,.5); border-radius: 4px; padding: 0 5px; margin-left: 6px; font-weight: 700; }
     .acct .row { gap: 8px; flex-wrap: wrap; align-items: center; }
     .acct .coins { font-size: 20px; font-weight: 800; color: var(--accent); }
@@ -754,7 +792,7 @@
       </main>
       <aside id="colRight">
         <div class="panel rolecard mt mt-role" id="roleCard"></div>
-        <div class="panel mt mt-role" id="willPanel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">유언</h2><button id="willToggle">유언 쓰기</button></div>
+        <div class="panel mt mt-role" id="willPanel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">유언</h2><button id="willToggle">작성</button></div>
           <div class="willbox hide" id="willBox"><textarea id="willIn" maxlength="400" aria-label="유언" placeholder="죽으면 모두에게 공개됩니다. 쓰는 대로 저장됩니다. 밤이 끝나 판정이 시작되면 잠깁니다." style="min-height:140px"></textarea>
           <div class="small muted" id="willState"></div></div></div>
         <div class="panel mt mt-todo hide" id="actionPanel"></div>
@@ -1082,9 +1120,43 @@
   #fx.suicide .a2 { inset: 0; background: rgba(120,120,130,.25); animation: ashD var(--d, 1.8s) both; }
   /* ── 상점 배경 (내 화면 뒤). 미리 보기 칸과 전체 화면이 같은 모양: 크기는 모두 % ── */
   #bgfx { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .6; }
-  .bgfx { position: absolute; inset: 0; overflow: hidden; }
+  .bgfx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
   .bgfx i { position: absolute; display: block; font-style: normal; }
   /* 비 내리는 골목 */
+  /* 추가 테마 */
+  .bg-snow { background: linear-gradient(#0b1220, #1c2a40 70%, #33465f); }
+  .bg-snow .n1, .bg-snow .n2, .bg-snow .n3 { inset: -100% 0 0 0; background-image: radial-gradient(circle, rgba(255,255,255,.85) 0 2px, transparent 3px); background-size: 90px 90px; animation: snowf 14s linear infinite; }
+  .bg-snow .n2 { background-size: 140px 140px; background-position: 40px 20px; animation-duration: 22s; opacity: .7; } .bg-snow .n3 { background-size: 60px 60px; background-position: 15px 35px; animation-duration: 30s; opacity: .45; }
+  @keyframes snowf { to { transform: translateY(50%); } }
+  .bg-ember { background: linear-gradient(#120806, #2a0f08 55%, #5a1c0c); }
+  .bg-ember .glow { left: 0; right: 0; bottom: -10%; height: 55%; background: radial-gradient(ellipse at 50% 100%, rgba(249,115,22,.45), transparent 70%); animation: eglow 4s ease-in-out infinite alternate; }
+  .bg-ember .e1, .bg-ember .e2 { inset: 0 0 -100% 0; background-image: radial-gradient(circle, rgba(253,186,116,.9) 0 1.5px, transparent 2.5px); background-size: 110px 130px; animation: emberu 9s linear infinite; }
+  .bg-ember .e2 { background-size: 170px 150px; background-position: 50px 30px; animation-duration: 14s; opacity: .7; }
+  @keyframes emberu { to { transform: translateY(-50%); } } @keyframes eglow { to { opacity: .6; } }
+  .bg-aurora { background: linear-gradient(#030712, #0b1530 70%, #12203f); }
+  .bg-aurora .a1, .bg-aurora .a2 { left: -20%; right: -20%; top: 4%; height: 50%; background: linear-gradient(90deg, transparent, rgba(52,211,153,.35), rgba(167,139,250,.3), rgba(52,211,153,.3), transparent); filter: blur(28px); border-radius: 50%; animation: aur 12s ease-in-out infinite alternate; }
+  .bg-aurora .a2 { top: 16%; height: 36%; animation-duration: 17s; animation-direction: alternate-reverse; opacity: .7; }
+  .bg-aurora .stars { inset: 0; background-image: radial-gradient(circle, rgba(255,255,255,.7) 0 1px, transparent 1.5px); background-size: 120px 90px; }
+  @keyframes aur { from { transform: translateX(-6%) skewX(-8deg); } to { transform: translateX(6%) skewX(8deg); } }
+  .bg-sea { background: linear-gradient(#050a18, #0d1b35 55%, #0a2540 56%, #061428); }
+  .bg-sea .moon { right: 22%; top: 10%; width: 12%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #f8fafc, #cbd5e1 60%, #94a3b8); box-shadow: 0 0 50px rgba(226,232,240,.35); }
+  .bg-sea .path { right: 18%; top: 56%; width: 20%; bottom: 0; background: repeating-linear-gradient(transparent 0 10px, rgba(226,232,240,.18) 10px 12px); filter: blur(1px); }
+  .bg-sea .w1, .bg-sea .w2 { left: -10%; right: -10%; top: 58%; bottom: 0; background: repeating-linear-gradient(transparent 0 26px, rgba(147,197,253,.08) 26px 28px); animation: wave 6s ease-in-out infinite alternate; }
+  .bg-sea .w2 { top: 64%; animation-duration: 9s; animation-direction: alternate-reverse; }
+  @keyframes wave { to { transform: translateX(4%) translateY(6px); } }
+  .bg-eye { background: radial-gradient(ellipse at 50% 45%, #1b0f1f, #07050a 70%); }
+  .bg-eye .eyeball { left: 50%; top: 40%; width: 34%; aspect-ratio: 2 / 1; transform: translate(-50%, -50%); border-radius: 50% / 50%; background: radial-gradient(ellipse, #f1e9d2, #b9a88a 70%, #3a2a1a); box-shadow: 0 0 80px rgba(200,40,60,.35); animation: blink 8s ease-in-out infinite; overflow: hidden; display: block; }
+  .bg-eye .iris { position: absolute; left: 50%; top: 50%; width: 32%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, #050505 0 26%, #7a1622 30%, #c8102e 60%, #3b0a0f); animation: look 11s ease-in-out infinite; display: block; }
+  @keyframes blink { 0%, 44%, 52%, 100% { transform: translate(-50%, -50%) scaleY(1); } 48% { transform: translate(-50%, -50%) scaleY(.05); } }
+  @keyframes look { 0%, 100% { margin-left: 0; } 30% { margin-left: -18%; } 65% { margin-left: 16%; } }
+  @media (prefers-reduced-motion: reduce) { .bg-snow i, .bg-ember i, .bg-aurora i, .bg-sea i, .bg-eye i { animation: none !important; } }
+  .bg-hell { background: linear-gradient(#1a0505, #3d0a06 55%, #7a1a08); }
+  .bg-hell .sky { inset: 0 0 50% 0; background: radial-gradient(ellipse at 50% 120%, rgba(239,68,68,.35), transparent 70%); animation: eglow 3s ease-in-out infinite alternate; }
+  .bg-hell .f1, .bg-hell .f2 { left: -5%; right: -5%; bottom: -6%; height: 42%; background: radial-gradient(ellipse 6% 60% at 6% 100%, #fb923c, transparent 70%) 0 0 / 12% 100% repeat-x; filter: blur(3px); animation: flame 1.6s ease-in-out infinite alternate; transform-origin: bottom; }
+  .bg-hell .f2 { height: 30%; background: radial-gradient(ellipse 5% 60% at 6% 100%, #fde047, transparent 70%) 6% 0 / 12% 100% repeat-x; animation-duration: 1.1s; animation-direction: alternate-reverse; }
+  .bg-hell .e1 { inset: 0 0 -100% 0; background-image: radial-gradient(circle, rgba(253,186,116,.9) 0 1.5px, transparent 2.5px); background-size: 90px 110px; animation: emberu 7s linear infinite; }
+  @keyframes flame { from { transform: scaleY(.85); } to { transform: scaleY(1.12); } }
+  @media (prefers-reduced-motion: reduce) { .bg-hell i { animation: none !important; } }
   .bg-rain { background: linear-gradient(#0d121c, #18202e 70%, #222b3a); }
   .bg-rain .lamp { left: 6%; top: -10%; width: 55%; height: 80%; background: radial-gradient(closest-side, rgba(255,196,120,.28), transparent); }
   .bg-rain .r1, .bg-rain .r2 { inset: -20%; background: repeating-linear-gradient(102deg, transparent 0 22px, rgba(180,200,230,.16) 22px 23px); animation: rain 1.6s linear infinite; }
@@ -1219,7 +1291,7 @@
   .ricon.town { border-color: var(--town); color: var(--town); } .ricon.mafia { border-color: var(--mafia); color: var(--mafia); }
   .ricon.nb, .ricon.ne, .ricon.nk { border-color: var(--neutral); color: var(--neutral); }
   .ricon:focus-visible { outline: 2px solid var(--accent); }
-  #tip { position: fixed; z-index: 60; max-width: 300px; background: #0f1115; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,.5); pointer-events: none; }
+  #tip { position: fixed; z-index: 60; max-width: 300px; max-height: calc(100vh - 16px); overflow: hidden; background: #0f1115; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,.5); pointer-events: none; }
   #tip b { font-size: 15px; } #tip ul { margin: 6px 0 0; padding-left: 16px; color: var(--muted); }
   .guide-role { border-bottom: 1px solid var(--line); padding: 10px 0; }
   .guide-role .head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -1245,7 +1317,7 @@
 const API_URL = 'https://script.google.com/macros/s/AKfycbyjTNQUgf9vGaM809mRjas570_JScm-dPstagggDeR2nQ_5pPhFU7Fe55ZY-XxtDU2V/exec';
 window.FORCE_DEMO = false;
 const DEMO = window.FORCE_DEMO || !API_URL || new URLSearchParams(location.search).has('demo');
-const POLL_MS = DEMO ? 400 : 2000;
+const POLL_MS = DEMO ? 400 : 900, POLL_HIDDEN_MS = 4000;   // 앞 요청이 끝나고 0.9초 뒤에 다시 (서버 한 번에 0.5~1초)
 const E = MafiaEngine, R = MafiaRoles, TX = MafiaTexts;
 
 /* ── 저장(브라우저): 토큰은 이 기기에만 ── */
@@ -1282,7 +1354,7 @@ const Demo = (() => {
     return a;
   }
   // 계정 흉내: 서버의 구글 시트 대신 이 브라우저 저장소 (데모 전용, 해시도 간단한 것)
-  const ACC = MafiaAccounts, ACCT_OPS = ['roomDrop', 'mailList', 'mailRead', 'mailClaim', 'mailDelete', 'mailSend', 'demoMission', 'missions', 'missionClaim', 'missionReroll', 'buyMany', 'register', 'login', 'logout', 'account', 'buy', 'equip', 'rank', 'demoCoins', 'demoAdmin', 'changeNick', 'changePw', 'bugReport', 'bugList', 'bugAttach', 'bugStatus'];
+  const ACC = MafiaAccounts, ACCT_OPS = ['adminAccts', 'adminAcct', 'adminCoins', 'adminGrant', 'profile', 'roomDrop', 'mailList', 'mailRead', 'mailClaim', 'mailDelete', 'mailSend', 'demoMission', 'missions', 'missionClaim', 'missionReroll', 'buyMany', 'register', 'login', 'logout', 'account', 'buy', 'equip', 'rank', 'demoCoins', 'demoAdmin', 'changeNick', 'changePw', 'bugReport', 'bugList', 'bugAttach', 'bugStatus'];
   const hsh = t => { let a = 0xdeadbeef, b = 0x41c6ce57; for (const ch of String(t)) { const c = ch.codePointAt(0); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
     a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
     return (b >>> 0).toString(16) + (a >>> 0).toString(16); };
@@ -1299,6 +1371,7 @@ const Demo = (() => {
     if (op === 'register') { const r = ACC.register(accStore, d.id, d.pw, d.nick, when(), hsh, tk); return { ok: true, token: r.token, account: r.account }; }
     if (op === 'login') { const r = ACC.login(accStore, d.id, d.pw, hsh, tk); return { ok: true, token: r.token, account: r.account }; }
     if (op === 'rank') return { ok: true, rank: ACC.rank(accStore) };
+    if (op === 'profile') { const pp = room && room.players.find(x => x.id === d.pid); if (!pp || !pp.acct) return { ok: false, error: 'profile_none' }; return { ok: true, profile: ACC.profile(accStore, pp.acct) }; }
     const a = ACC.byToken(accStore, d.acct, hsh);
     if (op === 'bugReport') return { ok: true, no: ACC.Bugs.add(bugStore, a, d.title, d.body, d.env, Date.now(), when()).no };
     if (!a) return { ok: false, error: 'acct_auth' };
@@ -1316,6 +1389,13 @@ const Demo = (() => {
     if (op === 'buy') return { ok: true, account: ACC.buy(accStore, a, d.item) };
     if (op === 'equip') return { ok: true, account: ACC.equip(accStore, a, d.item, d.kind) };
     if (op === 'buyMany') return { ok: true, account: ACC.buyMany(accStore, a, d.items) };
+    if (op.startsWith('admin')) {
+      if (!ACC.isAdmin(accStore, a)) return { ok: false, error: 'admin' };
+      if (op === 'adminAccts') return { ok: true, accounts: ACC.adminList(accStore) };
+      if (op === 'adminAcct') return { ok: true, detail: ACC.adminDetail(accStore, d.id) };
+      if (op === 'adminCoins') return { ok: true, detail: ACC.adminCoins(accStore, d.id, d.mode, d.n) };
+      if (op === 'adminGrant') { const g = ACC.adminGrant(accStore, d.id, d.ach, d.titles); return { ok: true, detail: g.detail, coins: g.coins, granted: g.ach }; }
+    }
     if (op === 'roomDrop') { if (!ACC.isAdmin(accStore, a)) return { ok: false, error: 'admin' }; if (!room || room.code !== String(d.room || '').toUpperCase()) return { ok: false, error: 'room' }; room = null; return { ok: true }; }
     if (op.startsWith('mail')) {   // 우편: 서버의 "우편" 시트 대신 이 브라우저 저장소
       const M = ACC.Mail;
@@ -1333,7 +1413,7 @@ const Demo = (() => {
     return { ok: true, account: ACC.pub(a, accStore) };
   }
   function nameOf(d) { const a = d.acct && ACC.byToken(accStore, d.acct, hsh); return a ? a.nick : d.name; }
-  function link(p, token) { const a = token && ACC.byToken(accStore, token, hsh); if (!a) return; const l = ACC.look(a); p.acct = a.id; p.title = l.title; p.titles = l.titles; p.willFx = l.willFx; p.nickFx = l.nickFx; p.execOwned = l.execOwned; p.execDefault = l.execDefault; }
+  function link(p, token) { const a = token && ACC.byToken(accStore, token, hsh); if (!a) return; const l = ACC.look(a); p.banner = l.banner; p.acct = a.id; p.title = l.title; p.titles = l.titles; p.willFx = l.willFx; p.nickFx = l.nickFx; p.execOwned = l.execOwned; p.execDefault = l.execDefault; }
   function settle(now) { if (room && room.phase === 'end' && room.settled !== room.gameNo) { if (room.players.some(p => p.acct)) ACC.settle(accStore, room, now, when()); else room.settled = room.gameNo; } }
   function call(op, d) {
     try {
@@ -1399,6 +1479,8 @@ let V = null, lastVer = 0, offset = 0, chatTab = 'all', lastChatPhase = null, po
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ERR = {
+  admin_value: '0 이상의 숫자를 넣어 주세요', acct_none: '없는 계정입니다',
+  shop_locked: '업적을 달성해야 살 수 있는 상품입니다', profile_none: '계정에 로그인한 사람만 업적이 있습니다',
   chat_fast: '채팅은 1초에 2개까지 보낼 수 있습니다', acct_locked: '비밀번호를 여러 번 틀려 5분 동안 로그인할 수 없습니다', host_leave: '방장은 대기실에서 나갈 수 없습니다', busy: '서버가 바쁩니다. 잠시 뒤 다시 해 주세요',
   save_code: '공유 코드를 읽을 수 없습니다',
   acct_nick: '닉네임은 한글, 영문, 숫자, _ 로 2~12자입니다', acct_nick_taken: '이미 쓰는 닉네임입니다', acct_nick_same: '지금 닉네임과 같습니다',
@@ -1584,18 +1666,42 @@ function charArt(look) {
   const st = `stroke="${LINE}" stroke-width="2.5" stroke-linejoin="round"`;
   let body = '', head = `<circle cx="100" cy="126" r="32" fill="#2c2f37" ${st}/>`, hatSvg = '';
   if (out === 'cape') body += `<path d="M38 292 C42 214 58 172 100 164 C142 172 158 214 162 292 Z" fill="#c8102e" ${st}/>`;
-  const bodyFill = { trench: '#6d5b40', suit: '#121317', robe: '#1d3a33', cape: '#1a1b20' }[out] || '#2a2d35';
-  body += out === 'robe' ? `<path d="M52 294 C54 214 64 170 100 162 C136 170 146 214 148 294 Z" fill="${bodyFill}" ${st}/>`
+  const bodyFill = { trench: '#6d5b40', suit: '#121317', robe: '#1d3a33', cape: '#1a1b20', vest: '#e8e2d3', lab: '#e5e7eb', police: '#1e3a8a', prison: '#e5e7eb', judgeRobe: '#0f0f12', voodoo: '#3b1f3a' }[out] || '#2a2d35';
+  body += out === 'robe' || out === 'judgeRobe' ? `<path d="M52 294 C54 214 64 170 100 162 C136 170 146 214 148 294 Z" fill="${bodyFill}" ${st}/>`
     : `<path d="M58 290 C58 220 64 174 100 164 C136 174 142 220 142 290 Z" fill="${bodyFill}" ${st}/>`;
   if (out === 'trench') body += `<path d="M84 168 L100 206 L116 168" fill="none" ${st}/><rect x="60" y="232" width="80" height="9" fill="#3d3225"/><circle cx="92" cy="216" r="3" fill="${LINE}"/><circle cx="92" cy="256" r="3" fill="${LINE}"/>`;
   if (out === 'suit') body += `<path d="M88 166 L100 204 L112 166 Z" fill="#e8e2d3"/><path d="M97 172 L103 172 L106 214 L100 224 L94 214 Z" fill="#c8102e"/>`;
   if (out === 'robe') body += `<path d="M66 236 C90 244 110 244 134 236" fill="none" stroke="#b49a5e" stroke-width="4"/><path d="M100 170 L100 292" stroke="rgba(0,0,0,.35)" stroke-width="3"/>`;
   if (out === 'cape') body += `<rect x="86" y="166" width="28" height="10" rx="4" fill="#e0b54a"/>`;
+  if (out === 'vest') body += `<path d="M64 288 C64 222 70 182 90 170 L100 212 L110 170 C130 182 136 222 136 288 Z" fill="#4b5563" ${st}/><circle cx="100" cy="232" r="3" fill="${LINE}"/><circle cx="100" cy="252" r="3" fill="${LINE}"/><path d="M94 170 L100 186 L106 170" fill="#7a1622"/>`;
+  if (out === 'lab') body += `<path d="M86 166 L100 214 L114 166" fill="none" stroke="#9ca3af" stroke-width="3"/><path d="M100 214 L100 288" stroke="#9ca3af" stroke-width="2"/><path d="M80 172 C70 206 84 226 100 224 C116 226 130 206 120 172" fill="none" stroke="#374151" stroke-width="3.5"/><circle cx="100" cy="226" r="6" fill="#9ca3af" ${st}/><rect x="114" y="236" width="18" height="12" fill="#cbd5e1"/>`;
+  if (out === 'police') body += `<path d="M86 166 L100 200 L114 166" fill="#cbd5e1"/><path d="M118 206 l5 10 11 1 -8 7 3 11 -11 -6 -11 6 3 -11 -8 -7 11 -1 Z" fill="#e0b54a"/><rect x="60" y="246" width="80" height="10" fill="#0b1437"/><rect x="94" y="245" width="12" height="12" fill="#e0b54a"/>`;
+  if (out === 'prison') body += [190, 214, 238, 262].map(y => `<rect x="62" y="${y}" width="76" height="11" fill="#111318"/>`).join('') + `<rect x="80" y="196" width="40" height="14" fill="#e5e7eb" ${st}/><text x="100" y="207" font-size="10" text-anchor="middle" fill="#111" font-weight="700">13</text>`;
+  if (out === 'voodoo') body += `<path d="M70 186 C90 200 110 200 130 186" fill="none" stroke="#e8e2d3" stroke-width="3" stroke-dasharray="6 5"/><g fill="#e8e2d3" stroke="#3b1f3a" stroke-width="1.5"><circle cx="100" cy="214" r="9"/><rect x="95" y="220" width="10" height="6"/></g><circle cx="96" cy="212" r="2" fill="#3b1f3a"/><circle cx="104" cy="212" r="2" fill="#3b1f3a"/><path d="M62 250 L138 250" stroke="#7c3aed" stroke-width="5"/><path d="M76 254 L72 272 M100 254 L100 276 M124 254 L128 272" stroke="#e8e2d3" stroke-width="2.5"/>`;
+  if (out === 'judgeRobe') body += `<path d="M84 166 L100 196 L116 166 Z" fill="#f3f4f6" ${st}/><path d="M94 194 L100 226 L106 194 Z" fill="#f3f4f6"/><path d="M60 230 L140 230" stroke="#7a1622" stroke-width="5"/>`;
   if (hat === 'fedora') hatSvg = `<path d="M72 104 L76 76 C82 64 94 64 100 70 C106 64 118 64 124 76 L128 104 Z" fill="${INK}" ${st}/><rect x="73" y="92" width="54" height="9" fill="#c8102e"/><path d="M48 106 C70 96 130 96 152 106 C132 116 68 116 48 106 Z" fill="${INK}" ${st}/>`;
   if (hat === 'beret') hatSvg = `<path d="M62 106 C60 82 138 74 144 100 C130 110 78 112 62 106 Z" fill="#7a1622" ${st}/><circle cx="104" cy="80" r="4" fill="#7a1622"/>`;
   if (hat === 'top') hatSvg = `<rect x="76" y="44" width="48" height="62" fill="${INK}" ${st}/><rect x="77" y="88" width="46" height="8" fill="#c8102e"/><path d="M56 108 C78 100 122 100 144 108 C122 116 78 116 56 108 Z" fill="${INK}" ${st}/>`;
+  if (hat === 'bowler') hatSvg = `<path d="M74 104 C72 64 128 64 126 104 Z" fill="${INK}" ${st}/><rect x="74" y="94" width="52" height="7" fill="#3f3f46"/><path d="M58 106 C78 98 122 98 142 106 C122 114 78 114 58 106 Z" fill="${INK}" ${st}/>`;
+  if (hat === 'cap') hatSvg = `<path d="M66 106 C62 82 124 76 136 96 L156 104 C134 112 84 112 66 106 Z" fill="#6b5b45" ${st}/><path d="M80 90 L124 88 M76 98 L132 96" stroke="#4a3f30" stroke-width="2"/><circle cx="100" cy="82" r="3" fill="#4a3f30"/>`;
+  if (hat === 'cowboy') hatSvg = `<path d="M76 102 L80 74 C88 66 96 72 100 76 C104 72 112 66 120 74 L124 102 Z" fill="#8b5a2b" ${st}/><rect x="77" y="92" width="46" height="7" fill="#3b2412"/><path d="M36 96 C48 112 152 112 164 96 C156 120 44 120 36 96 Z" fill="#8b5a2b" ${st}/>`;
+  if (hat === 'witch') hatSvg = `<path d="M70 104 L98 30 C106 26 120 34 128 48 L114 44 L130 104 Z" fill="#1f1530" ${st}/><rect x="72" y="92" width="56" height="8" fill="#7c3aed"/><path d="M44 106 C70 96 130 96 156 106 C130 116 70 116 44 106 Z" fill="#1f1530" ${st}/>`;
+  if (hat === 'helmet') hatSvg = `<path d="M64 110 C62 72 138 72 136 110 Z" fill="#4d5a3a" stroke="${LINE}" stroke-width="2.5" stroke-linejoin="round"/><path d="M56 110 C80 104 120 104 144 110 C120 116 80 116 56 110 Z" fill="#3f4a30" stroke="${LINE}" stroke-width="2.5"/><circle cx="112" cy="88" r="3" fill="#1a1d14"/><circle cx="86" cy="94" r="2.2" fill="#1a1d14"/>`;
+  if (hat === 'crown') hatSvg = `<path d="M70 104 L68 74 L84 90 L100 66 L116 90 L132 74 L130 104 Z" fill="#e0b54a" stroke="#8a6a1c" stroke-width="2.5" stroke-linejoin="round"/><circle cx="100" cy="92" r="5" fill="#c8102e"/><circle cx="82" cy="98" r="3.5" fill="#2563eb"/><circle cx="118" cy="98" r="3.5" fill="#16a34a"/><circle cx="68" cy="72" r="3" fill="#e0b54a"/><circle cx="100" cy="64" r="3" fill="#e0b54a"/><circle cx="132" cy="72" r="3" fill="#e0b54a"/>`;
   if (hat === 'hood') { head = ''; hatSvg = `<path d="M100 62 L142 152 C128 172 72 172 58 152 Z" fill="${out === 'robe' ? '#1d3a33' : '#24262c'}" ${st}/><ellipse cx="100" cy="134" rx="18" ry="22" fill="#07080a"/><circle cx="93" cy="132" r="2.4" fill="#e0b54a"/><circle cx="107" cy="132" r="2.4" fill="#e0b54a"/>`; }
-  return `<ellipse cx="100" cy="292" rx="56" ry="7" fill="rgba(0,0,0,.35)"/>${body}${head}${hatSvg}`;
+  const face = hat === 'hood' && look.face !== 'gills' ? '' : faceArt(look.face || '');
+  return `<ellipse cx="100" cy="292" rx="56" ry="7" fill="rgba(0,0,0,.35)"/>${body}${head}${face}${hatSvg}`;
+}
+// 얼굴 소품: 머리(가운데 100,126 반지름 32) 위에
+function faceArt(f) {
+  if (f === 'glasses') return `<g fill="rgba(200,220,240,.18)" stroke="#d1d5db" stroke-width="2.5"><circle cx="88" cy="124" r="8.5"/><circle cx="112" cy="124" r="8.5"/></g><path d="M96.5 123 Q100 120 103.5 123 M79.5 122 L70 118 M120.5 122 L130 118" fill="none" stroke="#d1d5db" stroke-width="2.5"/>`;
+  if (f === 'shades') return `<path d="M74 118 L98 118 L96 132 C94 136 80 136 77 131 Z M102 118 L126 118 L123 131 C120 136 106 136 104 132 Z" fill="#050507" stroke="#4b5563" stroke-width="2"/><path d="M98 120 L102 120 M74 119 L68 116 M126 119 L132 116" stroke="#4b5563" stroke-width="2.5"/><path d="M80 122 L86 122 M108 122 L114 122" stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-linecap="round"/>`;
+  if (f === 'monocle') return `<circle cx="112" cy="124" r="9.5" fill="rgba(200,220,240,.16)" stroke="#e0b54a" stroke-width="3"/><path d="M118 132 C124 146 118 156 124 168" fill="none" stroke="#e0b54a" stroke-width="1.6" stroke-dasharray="2 2"/>`;
+  if (f === 'cig') return `<rect x="104" y="138" width="24" height="4.5" rx="1.5" fill="#f3f4f6" transform="rotate(-8 104 140)"/><rect x="124" y="134.6" width="4.5" height="4.5" fill="#f97316" transform="rotate(-8 104 140)"/><path class="smoke" d="M130 130 C126 120 136 116 130 104 C126 96 134 92 132 84" fill="none" stroke="rgba(229,231,235,.55)" stroke-width="2.5" stroke-linecap="round"/>`;
+  if (f === 'cigar') return `<rect x="102" y="136" width="30" height="8" rx="3.5" fill="#6b3f1d" stroke="#3b2412" stroke-width="1.5" transform="rotate(-6 102 140)"/><rect x="110" y="136.5" width="5" height="7" fill="#c8102e" transform="rotate(-6 102 140)"/><circle cx="132" cy="136.6" r="3" fill="#f97316"/><path class="smoke" d="M134 130 C130 118 142 114 136 100 C132 92 140 88 138 80" fill="none" stroke="rgba(229,231,235,.5)" stroke-width="3.5" stroke-linecap="round"/>`;
+  if (f === 'mask') return `<path d="M72 112 C72 96 128 96 128 112 L126 144 C120 156 80 156 74 144 Z" fill="#b89a74" stroke="#5b4630" stroke-width="2.5"/><path d="M100 98 L100 152 M74 124 L126 124" stroke="#5b4630" stroke-width="1.8" stroke-dasharray="3 3"/><ellipse cx="88" cy="120" rx="6" ry="4" fill="#140d08"/><ellipse cx="112" cy="120" rx="6" ry="4" fill="#140d08"/><path d="M88 142 L112 142" stroke="#140d08" stroke-width="3"/>`;
+  if (f === 'gills') return `<g fill="none" stroke="#3f7a6f" stroke-width="2.5" stroke-linecap="round"><path d="M76 140 C72 146 72 152 76 158"/><path d="M82 144 C78 149 78 155 82 160"/><path d="M124 140 C128 146 128 152 124 158"/><path d="M118 144 C122 149 122 155 118 160"/></g><g fill="#7fd1bf" opacity=".55"><circle cx="72" cy="150" r="1.6"/><circle cx="128" cy="150" r="1.6"/></g>`;
+  return '';
 }
 // 거점: 420x280 안에서 땅이 y=272
 function baseArt(kind) {
@@ -1612,6 +1718,18 @@ function baseArt(kind) {
   if (kind === 'church') return `<rect x="40" y="150" width="240" height="122" fill="${F}" ${st}/><path d="M30 152 L160 92 L290 152 Z" fill="${R}" ${st}/>`
     + `<rect x="290" y="96" width="70" height="176" fill="${F}" ${st}/><path d="M284 98 L325 10 L366 98 Z" fill="${R}" ${st}/><path d="M325 0 L325 22 M317 8 L333 8" stroke="${LINE}" stroke-width="3"/>`
     + `<circle cx="160" cy="180" r="18" fill="#c8102e" opacity=".85"/><path d="M146 272 L146 226 C146 210 174 210 174 226 L174 272 Z" fill="${R}" ${st}/>${win(70, 196)}${win(236, 196)}${win(316, 140, 18, 30)}`;
+  if (kind === 'mill') return `<path d="M170 272 L186 120 L234 120 L250 272 Z" fill="${F}" ${st}/><path d="M178 122 L210 88 L242 122 Z" fill="${R}" ${st}/>${win(200, 160)}<rect x="198" y="230" width="24" height="42" fill="${R}" ${st}/>`
+    + `<g class="spin" style="transform-origin:210px 110px"><path d="M210 110 L210 16 L226 20 L222 104 Z M210 110 L304 110 L300 126 L216 122 Z M210 110 L210 204 L194 200 L198 116 Z M210 110 L116 110 L120 94 L204 98 Z" fill="#e8e2d3" ${st}/><circle cx="210" cy="110" r="7" fill="${R}" ${st}/></g>`;
+  if (kind === 'circus') return `<path d="M60 272 L60 170 L210 92 L360 170 L360 272 Z" fill="#e8e2d3" ${st}/>` + [0, 1, 2, 3, 4].map(i => `<path d="M${60 + i * 60} 272 L${60 + i * 60} 170 L210 92 L${90 + i * 60} 170 L${90 + i * 60} 272 Z" fill="#c8102e" opacity=".9"/>`).join('')
+    + `<path d="M210 92 L210 60" stroke="${LINE}" stroke-width="3"/><path d="M210 60 L238 68 L210 76 Z" fill="#e0b54a"/><path d="M180 272 L180 222 C180 200 240 200 240 222 L240 272 Z" fill="${R}" ${st}/>`;
+  if (kind === 'factory') return `<rect x="40" y="150" width="340" height="122" fill="#5b2b22" ${st}/><path d="M40 152 L100 116 L100 152 L160 116 L160 152 L220 116 L220 152 Z" fill="#3b1d17" ${st}/>`
+    + `<rect x="260" y="40" width="34" height="112" fill="#4a241c" ${st}/><rect x="320" y="70" width="30" height="82" fill="#4a241c" ${st}/><g class="smokeup" fill="rgba(160,160,170,.35)"><circle cx="277" cy="28" r="14"/><circle cx="292" cy="10" r="18"/><circle cx="335" cy="58" r="11"/></g>`
+    + [70, 130, 190, 250, 310].map(x => win(x, 190, 30, 26)).join('') + `<rect x="196" y="228" width="44" height="44" fill="${R}" ${st}/>`;
+  if (kind === 'tower') return `<path d="M170 272 L178 92 L242 92 L250 272 Z" fill="#4b4f58" ${st}/><path d="M164 94 L210 14 L256 94 Z" fill="#2d1b4e" ${st}/>${win(200, 120, 18, 26)}`
+    + `<path d="M190 272 L190 236 C190 222 230 222 230 236 L230 272 Z" fill="${R}" ${st}/><path d="M180 170 L240 170 M182 210 L238 210" stroke="rgba(0,0,0,.3)" stroke-width="3"/><circle cx="210" cy="10" r="5" fill="#a78bfa"/>`;
+  if (kind === 'castle') return `<rect x="40" y="140" width="340" height="132" fill="#5f6470" ${st}/>` + [40, 80, 120, 160, 200, 240, 280, 320, 360].map(x => `<rect x="${x}" y="126" width="20" height="16" fill="#5f6470" ${st}/>`).join('')
+    + `<rect x="20" y="80" width="70" height="192" fill="#6b7280" ${st}/><rect x="330" y="80" width="70" height="192" fill="#6b7280" ${st}/><path d="M14 82 L55 30 L96 82 Z M324 82 L365 30 L406 82 Z" fill="#7a1622" ${st}/>`
+    + `<path d="M55 30 L55 10 L78 18 L55 24 M365 30 L365 10 L388 18 L365 24" fill="#e0b54a" stroke="${LINE}" stroke-width="2"/><path d="M176 272 L176 214 C176 186 244 186 244 214 L244 272 Z" fill="${R}" ${st}/>${win(46, 120)}${win(356, 120)}${win(120, 180)}${win(284, 180)}`;
   // 기본: 오두막 두 채
   return `<rect x="40" y="150" width="170" height="122" fill="${F}" ${st}/><path d="M28 152 L125 84 L222 152 Z" fill="${R}" ${st}/>${win(70, 176)}${win(156, 176)}<rect x="110" y="220" width="30" height="52" fill="${R}" ${st}/>`
     + `<rect x="246" y="190" width="130" height="82" fill="${F}" ${st}/><path d="M236 192 L311 140 L386 192 Z" fill="${R}" ${st}/>${win(298, 214)}`;
@@ -1624,6 +1742,16 @@ function backdropArt(kind) {
   if (kind === 'harbor') return `<rect x="0" y="214" width="1200" height="36" fill="rgba(40,70,100,.45)"/><path d="M0 222 Q 60 216 120 222 T 240 222 T 360 222 T 480 222 T 600 222 T 720 222 T 840 222 T 960 222 T 1080 222 T 1200 222" fill="none" stroke="rgba(232,226,211,.25)" stroke-width="2"/>`
     + `<path d="M760 214 L860 214 L846 228 L774 228 Z M800 214 L800 170 L840 208 Z" fill="${c}"/><rect x="1110" y="150" width="14" height="64" fill="${c}"/><rect x="1106" y="142" width="22" height="10" fill="rgba(224,181,74,.6)"/><path d="M330 214 L330 236 M370 214 L370 236 M410 214 L410 236 M320 214 L420 214" stroke="${c}" stroke-width="6"/>`;
   if (kind === 'mountain') return `<path d="M0 250 L90 170 L160 210 L260 110 L340 190 L420 140 L520 220 L640 120 L700 160 L780 90 L880 200 L960 150 L1060 210 L1140 160 L1200 190 L1200 250 Z" fill="${c}"/><path d="M260 110 L280 130 L245 128 Z M780 90 L800 112 L762 110 Z" fill="rgba(232,226,211,.35)"/>`;
+  if (kind === 'desert') return `<path d="M0 250 C120 200 220 196 340 232 C460 190 560 186 700 226 C820 196 940 200 1060 230 C1120 214 1160 210 1200 220 L1200 250 Z" fill="rgba(120,90,50,.55)"/><path d="M880 230 L880 186 M880 202 L866 202 L866 190 M880 196 L894 196 L894 184" stroke="${c}" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M240 232 L240 200 M240 212 L228 212 L228 204" stroke="${c}" stroke-width="7" stroke-linecap="round" fill="none"/>`;
+  if (kind === 'swamp') return `<rect x="0" y="226" width="1200" height="24" fill="rgba(50,70,40,.5)"/>` + [140, 420, 760, 1040].map((x, i) => `<path d="M${x} 230 L${x + 4} 160 L${x - 24} 130 M${x + 2} 180 L${x + 30} 150 L${x + 40} 156 M${x + 3} 170 L${x - 14} 160" stroke="${c}" stroke-width="${8 - i % 2 * 2}" stroke-linecap="round" fill="none"/>`).join('')
+    + `<g fill="rgba(127,209,191,.35)"><circle cx="300" cy="200" r="4"/><circle cx="640" cy="190" r="3"/><circle cx="960" cy="206" r="4"/></g>`;
+  if (kind === 'ruins') return [120, 220, 520, 620, 900, 1000].map((x, i) => `<rect x="${x}" y="${150 + (i % 3) * 18}" width="34" height="${100 - (i % 3) * 18}" fill="${c}"/><rect x="${x - 8}" y="${144 + (i % 3) * 18}" width="50" height="10" fill="${c}"/>`).join('')
+    + `<path d="M112 144 L250 144 L250 132 L112 132 Z M512 144 L650 144 L650 134 L512 134 Z" fill="${c}"/><path d="M380 250 L400 232 L440 236 L460 250 Z M760 250 L790 238 L820 250 Z" fill="${c}"/>`;
+  if (kind === 'grave') return `<path d="M0 250 C200 214 400 206 600 216 C800 226 1000 210 1200 222 L1200 250 Z" fill="${c}"/>` + [160, 280, 420, 560, 700, 840, 980, 1100].map((x, i) => i % 3 === 1
+      ? `<path d="M${x} 228 L${x} 180 M${x - 14} 194 L${x + 14} 194" stroke="${c}" stroke-width="7"/>` : `<path d="M${x - 14} 230 L${x - 14} 196 C${x - 14} 180 ${x + 14} 180 ${x + 14} 196 L${x + 14} 230 Z" fill="${c}"/>`).join('')
+    + `<path d="M1040 222 L1046 140 M1046 160 L1070 140 M1046 176 L1020 158" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  if (kind === 'volcano') return `<path d="M700 250 L830 140 L890 140 L1020 250 Z" fill="${c}"/><path d="M830 140 L860 130 L890 140 L874 162 L860 150 L846 166 Z" fill="rgba(239,68,68,.75)"/><path d="M860 150 C852 180 868 204 856 236" stroke="rgba(249,115,22,.6)" stroke-width="5" fill="none"/>`
+    + `<g class="smokeup" fill="rgba(90,90,100,.45)"><circle cx="860" cy="118" r="16"/><circle cx="878" cy="100" r="20"/><circle cx="852" cy="86" r="14"/></g><path d="M0 250 L120 214 L240 236 L300 226 L380 250 Z M1020 250 L1100 226 L1200 236 L1200 250 Z" fill="${c}"/>`;
   return '';
 }
 // 장면 전체 (게임 안 배너, 상점 배너): look = { hat, outfit, base, scene }
@@ -1648,12 +1776,21 @@ function petArt(fx) {
     case 'owl': return `<path d="M34 116 C28 84 34 50 60 46 C86 50 92 84 86 116 Z" fill="#4a3b2a" ${st}/><path d="M40 54 L36 38 L50 48 M80 54 L84 38 L70 48" fill="none" ${st}/><circle cx="50" cy="66" r="10" fill="#e8dcc0" ${st}/><circle cx="70" cy="66" r="10" fill="#e8dcc0" ${st}/><circle cx="50" cy="66" r="4" fill="#111"/><circle cx="70" cy="66" r="4" fill="#111"/><path d="M57 76 L60 82 L63 76 Z" fill="#c9a227"/><path d="M44 92 C52 98 68 98 76 92" fill="none" ${st}/>`;
     case 'toad': return `<path d="M18 116 C14 96 30 80 60 80 C90 80 106 96 102 116 Z" fill="#4f6b3a" ${st}/><circle cx="44" cy="80" r="9" fill="#5f7d45" ${st}/><circle cx="76" cy="80" r="9" fill="#5f7d45" ${st}/><circle cx="44" cy="79" r="3.5" fill="#f5d142"/><circle cx="76" cy="79" r="3.5" fill="#f5d142"/><path d="M42 100 C54 106 66 106 78 100" fill="none" ${st}/><circle cx="34" cy="104" r="2.5" fill="#3b5229"/><circle cx="88" cy="100" r="2" fill="#3b5229"/>`;
     case 'spawn': return `<g fill="none" stroke="#3f7a6f" stroke-width="7" stroke-linecap="round"><path d="M38 112 C30 98 22 96 18 86"/><path d="M82 112 C92 100 100 98 104 86"/><path d="M50 114 C46 104 40 100 40 92"/><path d="M72 114 C76 104 82 100 84 92"/></g><path d="M30 104 C28 76 42 58 60 58 C78 58 92 76 90 104 Z" fill="#1d3a33" ${st}/><circle cx="60" cy="80" r="12" fill="#d9e8e3"/><circle cx="60" cy="80" r="5" fill="#0b1513"/><g fill="#7fd1bf"><circle cx="42" cy="96" r="2"/><circle cx="78" cy="94" r="2"/></g>`;
+    case 'rat': return `<path d="M24 112 C20 92 38 80 62 82 C78 82 90 88 96 96 L110 100 L98 106 C96 112 90 114 84 114 Z" fill="#5b5e66" ${st}/><circle cx="84" cy="86" r="7" fill="#7c7f88" ${st}/><circle cx="98" cy="98" r="2.4" fill="#111"/><path d="M24 110 C10 108 8 94 18 88" fill="none" stroke="#c49a9a" stroke-width="3" stroke-linecap="round"/><circle cx="110" cy="100" r="2" fill="#e8a0a0"/>`;
+    case 'bat': return `<path d="M60 20 L60 34" stroke="#3f3f46" stroke-width="3"/><path d="M60 34 C40 30 22 40 14 58 C24 54 30 60 34 68 C40 60 48 62 52 70 C54 62 58 58 60 58 C62 58 66 62 68 70 C72 62 80 60 86 68 C90 60 96 54 106 58 C98 40 80 30 60 34 Z" fill="#1c1b22" ${st}/><circle cx="55" cy="46" r="2.4" fill="#ef4444"/><circle cx="65" cy="46" r="2.4" fill="#ef4444"/><path d="M60 58 L60 116" stroke="rgba(0,0,0,0)"/>`;
+    case 'snake': return `<path d="M20 112 C20 98 100 98 100 108 C100 116 30 116 30 106 C30 96 88 92 88 84 C88 76 52 80 52 70 C52 58 76 52 84 60" fill="none" stroke="#3f7d3a" stroke-width="11" stroke-linecap="round"/><path d="M78 52 C84 46 98 48 100 58 C98 66 84 68 78 62 Z" fill="#4d8f46" ${st}/><circle cx="92" cy="55" r="2.2" fill="#f5d142"/><path d="M100 58 L110 56 M110 56 L114 52 M110 56 L114 60" stroke="#c8102e" stroke-width="2" stroke-linecap="round"/>`;
+    case 'spider': return `<g fill="none" stroke="#2b2420" stroke-width="4" stroke-linecap="round"><path d="M50 86 L28 70 L18 96"/><path d="M50 92 L24 92 L14 114"/><path d="M52 98 L32 108 L28 116"/><path d="M70 86 L92 70 L102 96"/><path d="M70 92 L96 92 L106 114"/><path d="M68 98 L88 108 L92 116"/></g><ellipse cx="60" cy="94" rx="16" ry="14" fill="#3b2f28" ${st}/><ellipse cx="60" cy="76" rx="11" ry="9" fill="#2b2420" ${st}/><g fill="#ef4444"><circle cx="56" cy="74" r="2"/><circle cx="64" cy="74" r="2"/></g><path d="M54 96 L66 96" stroke="#c8102e" stroke-width="3"/>`;
+    case 'dove': return `<path d="M24 84 C30 66 52 60 70 66 C78 58 90 56 96 62 L110 64 L98 70 C100 84 92 100 74 104 L60 116 L58 106 C40 104 26 98 24 84 Z" fill="#f3f4f6" ${st}/><path d="M40 80 C52 70 70 72 78 84 C66 88 52 88 40 80 Z" fill="#d1d5db"/><circle cx="90" cy="64" r="2.4" fill="#111"/><path d="M100 64 L110 64" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/><path d="M24 84 L10 76 M24 86 L8 90" ${st}/>`;
+    case 'fox': return `<path d="M20 108 C4 98 6 70 26 72 C34 80 34 96 44 104 Z" fill="#d9692b" ${st}/><path d="M16 96 C10 90 12 82 18 80" fill="none" stroke="#f3f4f6" stroke-width="5" stroke-linecap="round"/><path d="M40 116 C36 96 46 84 62 84 L74 84 L78 62 L86 72 L92 62 L96 78 C104 82 106 92 98 96 L84 98 L82 116 Z" fill="#e07a33" ${st}/><path d="M96 90 L106 92 L98 96" fill="#1c1b22"/><circle cx="90" cy="82" r="2.4" fill="#111"/><path d="M84 96 C88 104 82 110 74 108" fill="#f3f4f6"/>`;
   }
   return '';
 }
+const lockedFor = (a, it) => !!(it && it.req && !((a && a.ach) || []).includes(it.req));   // 업적을 달성해야 살 수 있는 상품
+const reqName = it => { const x = it && it.req && MafiaAccounts.achById(it.req); return x ? x.name : ''; };
 const svgWrap = (vb, inner, cls) => `<svg class="${cls || ''}" viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
 // 아이콘 (픽토그램)
 const IC = {
+  lock: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
   coin: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#e0b54a" stroke="#7a5c12" stroke-width="1.5"/><path d="M12 7v10M9.5 9.5c0-1 1-1.6 2.5-1.6s2.5.6 2.5 1.6-1 1.5-2.5 1.8-2.5.8-2.5 1.8 1 1.7 2.5 1.7 2.5-.6 2.5-1.6" fill="none" stroke="#7a5c12" stroke-width="1.5" stroke-linecap="round"/></svg>',
   mail: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>',
   gear: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>',
@@ -1725,11 +1862,11 @@ $('lgGuest').onclick = () => { guestMode = true; show('home'); };
 $('homeBack').onclick = () => { guestMode = false; show('home'); };
 
 /* ── 메인(로비): 위 막대(레벨, 닉네임, 재화, 우편함, 설정), 가운데 캐릭터와 거점, 오른쪽 메뉴 ── */
-const MENU = [['start', '시작'], ['shop', '상점'], ['ware', '창고'], ['saves', '세이브 슬롯'], ['roles', '직업 목록'], ['help', '도움말']];
+const MENU = [['start', '시작'], ['shop', '상점'], ['ware', '창고'], ['ach', '업적'], ['saves', '세이브 슬롯'], ['roles', '직업 목록'], ['help', '도움말']];
 let curPanel = null, panelBusy = false;
 const inHub = () => !$('hub').classList.contains('hide');
 const itemOf = id => TX.SHOP.find(x => x.id === id);
-const lookOf = a => { const L = {}; ['hat', 'outfit', 'base', 'scene', 'pet'].forEach(k => { const it = a && itemOf(a[k]); L[k] = it ? it.fx : ''; }); return L; };
+const lookOf = a => { const L = {}; ['hat', 'outfit', 'base', 'scene', 'pet', 'face'].forEach(k => { const it = a && itemOf(a[k]); L[k] = it ? it.fx : ''; }); return L; };
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function anim(el, frames, ms, easing, delay) {   // 끝나면 마지막 모습을 그대로 남긴다
   if (!el) return Promise.resolve();
@@ -1880,7 +2017,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && inHub() &&
 function fillPanel(k, win) {
   if (!win) return;
   const keepScroll = win.querySelector('.sgridwrap, .pbody'), top = keepScroll ? keepScroll.scrollTop : 0;
-  ({ start: renderStartPanel, shop: w => renderStore('shop', w), ware: w => renderStore('ware', w), saves: renderSavesPanel, roles: renderRolesPanel, help: renderHelpPanel })[k](win);
+  ({ start: renderStartPanel, shop: w => renderStore('shop', w), ware: w => renderStore('ware', w), saves: renderSavesPanel, roles: renderRolesPanel, ach: renderAchPanel, help: renderHelpPanel })[k](win);
   const sc = win.querySelector('.sgridwrap, .pbody'); if (sc) sc.scrollTop = top;
 }
 
@@ -1931,19 +2068,20 @@ function openCreateRoom() {
 let startOpen = true;
 
 /* ── 상점과 창고: 위에 장면 배너(미리 보기), 가운데 물건, 아래 탭 ── */
-const STORE_TABS = [['char', '캐릭터', ['hat', 'outfit']], ['pet', '펫', ['pet']], ['base', '거점', ['base']], ['scene', '배경', ['scene']], ['theme', '테마', ['bg']], ['nick', '닉네임', ['title', 'nickFx']], ['exec', '사형', ['exec']], ['will', '유언', ['will']], ['etc', '기타', ['etc']]];
-const NONE = { pet: ['펫 없음', '혼자 다님'], hat: ['모자 없음', '기본'], outfit: ['기본 옷', '기본'], base: ['오두막', '기본 거점'], scene: ['풍경 없음', '하늘과 땅만'], bg: ['무지색', '기본 테마'], title: ['칭호 없음', ''], nickFx: ['효과 없음', ''], exec: ['교수형', '기본 처형 방식'], will: ['기본 유언', '꾸미지 않은 유언 창'] };
-const STORE_HINT = { pet: '로비에서 캐릭터 오른쪽에 있고, 게임 장면 그림에도 함께 나옵니다.', char: '모자와 옷을 고르면 장면 가운데의 내 캐릭터와 로비 캐릭터가 바뀝니다.', base: '장면 왼쪽과 로비 뒤의 내 건물이 바뀝니다.', scene: '장면 뒤쪽 먼 풍경이 바뀝니다.', theme: '게임 화면 맨 뒤에 깔리는 효과입니다. 고르면 지금 화면 뒤에서 미리 볼 수 있습니다. 내 화면에서만 보입니다.', nick: '칭호는 대기실과 순위표에서 닉네임 앞에, 닉네임 효과는 게임 안 내 이름 글자에 붙습니다.', exec: '사형대에서 처형이 확정되면 고를 수 있습니다. 처형 직후 모두에게 이 묘사가 나옵니다.', will: '내가 죽었을 때 모두에게 뜨는 유언 창의 테두리, 바탕, 글꼴이 바뀝니다.', etc: '여러 번 쓰는 물건입니다.' };
+const STORE_TABS = [['char', '캐릭터', ['hat', 'outfit']], ['face', '얼굴', ['face']], ['pet', '펫', ['pet']], ['base', '거점', ['base']], ['scene', '배경', ['scene']], ['theme', '테마', ['bg']], ['nick', '닉네임', ['title', 'nickFx']], ['exec', '사형', ['exec']], ['will', '유언', ['will']], ['etc', '기타', ['etc']]];
+const NONE = { face: ['얼굴 소품 없음', '맨얼굴'], pet: ['펫 없음', '혼자 다님'], hat: ['모자 없음', '기본'], outfit: ['기본 옷', '기본'], base: ['오두막', '기본 거점'], scene: ['풍경 없음', '하늘과 땅만'], bg: ['무지색', '기본 테마'], title: ['칭호 없음', ''], nickFx: ['효과 없음', ''], exec: ['교수형', '기본 처형 방식'], will: ['기본 유언', '꾸미지 않은 유언 창'] };
+const STORE_HINT = { face: '캐릭터 얼굴에 쓰는 소품입니다. 장면 가운데의 내 캐릭터와 로비 캐릭터에 보입니다.', pet: '로비에서 캐릭터 오른쪽에 있고, 게임 장면 그림에도 함께 나옵니다.', char: '모자와 옷을 고르면 장면 가운데의 내 캐릭터와 로비 캐릭터가 바뀝니다.', base: '장면 왼쪽과 로비 뒤의 내 건물이 바뀝니다.', scene: '장면 뒤쪽 먼 풍경이 바뀝니다.', theme: '게임 화면 맨 뒤에 깔리는 효과입니다. 고르면 지금 화면 뒤에서 미리 볼 수 있습니다. 내 화면에서만 보입니다.', nick: '칭호는 대기실과 순위표에서 닉네임 앞에, 닉네임 효과는 게임 안 내 이름 글자에 붙습니다.', exec: '사형대에서 처형이 확정되면 고를 수 있습니다. 처형 직후 모두에게 이 묘사가 나옵니다.', will: '내가 죽었을 때 모두에게 뜨는 유언 창의 테두리, 바탕, 글꼴이 바뀝니다.', etc: '여러 번 쓰는 물건입니다.' };
 let storeTab = 'char', storeSel = { shop: null, ware: null };
 let tryOn = {}, lastTap = { key: '', t: 0 };   // 상점에서 입어 본 것: 종류 → 아이템 id (종류마다 하나)
 function tileIcon(kind, fx, name, a) {
   if (kind === 'pet') return fx ? svgWrap('0 0 120 120', petArt(fx)) : '<span class="muted small">없음</span>';
   if (kind === 'hat') return svgWrap('40 36 120 110', charArt({ hat: fx }));
+  if (kind === 'face') return svgWrap('56 84 88 88', charArt({ face: fx }));
   if (kind === 'outfit') return svgWrap('24 150 152 150', charArt({ outfit: fx }));
   if (kind === 'base') return svgWrap('0 0 420 280', baseArt(fx));
   if (kind === 'scene') return sceneArt({ scene: fx }).replace('class="sceneart"', 'class="sceneart mini"');
   if (kind === 'bg') return `<span class="minibg">${bgHtml(fx)}</span>`;
-  if (kind === 'title') return `<span class="ptitle">${esc(fx ? name : '없음')}</span>`;
+  if (kind === 'title') return `<span class="ptitle">${esc(name || '없음')}</span>`;
   if (kind === 'nickFx') return `<span class="nchip ${fx ? 'nfx-' + fx : ''}" style="color:#f472b6;font-size:22px;font-weight:800">가</span>`;
   if (kind === 'exec') return IC.noose;
   if (kind === 'will') return `<span class="willmock mini ${fx ? 'wfx-' + fx : ''}"><b>유언</b></span>`;
@@ -1964,7 +2102,7 @@ function renderStore(mode, win, modal) {
   const tryFx = k => { const it = shop ? tried.find(x => x.kind === k) : sel && kindOf(sel) === k ? sel.it : undefined; return it === undefined ? undefined : it ? it.fx : ''; };
   const L = lookOf(a); let over = '', bannerHtml = null;
   const selFx = sel ? (sel.it ? sel.it.fx : '') : null, selKind = sel ? kindOf(sel) : null;
-  ['hat', 'outfit', 'base', 'scene', 'pet'].forEach(k => { const f = tryFx(k); if (f !== undefined) L[k] = f; });
+  ['hat', 'outfit', 'base', 'scene', 'pet', 'face'].forEach(k => { const f = tryFx(k); if (f !== undefined) L[k] = f; });
   if (storeTab === 'exec' && tryFx('exec') !== undefined) { const m = TX.EXEC.METHODS[tryFx('exec') || 'hang']; over = `<div class="ov ovtext"><b>${esc(m.name)}</b><span>${esc(m.text.replace('{이름}', a.nick))}</span></div>`; }
   if (storeTab === 'etc' && sel && sel.it) over = `<div class="ov ovtext"><b>${esc(sel.it.name)}</b><span>${inv[sel.it.fx] || 0}개 보유</span></div>`;
   // 닉네임 탭: 배너 대신 실제 채팅 예시 (대기실 칭호, 게임 안 닉네임 효과)
@@ -1987,7 +2125,7 @@ function renderStore(mode, win, modal) {
   let bar;
   const owns = it => !it.consumable && a.owned.includes(it.id);
   if (shop) {
-    const buyable = tried.filter(it => !owns(it)), sum = buyable.reduce((n, it) => n + it.price, 0);
+    const buyable = tried.filter(it => !owns(it) && !lockedFor(a, it)), sum = buyable.reduce((n, it) => n + it.price, 0);
     bar = `<div class="tray" aria-label="입어 본 아이템">${tried.length ? tried.map(it => `<span class="tchip ${owns(it) ? 'own' : ''}"><span class="tic">${tileIcon(it.kind, it.fx, it.name, a)}</span><span class="tnm">${esc(it.name)}<small>${owns(it) ? '보유 중' : IC.coin + it.price}</small></span><button class="tx" data-untry="${it.kind}" aria-label="${esc(it.name)} 입어 보기 취소">✕</button></span>`).join('')
       : `<span class="shint">${STORE_HINT[storeTab]} 누르면 입어 보고, 두 번 누르면 구매할 수 있습니다.</span>`}</div>
       <div class="tbtns"><button id="stClear" ${tried.length ? '' : 'disabled'}>일괄 삭제</button><button class="primary" id="stBuyAll" ${buyable.length ? '' : 'disabled'} ${sum > a.coins ? 'title="재화가 모자랍니다"' : ''}>일괄 구매${buyable.length ? ` <span class="tsum">${IC.coin}${sum}</span>` : ''}</button></div>`;
@@ -1996,9 +2134,10 @@ function renderStore(mode, win, modal) {
   else bar = `<div class="sinfo"><b>${esc(nm(sel))}</b><span>${esc(ds(sel))}</span></div>${sel.it && sel.it.consumable ? (sel.it.fx === 'nickTicket' ? '<button id="stNick">닉네임 바꾸러 가기</button>' : '') : equipped(sel) ? '<span class="sstate">쓰는 중</span>' : ''}`;
   const count = t => shop ? TX.SHOP.filter(it => t[2].includes(it.kind)).length : TX.SHOP.filter(it => t[2].includes(it.kind) && has(it)).length;
   const tile = x => { const k = kindOf(x), it = x.it, key = keyOf(x), on = shop ? !!it && tryOn[it.kind] === it.id : sel && keyOf(sel) === key, eq = !shop && equipped(x);
-    const foot = shop ? (it.consumable ? `${it.price}${inv[it.fx] ? ` <small>${inv[it.fx]}개 보유</small>` : ''}` : a.owned.includes(it.id) ? '<span class="have">보유 중</span>' : `${IC.coin}${it.price}`)
+    const foot = shop ? (it.consumable ? `${it.price}${inv[it.fx] ? ` <small>${inv[it.fx]}개 보유</small>` : ''}` : a.owned.includes(it.id) ? '<span class="have">보유 중</span>' : lockedFor(a, it) ? `<span class="lockd">${IC.lock}${it.price}</span>` : `${IC.coin}${it.price}`)
       : it && it.consumable ? `${inv[it.fx]}개` : eq ? '<span class="have">쓰는 중</span>' : '';
-    return `<button class="stile ${on ? 'sel' : ''} ${eq ? 'eq' : ''}" data-key="${esc(key)}" aria-pressed="${!!on}"><span class="ic">${tileIcon(k, it ? it.fx : '', it ? it.name : '', a)}</span><span class="nm">${esc(nm(x))}</span><span class="ft">${foot}</span></button>`; };
+    const lk = shop && it && !a.owned.includes(it.id) && lockedFor(a, it);
+    return `<button class="stile ${on ? 'sel' : ''} ${eq ? 'eq' : ''} ${lk ? 'locked' : ''}" data-key="${esc(key)}" aria-pressed="${!!on}" ${lk ? `title="업적 '${esc(reqName(it))}' 달성 시 구매 가능"` : ''}><span class="ic">${tileIcon(k, it ? it.fx : '', it ? it.name : '', a)}</span><span class="nm">${esc(nm(x))}</span><span class="ft">${foot}</span></button>`; };
   win.innerHTML = `<div class="store ${modal ? 'inmodal' : ''}">
     ${modal ? `<div class="pagehead"><h2>${shop ? '상점' : '창고'}</h2><div class="row" style="gap:8px"><span class="sprice">${IC.coin}${a.coins}</span><button class="subtle" id="stSwap">${shop ? '창고' : '상점'}</button><button class="x" data-xclose="1" aria-label="닫기">✕</button></div></div>` : ''}
     <div class="sbanner ${bannerHtml ? 'alt' : ''}">${bannerHtml || sceneArt(L, 'day') + over}</div>
@@ -2024,7 +2163,7 @@ function renderStore(mode, win, modal) {
   win.querySelectorAll('[data-untry]').forEach(b => b.onclick = () => { delete tryOn[b.dataset.untry]; again(); });
   if ($('stClear')) $('stClear').onclick = () => { tryOn = {}; again(); };
   if ($('stBuyAll')) $('stBuyAll').onclick = async () => {
-    const L2 = Object.values(tryOn).map(itemOf).filter(it => it && !owns(it)), sum = L2.reduce((n, it) => n + it.price, 0);
+    const L2 = Object.values(tryOn).map(itemOf).filter(it => it && !owns(it) && !lockedFor(a, it)), sum = L2.reduce((n, it) => n + it.price, 0);
     if (sum > a.coins) return showErr('shop_coins');
     if (!(await askConfirm('일괄 구매', `${L2.map(it => esc(it.name)).join(', ')}<br>${L2.length}개를 재화 ${sum}에 구매할까요?`, '구매'))) return;
     const r = await acctCall('buyMany', { items: L2.map(it => it.id) }); if (r.ok) toast(L2.length + '개를 구매했습니다'); done(r);
@@ -2036,10 +2175,11 @@ function renderStore(mode, win, modal) {
 }
 // 사기 창: 이름, 설명, 값. 상점에서 두 번 누르면
 function openBuyItem(it, mode, done) {
-  const a = acct.account, own = !it.consumable && a.owned.includes(it.id), n = it.consumable ? (a.inv || {})[it.fx] || 0 : 0, short = a.coins < it.price;
+  const a = acct.account, own = !it.consumable && a.owned.includes(it.id), n = it.consumable ? (a.inv || {})[it.fx] || 0 : 0, short = a.coins < it.price, lk = !own && lockedFor(a, it);
   openModal(`<div class="buyitem"><div class="bic">${tileIcon(it.kind, it.fx, it.name, a)}</div><div class="binfo"><h2>${esc(it.name)}</h2><p>${esc(it.desc || '')}</p>
-      <div class="bprice">${IC.coin}${it.price}${n ? ` <small>${n}개 보유</small>` : ''}${own ? ' <span class="sstate">보유 중</span>' : ''}</div>${short && !own ? '<p class="small" style="color:#f87171">재화가 모자랍니다</p>' : ''}</div></div>
-    <div class="mrow"><button data-close>취소</button><button class="primary" id="biBuy" ${own || short ? 'disabled' : ''}>구매</button></div>`, 'buybox');
+      <div class="bprice">${IC.coin}${it.price}${n ? ` <small>${n}개 보유</small>` : ''}${own ? ' <span class="sstate">보유 중</span>' : ''}</div>${lk ? `<p class="small lockmsg">${IC.lock}업적 "${esc(reqName(it))}"을(를) 달성해야 살 수 있습니다.</p>` : ''}${short && !own ? '<p class="small" style="color:#f87171">재화가 모자랍니다</p>' : ''}</div></div>
+    <div class="mrow"><button data-close>취소</button><button class="primary" id="biBuy" ${own || short || lk ? 'disabled' : ''}>구매</button></div>`, 'buybox');
+  if (!inHub()) modalReturn = () => openShop(mode);   // 방 안에서 연 상점은 창이므로, 닫으면 보던 상점으로 돌아간다
   $('biBuy').onclick = async () => { $('biBuy').disabled = true; const r = await acctCall('buy', { item: it.id }); if (r.ok) { closeModal(); toast(it.name + '을(를) 구매했습니다'); } done(r); };
 }
 // 방이나 게임 안에서는 창(모달)으로, 로비에서는 메뉴 창으로
@@ -2076,7 +2216,7 @@ function renderRolesPanel(win) {
   const F = [['town', '시민'], ['mafia', '마피아'], ['nb', '중립 선'], ['ne', '중립 악'], ['nk', '중립 살인']];
   win.innerHTML = `<div class="phead"><h2>직업 목록</h2><div class="shoptabs" role="tablist">${F.map(([k, n]) => `<button role="tab" aria-selected="${rolesFac === k}" data-rf="${k}">${n}</button>`).join('')}</div></div>
     <div class="pbody"><div class="rolegrid">${R.list.filter(r => r.faction === rolesFac).map(r => `<article class="rolebox"><h3 style="color:${rcolR(r.id) || 'inherit'}">${esc(r.name)}</h3><p>${esc(r.desc)}</p>
-      <ul class="traits small">${roleTraits(r, { roleOpts: {} }).map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="small crimes"><b>범죄</b> ${esc(crimesOf(r.id))}</p></article>`).join('')}</div></div>`;
+      <ul class="traits small">${roleTraits(r, { roleOpts: {} }).map(t => `<li>${esc(t)}</li>`).join('')}</ul><div class="small">${roleWinCrime(r)}</div></article>`).join('')}</div></div>`;
   win.querySelectorAll('[data-rf]').forEach(b => b.onclick = () => { rolesFac = b.dataset.rf; fillPanel('roles', win); });
 }
 /* ── 도움말 ── */
@@ -2234,6 +2374,23 @@ function openPage(kind) {
 }
 const openHub = k => k ? openPage(k) : closePanel();   // 예전 이름
 
+
+/* ── 떠 있는 설명 (data-tip): 마우스를 올리거나, 눌러서(휴대폰) 본다. 스크롤 상자에 잘리지 않게 화면에 고정 ── */
+(function () {
+  const tip = document.createElement('div'); tip.id = 'hoverTip'; tip.setAttribute('role', 'tooltip'); tip.className = 'hide'; document.body.appendChild(tip);
+  let cur = null;
+  const place = el => { cur = el; tip.textContent = el.dataset.tip; tip.classList.remove('hide');
+    const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = Math.min(Math.max(8, r.left), innerWidth - w - 8), y = r.bottom + 6; if (y + h > innerHeight - 8) y = Math.max(8, r.top - h - 6);
+    tip.style.left = x + 'px'; tip.style.top = y + 'px'; };
+  const hide = () => { cur = null; tip.classList.add('hide'); };
+  document.addEventListener('pointerover', e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el && e.pointerType === 'mouse') place(el); });
+  document.addEventListener('pointerout', e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el && e.pointerType === 'mouse' && !el.contains(e.relatedTarget)) hide(); });
+  document.addEventListener('focusin', e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el) place(el); });
+  document.addEventListener('focusout', e => { if (e.target.closest && e.target.closest('[data-tip]')) hide(); });
+  document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el) { if (cur === el && !tip.classList.contains('hide')) hide(); else place(el); } else if (cur) hide(); }, true);
+  addEventListener('scroll', hide, true);
+})();
 /* ── 확인 창, 알림 창 (브라우저 기본 confirm 은 미리 보기 창 안에서 막힐 수 있어 직접 만든다) ── */
 function askConfirm(title, text, ok, danger, single) {
   return new Promise(res => {
@@ -2254,6 +2411,55 @@ const notice = (title, text) => askConfirm(title, text, '확인', false, true).t
 let modalGuard = null;
 async function requestClose() { if (modalGuard && !(await modalGuard())) return; closeModal(); }
 
+
+/* ── 관리자: 계정 관리 (목록 → 한 계정: 프로필, 재화 조정, 업적과 칭호 부여) ── */
+let adminAccts = null, adminSel = null, adminQ = '';
+async function renderAdminAccts(el, reload) {
+  if (!adminAccts || reload) { el.innerHTML = pageHead('관리자') + adminTabs() + '<p class="muted">불러오는 중</p>'; bindBack(el); bindAdminTabs(el);
+    const r = await acctCall('adminAccts'); if (!r.ok) return showErr(r.error); adminAccts = r.accounts; el = pageEl(); }
+  if (adminSel) return renderAdminAcct(el);
+  const q = adminQ.trim().toLowerCase(), list = adminAccts.filter(a => !q || a.nick.toLowerCase().includes(q) || a.id.toLowerCase().includes(q));
+  el.innerHTML = pageHead('관리자') + adminTabs() + `<div class="row" style="gap:8px;margin-bottom:8px"><label class="sr-only" for="aaQ">닉네임이나 아이디로 찾기</label><input id="aaQ" placeholder="닉네임이나 아이디로 찾기" value="${esc(adminQ)}" style="flex:1"><button class="subtle" id="aaReload">새로 고침</button></div>
+    <p class="small muted">계정 ${adminAccts.length}개${q ? `, 찾은 계정 ${list.length}개` : ''}. 줄을 누르면 프로필과 관리 메뉴가 열립니다.</p>
+    <div class="aatable"><table><thead><tr><th>닉네임</th><th>아이디</th><th>레벨</th><th>재화</th><th>판</th><th>승</th><th>업적</th><th>마지막 판</th></tr></thead>
+    <tbody>${list.map(a => `<tr data-aa="${esc(a.id)}" tabindex="0"><td><b>${esc(a.nick)}</b></td><td class="muted">${esc(a.id)}</td><td>${a.level}</td><td>${a.coins}</td><td>${a.games}</td><td>${a.wins}</td><td>${a.ach}</td><td class="small muted">${esc(a.last || '-')}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">없습니다</td></tr>'}</tbody></table></div>`;
+  bindBack(el); bindAdminTabs(el);
+  $('aaQ').oninput = () => { adminQ = $('aaQ').value; const pos = $('aaQ').selectionStart; renderAdminAccts(pageEl()); $('aaQ').focus(); $('aaQ').setSelectionRange(pos, pos); };
+  $('aaReload').onclick = () => renderAdminAccts(pageEl(), true);
+  el.querySelectorAll('[data-aa]').forEach(tr => { const go = () => { adminSel = { id: tr.dataset.aa, d: null }; renderAdminAccts(pageEl()); }; tr.onclick = go; tr.onkeydown = e => { if (e.key === 'Enter') go(); }; });
+}
+async function renderAdminAcct(el) {
+  if (!adminSel.d) { el.innerHTML = pageHead('관리자') + adminTabs() + '<p class="muted">불러오는 중</p>'; bindBack(el); bindAdminTabs(el);
+    const r = await acctCall('adminAcct', { id: adminSel.id }); if (!r.ok) { adminSel = null; return showErr(r.error); } adminSel.d = r.detail; el = pageEl(); }
+  const d = adminSel.d, A = MafiaAccounts.achList(), has = new Set(d.ach), titles = TX.SHOP.filter(it => it.kind === 'title');
+  const FN = { role: '직업', group: '분류', faction: '세력', all: '전체', special: '특수' };
+  el.innerHTML = pageHead('관리자') + adminTabs() + `<button class="subtle" id="aaBack">← 계정 목록</button>
+    <div class="aahead"><h3>${esc(d.nick)} <span class="small muted">${esc(d.id)}${d.admin ? ', 관리자' : ''}</span></h3>
+      <div class="small muted">레벨 ${d.level}, ${d.games}판 ${d.wins}승 ${d.survived}생존. 가입 ${esc(d.joined || '-')}, 마지막 판 ${esc(d.last || '-')}. 가진 상품 ${d.owned}개. 이겨 본 직업 ${d.rw.length}/${R.list.length}</div></div>
+    <section class="aabox"><h4>재화 <b class="aacoin">${IC.coin}${d.coins}</b></h4>
+      <div class="row" style="gap:6px;flex-wrap:wrap"><label class="sr-only" for="aaN">재화 수</label><input id="aaN" type="number" step="1" min="0" placeholder="수" style="width:120px">
+      <button id="aaAdd">더하기</button><button id="aaSub">빼기</button><button id="aaSet">이 값으로 맞추기</button></div></section>
+    <section class="aabox"><h4>업적 <span class="small muted">${d.ach.length}/${A.length}</span></h4>
+      <div class="achgot">${A.filter(x => has.has(x.id)).map(x => `<span class="achchip ${x.kind}">${esc(x.name)}</span>`).join('') || '<span class="muted small">없음</span>'}</div>
+      <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><label class="sr-only" for="aaAch">부여할 업적</label><select id="aaAch" style="flex:1;min-width:220px"><option value="">부여할 업적 고르기</option>
+        ${Object.keys(FN).map(k => `<optgroup label="${FN[k]}">${A.filter(x => x.kind === k && !has.has(x.id)).map(x => `<option value="${x.id}">${esc(x.name)} (+${x.reward})</option>`).join('')}</optgroup>`).join('')}</select>
+      <button class="primary" id="aaGiveAch">업적 부여</button></div><p class="small muted">업적을 부여하면 그 업적의 보상 재화가 바로 들어갑니다.</p></section>
+    <section class="aabox"><h4>칭호</h4>
+      <div class="titlelist">${d.titles.map(t => `<span class="ptitle">${esc(itemName(t))}</span>`).join('') || '<span class="muted small">없음</span>'}</div>
+      <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><label class="sr-only" for="aaTitle">부여할 칭호</label><select id="aaTitle" style="flex:1;min-width:220px"><option value="">부여할 칭호 고르기</option>
+        ${titles.filter(t => !d.titles.includes(t.id)).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select><button class="primary" id="aaGiveTitle">칭호 부여</button></div></section>`;
+  bindBack(el); bindAdminTabs(el);
+  $('aaBack').onclick = () => { adminSel = null; renderAdminAccts(pageEl(), true); };
+  const after = async (r, msg) => { if (!r.ok) return showErr(r.error); adminSel.d = r.detail; toast(msg); if (acct && r.detail.id === acct.account.id) await refreshAcct(); renderAdminAccts(pageEl()); };
+  const coins = mode => { const n = Math.floor(+$('aaN').value); if (!$('aaN').value || !isFinite(n) || n < 0) return showErr('admin_value'); return acctCall('adminCoins', { id: d.id, mode: mode === 'sub' ? 'add' : mode, n: mode === 'sub' ? -n : n }); };
+  $('aaAdd').onclick = async () => { const r = await coins('add'); if (r) after(r, '재화를 더했습니다'); };
+  $('aaSub').onclick = async () => { const r = await coins('sub'); if (r) after(r, '재화를 뺐습니다'); };
+  $('aaSet').onclick = async () => { const r = await coins('set'); if (r) after(r, '재화를 맞췄습니다'); };
+  $('aaGiveAch').onclick = async () => { const id = $('aaAch').value; if (!id) return; const x = MafiaAccounts.achById(id);
+    if (!(await askConfirm('업적 부여', `${esc(d.nick)}님에게 "${esc(x.name)}" 업적을 부여할까요? 보상 재화 ${x.reward}이(가) 바로 들어갑니다.`, '부여'))) return;
+    const r = await acctCall('adminGrant', { id: d.id, ach: [id] }); after(r, `업적을 부여했습니다 (재화 +${r.coins || 0})`); };
+  $('aaGiveTitle').onclick = async () => { const id = $('aaTitle').value; if (!id) return; const r = await acctCall('adminGrant', { id: d.id, titles: [id] }); after(r, '칭호를 부여했습니다'); };
+}
 /* ── 공개 방 목록 ── */
 let roomsCache = null;
 async function loadRooms() { const r = await call('rooms', {}); roomsCache = r.ok ? r.rooms : []; if (inHub() && $('hubRooms')) renderRooms($('hubRooms')); if (!$('modal').classList.contains('hide') && $('modalCard').querySelector('#mRooms')) renderRooms($('mRooms')); }
@@ -2411,7 +2617,7 @@ let bugTab = '미확인', bugs = null, bugSel = new Set(), bugBundle = '';
 async function loadBugs() { const r = await acctCall('bugList'); if (!r.ok) { showErr(r.error); return false; } bugs = r.bugs; return true; }
 // 관리자 창: 위쪽 탭으로 버그 관리 / 우편 보내기
 let adminTab = 'bugs';
-const adminTabs = () => `<div class="shoptabs admintabs" role="tablist">${[['bugs', '버그 관리'], ['mail', '우편 보내기']].map(([k, n]) => `<button role="tab" aria-selected="${adminTab === k}" data-atab="${k}">${n}</button>`).join('')}</div>`;
+const adminTabs = () => `<div class="shoptabs admintabs" role="tablist">${[['bugs', '버그 관리'], ['mail', '우편 보내기'], ['accts', '계정 관리']].map(([k, n]) => `<button role="tab" aria-selected="${adminTab === k}" data-atab="${k}">${n}</button>`).join('')}</div>`;
 function bindAdminTabs(el) { el.querySelectorAll('[data-atab]').forEach(b => b.onclick = () => { adminTab = b.dataset.atab; renderAdminPage(); }); }
 function renderMailSend(el) {
   el.innerHTML = pageHead('관리자') + adminTabs() + `<form id="msForm" class="msform">
@@ -2437,6 +2643,7 @@ function renderMailSend(el) {
 async function renderAdminPage(reload) {
   let el = pageEl();
   if (adminTab === 'mail') return renderMailSend(el);
+  if (adminTab === 'accts') return renderAdminAccts(el, reload);
   if (!bugs || reload) { el.innerHTML = pageHead('관리자') + '<p class="muted">불러오는 중</p>'; bindBack(el); if (!(await loadBugs())) return; el = pageEl(); }
   const B = TXB.ST, list = bugs.filter(b => b.status === bugTab), cnt = k => bugs.filter(b => b.status === k).length;
   const row = b => `<details class="bugrow"><summary><input type="checkbox" data-bsel="${b.no}" ${bugSel.has(b.no) ? 'checked' : ''} aria-label="#${b.no} 고르기">
@@ -2481,13 +2688,20 @@ const BG_MARKUP = {
   moon: '<i class="moon"></i><i class="c1"></i><i class="c2"></i>',
   cards: '<i class="k k1">♠</i><i class="k k2 red">♥</i><i class="k k3">♣</i><i class="k k4 red">♦</i><i class="k k5">♠</i>',
   time: '<i class="orb"></i>',
-  space: '<i class="s1"></i><i class="s2"></i><i class="gal"></i><i class="sun"></i>'
+  space: '<i class="s1"></i><i class="s2"></i><i class="gal"></i><i class="sun"></i>',
+  snow: '<i class="n1"></i><i class="n2"></i><i class="n3"></i>',
+  ember: '<i class="glow"></i><i class="e1"></i><i class="e2"></i>',
+  aurora: '<i class="a1"></i><i class="a2"></i><i class="stars"></i>',
+  sea: '<i class="moon"></i><i class="path"></i><i class="w1"></i><i class="w2"></i>',
+  eye: '<i class="eyeball"><i class="iris"></i></i>',
+  hell: '<i class="sky"></i><i class="f1"></i><i class="f2"></i><i class="e1"></i>'
 };
 function bgHtml(fx) { return fx ? `<div class="bgfx bg-${fx}" aria-hidden="true">${BG_MARKUP[fx] || ''}</div>` : ''; }
 function myBg() { const it = acct && acct.account.bg && (TX.SHOP || []).find(x => x.id === acct.account.bg); return it ? it.fx : ''; }
 function applyBg() {
-  const fx = myBg(), el = $('bgfx');
-  const want = fx && fx !== 'time' ? fx : '';
+  const fx = myBg(), el = $('bgfx'), inGame = document.body.classList.contains('ingame');
+  const want = fx === 'time' ? (inGame ? '' : 'time') : fx || '';   // 시간의 흐름: 게임 안에서는 진짜 단계(#bg), 밖에서는 낮과 밤을 돌아가며
+  document.body.classList.toggle('hastheme', !!want && !inGame);   // 첫 화면과 대기실에서도 테마가 보이게 앞 배경을 비침
   if (el.dataset.fx !== want) { el.dataset.fx = want; el.innerHTML = bgHtml(want); }
 }
 // 상점과 창고: 같은 창 모양, 종류마다 탭
@@ -2561,6 +2775,7 @@ function showEndModal(v) {
   openModal(`<div class="endcard ${side}"><div class="et">${esc(winTitle(r))}</div><p class="er">${esc(r.reason)}</p>
       ${r.winners.length ? `<div class="ew"><span class="small muted">이긴 사람</span><div>${r.winners.map(id => cname(id)).join(' ')}</div></div>` : ''}
       ${me ? `<p class="em ${won ? 'win' : 'lose'}">${won ? '당신은 이겼습니다!' : '당신은 졌습니다.'}${me.reward ? ` <span class="erw">${IC.coin}+${me.reward.total}</span>` : ''}</p>` : ''}
+      ${me && me.reward && (me.reward.ach || []).length ? `<div class="endach"><b>업적 달성</b>${me.reward.ach.map(id => { const x = MafiaAccounts.achById(id); return x ? `<span class="achchip ${x.kind}">${esc(x.name)} <small>+${x.reward}</small></span>` : ''; }).join('')}</div>` : ''}
       <div class="row eb"><button id="elGo">로비로 나가기</button><button class="primary" id="elAgain">다시하기</button></div>
       <p class="small muted">${v.isHost ? '다시하기를 누르면 남아 있는 사람들과 대기실로 돌아갑니다.' : '다시하기를 누르면 이 방에 남고, 방장이 다음 판을 열면 같은 사람들과 대기실로 갑니다.'}</p></div>`, 'endbox');
   $('elGo').onclick = leaveToHub;
@@ -2582,19 +2797,24 @@ const roomLink = code => location.origin + location.pathname + '?room=' + code; 
 $('btnCopy').onclick = () => copyText(roomLink(session.room), '방 링크를 복사했습니다. 받은 사람은 누르면 바로 들어옵니다');
 
 /* ── 폴링 ── */
-function start() { stop(); lastVer = 0; lastNow = 0; popKey = null; seenEv = null; seenMo = null; clearPopQ(); poll(); polling = setInterval(poll, POLL_MS); }
+// 폴링: 앞 요청이 끝난 뒤에 다음 요청 (겹치지 않게). 화면을 보고 있으면 빠르게, 다른 탭이면 느리게
+let pollBusy = false, pollT = null;
+function start() { stop(); lastVer = 0; lastNow = 0; popKey = null; seenEv = null; seenMo = null; clearPopQ(); polling = true; pollLoop(); }
+async function pollLoop() { if (!polling) return; await poll(); if (polling) { clearTimeout(pollT); pollT = setTimeout(pollLoop, document.hidden ? POLL_HIDDEN_MS : POLL_MS); } }
 // 능력 적용 시간에는 메시지가 차례로 열리니 더 자주 확인
 setInterval(() => { if (V && ['resolve', 'morning'].includes(V.phase) && !DEMO) poll(); }, 500);
-function stop() { if (polling) clearInterval(polling); polling = null; }
+function stop() { polling = null; clearTimeout(pollT); }
 async function poll() {
-  if (!session) return;
+  if (!session || pollBusy) return;
+  pollBusy = true;
   try {
     const v = await call('state', Object.assign(auth(), { since: lastVer || undefined, seen: lastNow || undefined }));
     if (!v.ok) { if (v.error === 'room' || v.error === 'auth') { stop(); showErr(v.error); store.del('session'); show('home'); } return; }
     offset = v.now - Date.now(); lastNow = v.now;
     if (v.same) return;
+    if (V && v.code === V.code && v.ver < lastVer) return;   // 내 행동의 답으로 더 새 화면을 이미 받았으면, 늦게 온 옛 화면은 버린다
     applyView(v);
-  } catch (e) { /* 네트워크 끊김: 다음 폴링에서 다시 */ }
+  } catch (e) { /* 네트워크 끊김: 다음 폴링에서 다시 */ } finally { pollBusy = false; }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
 setInterval(renderTimer, 250);
@@ -2676,7 +2896,7 @@ function flowHtml(v) {
 }
 function slotsHtml(v) {
   const slots = v.slots || [], s = v.settings;
-  if (!v.isHost) return `<div class="small muted" style="margin-bottom:8px">이번 판 직업 구성(원작처럼 모두에게 공개)</div>` + slots.map((sl, i) => `<div>${i + 1}. ${esc(R.slotLabel(sl))}</div>`).join('') + `<h3>등장 가능 직업</h3><div class="ricons">${roleIcons(v.possibleRoles || [], true)}</div>`;
+  if (!v.isHost) return `<div class="small muted" style="margin-bottom:8px">이번 판 직업 구성</div>` + slots.map((sl, i) => `<div>${i + 1}. ${esc(R.slotLabel(sl))} ${slotMark(slotNote(sl, s))}</div>`).join('') + `<h3>등장 가능 직업</h3><div class="ricons">${roleIcons(v.possibleRoles || [], true)}</div>`;
   const n = v.players.length, diff = slots.length !== n;
   return `<div class="small muted" style="margin-bottom:6px">시작하면 슬롯마다 직업을 뽑아 무작위로 나눠 줍니다. 슬롯을 꾹 누르거나 ⠿를 끌어 순서를 바꿀 수 있습니다.</div>
     <div class="slotcount ${diff ? 'warn' : ''}">슬롯 ${slots.length}개 / 지금 인원 ${n}명${diff ? '. 시작하려면 슬롯 수와 인원이 같아야 합니다' : ''}</div>
@@ -2739,7 +2959,7 @@ function rolesHtml(v) {
       const rs = list.filter(r => r.faction === f); if (!rs.length) return '';
       return `<h3>${fname}</h3>` + rs.map(r => `<details class="role"><summary><span ${rcol(r.id) ? `style="color:${rcolR(r.id)}"` : ''}>${esc(r.name)}</span> ${s.disabledRoles.includes(r.id) ? '<span class="badge warn">무작위에서 뺌</span>' : ''}</summary>
         <div class="small" style="margin-top:6px">${esc(r.desc)}</div>
-        <ul class="traits small">${roleTraits(r, s).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        <ul class="traits small">${roleTraits(r, s).map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="small">${roleWinCrime(r)}</div>
         <div class="opts">
           <span>무작위 슬롯에서 나오지 않게</span><input type="checkbox" data-dis="${r.id}" ${s.disabledRoles.includes(r.id) ? 'checked' : ''} ${dis}>
           ${r.opts.map(o => `<span>${esc(o.label)}${o.t === 'n' && o.min === 0 ? ' <span class="muted small">(0 = 무제한)</span>' : ''}</span>` + (o.t === 'b'
@@ -2959,14 +3179,16 @@ function plainText(t) { return String(t || '').replace(/\[\[p:([^\]]*)\]\](님)?
 // 배경: 새벽(dawn) → 아침(morning) → 낮(day) → 저녁(vote, 교수대) → 밤(night)
 const BG = { morning: 'morning', day: 'day', nick: 'day', vote: 'vote', defense: 'vote', judgment: 'vote', sentence: 'vote', lastwords: 'vote', farewell: 'vote', execute: 'vote', night: 'night', dawn: 'dawn', resolve: 'dawn' };
 let mobTab = 'todo', possOpen = false;
+let wGameKey = null;   // 귓속말 탭은 판마다 새로 (다시 하기 뒤 지난 판 상대의 탭이 남지 않게)
 function renderGame() {
+  if (V) { const gk = (V.code || '') + ':' + (V.gameNo || 0) + ':' + (V.phase === 'lobby' ? 'L' : 'G'); if (wGameKey !== gk) { if (wGameKey !== null) { openW.clear(); closedW.clear(); if (chatTab.startsWith('w:')) chatTab = 'all'; } wGameKey = gk; } }
   const v = V, me = v.me, s = v.settings;
   $('bg').className = myBg() === 'time' ? (BG[v.phase] || '') : '';   // 시간의 흐름 배경을 쓰는 사람만
   $('nickScreen').classList.toggle('hide', v.phase !== 'nick');
   document.body.classList.toggle('nickmode', v.phase === 'nick');   // 닉네임 단계는 게임 시작 전: 게임 화면을 숨기고 스크롤도 막음
   if (v.phase === 'nick') renderNick(); else nickKey = null;
   $('scene').className = 'scene mt mt-chat sc-' + (BG[v.phase] || 'day');
-  const lk = acct ? lookOf(acct.account) : {}, sk = (BG[v.phase] || 'day') + JSON.stringify(lk);
+  const lk = v.stage ? Object.assign({}, v.stage.look || {}) : acct ? lookOf(acct.account) : {}, sk = (BG[v.phase] || 'day') + JSON.stringify(lk);   // 사형대에 오른 사람이 있으면 그 사람의 배너
   if ($('sceneArt').dataset.k !== sk) { $('sceneArt').dataset.k = sk; $('sceneArt').innerHTML = sceneArt(lk, BG[v.phase] || 'day'); }   // 내가 꾸민 캐릭터, 거점, 풍경
   const [title, sub, cls] = phaseText(v);
   $('phaseName').textContent = title; $('phaseName').className = 'phase ph-' + cls;
@@ -3003,7 +3225,7 @@ function renderGame() {
   $('willPanel').classList.toggle('hide', !me || !me.alive || v.phase === 'end');
   if (me && document.activeElement !== $('willIn')) $('willIn').value = me.will || '';
   $('willIn').disabled = !me || me.willLocked;
-  $('willToggle').textContent = $('willBox').classList.contains('hide') ? (me && me.will ? '유언 보기, 고치기' : '유언 쓰기') : '접기';
+  $('willToggle').textContent = $('willBox').classList.contains('hide') ? '작성' : '접기';
   const LOCK = '판정 중이라 잠겼습니다';
   if (me && me.willLocked) $('willState').textContent = LOCK;
   else if ($('willState').textContent === LOCK) $('willState').textContent = '';
@@ -3073,11 +3295,23 @@ function renderTeam() {
   el.innerHTML = `<h2>${esc(me.teamName)}</h2><ul class="slotlist">${rows.map(t => { const c = rcolR(t.role.id);
     return `<li class="${t.alive ? '' : 'done'}"><span class="bar" ${c ? `style="background:${c}"` : ''}></span><span class="nm" ${c && t.alive ? `style="color:${c}"` : ''}>${esc(t.role.name)}</span><span class="tsep">-</span><span class="tn">${pOf(t.id) ? pchip(pOf(t.id)) : esc(nameOf(t.id))}</span>${t.me ? '<span class="tmark">(나)</span>' : ''}${t.alive ? '' : '<span class="tmark">(사망)</span>'}</li>`; }).join('')}</ul>`;
 }
+// 랜덤 슬롯의 이번 판 설정: 기본 설정이면 나올 수 있지만 빠진 직업, 빈도를 바꾼 직업 (모두에게 같은 내용)
+function slotNote(x, st) {
+  if (!st || R.byId[x]) return null;
+  let base, now; try { base = E.candidates(x, Object.assign({}, st, { disabledRoles: [], randomExclude: {}, slotWeights: {} }), {}, true); now = E.candidates(x, st, {}, true); } catch (e) { return null; }
+  const ids = new Set(now.map(r => r.id)), ex = base.filter(r => !ids.has(r.id)).map(r => r.name);
+  const w = (st.slotWeights || {})[x] || {}, lv = {};
+  now.forEach(r => { const l = w[r.id]; if (l != null && l !== 2 && l > 0) (lv[l] = lv[l] || []).push(r.name); });
+  const lines = []; if (ex.length) lines.push(`제외 (${ex.join(', ')})`);
+  [1, 3, 4].forEach(l => { if (lv[l]) lines.push(`${W_LABEL[l]} (${lv[l].join(', ')})`); });
+  return lines.length ? { ex: ex.length, text: `${R.slotLabel(x)} : ` + lines.join(' / ') } : null;
+}
+const slotMark = n => n ? `<span class="slotx" data-tip="${esc(n.text)}" tabindex="0" aria-label="${esc(n.text)}">${n.ex ? '제외' : '빈도'}</span>` : '';
 function renderSlots() {
   const v = V, sl = v.slots || [], done = v.slotDone || [];
   $('slotCount').textContent = sl.length + '슬롯';
   $('slotList').innerHTML = sl.map((x, i) => { const d = done[i];
-    return `<li class="${slotFaction(x) || (x === 'any' || x === 'anySafe' ? 'any' : '')} ${d ? 'done' : ''}"><span class="bar"></span><span class="nm" ${rcol(x) && !d ? `style="color:${rcol(x)}"` : ''}>${esc(R.slotLabel(x))}</span>${d ? `<span class="by">${esc(nameOf(d.pid))} (${esc(d.role)})</span>` : ''}</li>`; }).join('');
+    return `<li class="${slotFaction(x) || (x === 'any' || x === 'anySafe' ? 'any' : '')} ${d ? 'done' : ''}"><span class="bar"></span><span class="nm" ${rcol(x) && !d ? `style="color:${rcol(x)}"` : ''}>${esc(R.slotLabel(x))}</span>${d ? '' : slotMark(slotNote(x, v.settings))}${d ? `<span class="by">${esc(nameOf(d.pid))} (${esc(d.role)})</span>` : ''}</li>`; }).join('');
 }
 const QUILL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h9l4 4v12H5z"></path><path d="M8 11h6M8 14h5M8 17h3"></path><path d="M21 3c-3 1-6 4-7.5 8l1.5 1c3-2 5-5 6-9z"></path></svg>';
 function renderGrave() {
@@ -3148,13 +3382,14 @@ function openMemo(pid) {
 let modalBack = null;
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 function openModal(html, cls) {
-  const wasOpen = !$('modal').classList.contains('hide');
+  const wasOpen = !$('modal').classList.contains('hide'); modalReturn = null;
   if (!wasOpen) modalBack = document.activeElement;
   $('modalCard').className = 'mcard ' + (cls || ''); $('modalCard').innerHTML = html; $('modal').classList.remove('hide');
   $('modalCard').querySelectorAll('[data-close]').forEach(b => b.onclick = requestClose);
   const f = $('modalCard').querySelector(FOCUSABLE); if (f && !$('modalCard').contains(document.activeElement)) f.focus();
 }
-function closeModal() { modalGuard = null; $('modal').classList.add('hide'); if (typeof renderEndLeave === 'function' && V) renderEndLeave(); if (modalBack && modalBack.focus && document.contains(modalBack)) modalBack.focus(); modalBack = null; }
+var modalReturn = null;   // 이 창을 닫으면 돌아갈 창 (예: 구매 창 → 상점)
+function closeModal() { const ret = modalReturn; modalReturn = null; modalGuard = null; $('modal').classList.add('hide'); if (typeof renderEndLeave === 'function' && V) renderEndLeave(); if (modalBack && modalBack.focus && document.contains(modalBack)) modalBack.focus(); modalBack = null; if (ret) ret(); }
 $('modalCard').addEventListener('keydown', e => {   // 포커스가 창 밖으로 나가지 않게
   if (e.key !== 'Tab') return;
   const f = [...$('modalCard').querySelectorAll(FOCUSABLE)]; if (!f.length) return;
@@ -3208,6 +3443,7 @@ function renderPlayers() {
   });
   $('plist').querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
     const id = b.dataset.act;
+    $('plist').querySelectorAll('[data-act].wait').forEach(x => x.classList.remove('wait')); b.classList.add('wait');   // 누른 즉시 표시 (서버 답이 오면 다시 그려짐)
     if (act.kind === 'vote') act_('vote', { target: me.myVote === id ? null : id });
     else if (act.kind === 'night') {
       let picks = me.myPicks.slice();
@@ -3331,7 +3567,7 @@ function renderAction() {
       + (v.rewards && v.rewards.some(r => r.acct) && v.rewards.every(r => !r.total) ? '<p class="small muted">6명 이상, 5분 넘게 진행한 판만 재화를 받습니다.</p>' : '') }
     + (v.isHost ? '<button class="primary big" id="toLobby" style="margin-top:10px">대기실로 (같은 사람들로 다시)</button>' : '');
   el.innerHTML = h; el.classList.toggle('hide', !h);
-  el.querySelectorAll('[data-v]').forEach(b => b.onclick = () => act('verdict', { v: b.dataset.v }));
+  el.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { b.classList.add('wait'); act('verdict', { v: b.dataset.v }); });
   el.querySelectorAll('[data-meth]').forEach(b => b.onclick = () => act('execMethod', { method: b.dataset.meth }));
   renderSuicide(); renderRoulette(); renderEndLeave();
   if ($('toLobby')) $('toLobby').onclick = () => act('lobby');
@@ -3425,9 +3661,37 @@ function renderChat() {
 function showTitles(pid) {
   const p = pOf(pid); if (!p) return;
   const list = p.titles || [];
-  openModal(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${pchip(p)}님의 칭호</h2><button class="x" data-close="1" aria-label="닫기">✕</button></div>
-    ${list.length ? `<div class="small muted" style="margin-top:6px">${p.title ? '지금 다는 칭호: ' + esc(p.title) : '지금 다는 칭호는 없습니다.'}</div><div class="titlelist">${list.map(t => `<span class="ptitle">${esc(t)}</span>`).join('')}</div>`
-      : `<p class="muted">${p.title === undefined && !p.titles ? '계정에 로그인하지 않았거나 ' : ''}가진 칭호가 없습니다.</p>`}`);
+  openModal(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${pchip(p)}님의 프로필</h2><button class="x" data-close="1" aria-label="닫기">✕</button></div>
+    <h3 class="profh">칭호</h3>
+    ${list.length ? `<div class="small muted">${p.title ? '지금 다는 칭호: ' + esc(p.title) : '지금 다는 칭호는 없습니다.'}</div><div class="titlelist">${list.map(t => `<span class="ptitle">${esc(t)}</span>`).join('')}</div>`
+      : `<p class="muted">${p.title === undefined && !p.titles ? '계정에 로그인하지 않았거나 ' : ''}가진 칭호가 없습니다.</p>`}
+    <h3 class="profh">업적</h3><div id="profAch"><p class="muted small">불러오는 중</p></div>`, 'profbox');
+  call('profile', { room: V && V.code, pid }).then(r => {
+    const el = $('profAch'); if (!el) return;
+    if (!r.ok) { el.innerHTML = '<p class="muted">계정에 로그인한 사람만 업적이 있습니다.</p>'; return; }
+    const P = r.profile, A = MafiaAccounts.achList(), got = A.filter(x => P.ach.includes(x.id));
+    el.innerHTML = `<div class="small muted">레벨 ${P.level}, ${P.games}판 ${P.wins}승. 업적 ${got.length}/${A.length}, 이겨 본 직업 ${P.rw.length}/${R.list.length}</div>`
+      + (got.length ? `<div class="achgot">${got.map(x => `<span class="achchip ${x.kind}" data-tip="${esc(x.desc)}" tabindex="0">${esc(x.name)}</span>`).join('')}</div>` : '<p class="muted">아직 달성한 업적이 없습니다.</p>');
+  });
+}
+/* ── 업적 (로비 메뉴): 분류마다 탭, 달성한 것은 밝게, 못 한 것은 진행도와 보상 ── */
+let achTab = 'role';
+const ACH_TABS = [['role', '직업'], ['group', '분류'], ['faction', '세력'], ['special', '특수']];
+function renderAchPanel(win) {
+  const a = acct.account, A = MafiaAccounts.achList(), mine = new Set(a.ach || []), rw = new Set(a.rw || []);
+  const list = A.filter(x => achTab === 'faction' ? x.kind === 'faction' || x.kind === 'all' : x.kind === achTab);
+  const FN = { town: '시민', mafia: '마피아', nb: '중립 선', ne: '중립 악', nk: '중립 살인' };
+  const row = x => { const ok = mine.has(x.id), n = x.roles ? x.roles.filter(r => rw.has(r)).length : 0, tot = x.roles ? x.roles.length : 0;
+    const left = x.roles && !ok && tot > 1 ? `<div class="achleft small">남은 직업: ${x.roles.filter(r => !rw.has(r)).map(r => esc(R.byId[r].name)).join(', ')}</div>` : '';
+    return `<li class="achrow ${ok ? 'ok' : ''}"><div class="achmain"><b>${esc(x.name)}</b><span class="small muted">${esc(x.desc)}</span>${left}</div>
+      <div class="achside">${ok ? '<span class="achdone">달성</span>' : tot > 1 ? `<span class="achprog">${n}/${tot}</span>` : ''}<span class="achrw">${IC.coin}${x.reward}</span></div></li>`; };
+  let body;
+  if (achTab === 'role') body = Object.keys(FN).map(f => { const L = list.filter(x => x.group === f); return L.length ? `<h3>${FN[f]}</h3><ul class="achlist">${L.map(row).join('')}</ul>` : ''; }).join('');
+  else body = `<ul class="achlist">${list.map(row).join('')}</ul>`;
+  win.innerHTML = `<div class="phead"><h2>업적</h2><span class="small muted">달성 ${A.filter(x => mine.has(x.id)).length}/${A.length}. 6명 이상, 5분 넘게 진행한 판에서만 셉니다.</span></div>
+    <div class="htabs" role="tablist">${ACH_TABS.map(t => `<button role="tab" data-achtab="${t[0]}" aria-selected="${t[0] === achTab}">${t[1]} <span class="small">${A.filter(x => (t[0] === 'faction' ? x.kind === 'faction' || x.kind === 'all' : x.kind === t[0]) && mine.has(x.id)).length}/${A.filter(x => t[0] === 'faction' ? x.kind === 'faction' || x.kind === 'all' : x.kind === t[0]).length}</span></button>`).join('')}</div>
+    <div class="pbody">${body}</div>`;
+  win.querySelectorAll('[data-achtab]').forEach(b => b.onclick = () => { achTab = b.dataset.achtab; renderAchPanel(win); });
 }
 function renderMsgs(el, list) {
   const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 40;
@@ -3443,11 +3707,24 @@ function renderMsgs(el, list) {
     return `<div class="m ${m.anon ? 'anon' : ''} ${m.court === 'judge' ? 'judge' : m.court === 'anon' ? 'plain' : ''} ${mine && !m.court ? 'me' : ''}"><b>${mine ? '▶ ' : ''}${lp && lp.title ? `<span class="ptitle pre">${esc(lp.title)}</span>` : ''}${lp ? `<button class="tname" data-titles="${m.pid}">${nameHtml}</button>` : nameHtml}</b>${esc(m.text)}</div>`;
   }).join('') || '<div class="muted small">메시지가 없습니다</div>';
   if (atBottom) el.scrollTop = el.scrollHeight;
+  drawPending(el);
 }
+// 보낸 채팅은 서버 답을 기다리지 않고 바로 흐리게 보여 준다 (답이 오면 진짜 메시지로 바뀜, 실패하면 입력 칸에 되돌림)
+const pendingMsgs = [];
 async function sendChat(ch, input) {
   const t = input.value.trim(); if (!t) return;
+  const pm = { ch, text: t, lobby: input.id === 'lChatIn' }; pendingMsgs.push(pm); input.value = '';
+  drawPending(pm.lobby ? $('lMsgs') : $('msgs'));
   const r = ch.startsWith('w:') ? await act('whisper', { to: ch.slice(2), text: t }) : await act('chat', { ch, text: t });
-  if (r) input.value = '';
+  pendingMsgs.splice(pendingMsgs.indexOf(pm), 1);
+  if (!r) { if (!input.value) input.value = t; drawPending(pm.lobby ? $('lMsgs') : $('msgs')); }
+}
+function drawPending(el) {
+  if (!el) return; el.querySelectorAll('.m.pending').forEach(x => x.remove());
+  const L = pendingMsgs.filter(m => el.id === 'lMsgs' ? m.lobby : !m.lobby && m.ch === chatTab); if (!L.length) return;
+  const empty = el.querySelector(':scope > .muted.small'); if (empty) empty.remove();
+  L.forEach(m => { const d = document.createElement('div'); d.className = 'm me pending'; d.innerHTML = `<b>▶ 나</b> ${esc(m.text)}`; el.appendChild(d); });
+  el.scrollTop = el.scrollHeight;
 }
 $('chatSend').onclick = () => sendChat(chatTab, $('chatIn'));
 $('chatIn').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) sendChat(chatTab, $('chatIn')); };
@@ -3468,7 +3745,12 @@ function roleIcons(list, big) {
 function tipHtml(id, mx) {
   const r = R.byId[id], s = V ? V.settings : null;
   return `<b ${rcol(r.id) ? `style="color:${rcolR(r.id)}"` : ''}>${esc(r.name)}</b>${mx ? ` <span class="small muted">(이번 판 최대 ${mx}명)</span>` : ''} <span class="badge ${r.faction}">${esc(R.FACTION_NAME[r.faction])}</span> ${r.cats.map(c => `<span class="badge">${esc(R.CAT_NAME[c])}</span>`).join(' ')}${r.unique ? ' <span class="badge">한 판에 1명</span>' : ''}
-    <div style="margin-top:6px">${esc(r.desc)}</div>${s ? `<ul>${roleTraits(r, s).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`;
+    <div style="margin-top:6px">${esc(r.desc)}</div>${s ? `<ul>${roleTraits(r, s).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${roleWinCrime(r)}`;
+}
+// 승리 조건과 남을 수 있는 범죄 기록(생기는 조건). 직업 도감, 등장 가능 직업 설명에 함께
+function roleWinCrime(r) {
+  const win = TX.WIN.ROLE[r.id] || TX.WIN[r.faction] || '', L = (TX.ROLE_CRIME_RULES || {})[r.id] || [];
+  return `<div class="rwc"><div><b>승리 조건</b> ${esc(win)}</div><div><b>범죄 기록</b>${L.length ? `<ul>${L.map(x => `<li><span class="crn">${esc(TX.RESULT.CRIME[x[0]] || x[0])}</span> ${esc(x[1])}</li>`).join('')}</ul>` : ' 없음'}</div></div>`;
 }
 function showTip(el) {
   const t = $('tip'); t.innerHTML = tipHtml(el.dataset.r, el.dataset.max); t.classList.remove('hide');

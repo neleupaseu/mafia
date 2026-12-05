@@ -386,15 +386,40 @@ var MafiaTexts = (function () {
   // 총알 1발, 약실 6칸. 방아쇠를 당길 때마다 살아남으면 배당이 오른다: 1번 1.2배, 2번 1.5배, 3번 2배, 4번 3배, 5번 6배 (5번이면 자동으로 받음)
   // 수수료: 판돈의 fee 만큼 따로 낸다 (판돈 100, 수수료 10% → 110이 빠짐). 모인 수수료는 판이 끝날 때 살아남은 계정 플레이어가 똑같이 나눔 (소수점 버림)
   // 직업별로 저지를 수 있는 범죄 (탐정 조사에 나오는 것. engine.js 의 crime() 호출과 맞춘 표). 키는 RESULT.CRIME
-  var ROLE_CRIMES = {
-    mayor: ['corruption'], marshal: ['corruption'], masonLeader: ['trespass', 'soliciting', 'murder', 'conspiracy'], crier: ['disturbing'],
-    investigator: ['trespass'], detective: ['trespass'], lookout: ['trespass'], escort: ['soliciting', 'disturbing'],
-    bodyguard: ['murder'], vigilante: ['trespass', 'murder'], jailor: ['kidnap', 'murder'], veteran: ['murder', 'destruction'], spy: ['trespass'],
-    godfather: ['trespass', 'soliciting', 'murder'], mafioso: ['trespass', 'murder'], disguiser: ['trespass', 'identity', 'murder'], kidnapper: ['kidnap', 'murder'],
-    consort: ['soliciting', 'disturbing'], consigliere: ['trespass'], agent: ['trespass'], framer: ['trespass'], janitor: ['trespass'], beguiler: ['trespass', 'murder'],
-    auditor: ['corruption'], judge: ['corruption', 'disturbing'], nymph: ['disturbing'], cultist: ['soliciting', 'conspiracy'], witchDoctor: ['conspiracy'],
-    arsonist: ['trespass', 'murder', 'destruction', 'arson'], serialKiller: ['trespass', 'murder'], massMurderer: ['trespass', 'murder', 'destruction'], electro: ['trespass', 'murder']
+  // [범죄, 생기는 조건]. 조건 문장은 직업 도감과 직업 카드에 그대로 보인다
+  var V = '밤에 능력을 쓰려고 남의 집에 가면', K = '자기 능력으로 누군가 죽으면';
+  var ROLE_CRIME_RULES = {
+    mayor: [['corruption', '낮에 정체를 공개하면']], marshal: [['corruption', '낮에 집단처형을 선포하면']],
+    masonLeader: [['soliciting', '영입하러 가면'], ['trespass', '영입하려던 사람이 이교도라 죽이면'], ['murder', '영입하려던 이교도를 죽이면'], ['conspiracy', '밤에 비밀조합 대화를 하면']],
+    crier: [['disturbing', '밤에 익명으로 말하면']],
+    investigator: [['trespass', V]], detective: [['trespass', V]], lookout: [['trespass', V]],
+    escort: [['soliciting', '누군가를 막으러 가면'], ['disturbing', '막은 사람이 시민 세력이면']],
+    busDriver: [['murder', '자리를 바꾼 탓에 바뀐 대상이 죽으면']],
+    bodyguard: [['murder', '지키던 사람을 공격한 사람을 반격으로 죽이면']],
+    vigilante: [['trespass', V], ['murder', K]],
+    jailor: [['kidnap', '누군가를 가두면'], ['murder', '가둔 사람을 처형하면']],
+    veteran: [['destruction', '경계를 서면'], ['murder', '경계 중 찾아온 사람을 쏘아 죽이면']],
+    spy: [['trespass', '처음부터 늘 있음']],
+    godfather: [['trespass', '마피아 공격을 직접 실행하러 가면'], ['soliciting', '영입하러 가면'], ['murder', K]],
+    mafioso: [['trespass', '마피아 공격을 직접 실행하러 가면'], ['murder', K]],
+    disguiser: [['identity', '사람을 죽이고 신분을 훔치면 (무단침입은 남지 않음)'], ['murder', K]],
+    kidnapper: [['kidnap', '누군가를 가두면'], ['murder', '가둔 사람을 처형하면']],
+    consort: [['soliciting', '누군가를 막으러 가면'], ['disturbing', '막은 사람이 시민 세력이면']],
+    consigliere: [['trespass', V]], agent: [['trespass', V]], framer: [['trespass', V]], janitor: [['trespass', V]],
+    beguiler: [['trespass', V], ['murder', '숨어 있던 사람이 그날 밤 죽으면']],
+    auditor: [['corruption', '회계를 하면']],
+    judge: [['corruption', '부패한 재판을 열면'], ['disturbing', '밤에 익명으로 말하면']],
+    nymph: [['disturbing', '누군가를 현혹하면']],
+    cultist: [['soliciting', '개종을 실행하러 가면'], ['conspiracy', '개종에 성공하면']],
+    witchDoctor: [['conspiracy', '구원으로 개종시키면']],
+    arsonist: [['trespass', V], ['destruction', '불을 지르면'], ['arson', '불을 지르면'], ['murder', K]],
+    serialKiller: [['trespass', V], ['murder', K]],
+    massMurderer: [['trespass', V], ['murder', K], ['destruction', '한 밤에 두 명 이상 죽이면']],
+    electro: [['trespass', V], ['murder', K]]
   };
+  var ROLE_CRIMES = {}; Object.keys(ROLE_CRIME_RULES).forEach(function (k) { ROLE_CRIMES[k] = ROLE_CRIME_RULES[k].map(function (x) { return x[0]; }).filter(function (c, i, a) { return a.indexOf(c) === i; }); });
+  // 조작자에게 조작당하면 누구든 범죄 하나가 무작위로 더해지고, 관리인이 청소한 시체에는 재물 손괴가 남는다
+  var CRIME_EXTRA = ['조작자에게 조작당하면 직업과 관계없이 범죄 하나가 무작위로 더해집니다.', '관리인이 청소한 시체에는 재물 손괴가 남습니다.'];
   var ROULETTE = { fee: 0.1, min: 10, max: 300, chambers: 6 };
   var ROULETTE_TEXT = '러시안 룰렛 수수료 정산 +{수수료} (무덤에서 모인 수수료 {모인}을 살아남은 {인원}명이 나눔).';
   var REWARD_NONE = '이번 판은 보상이 없습니다. 6명 이상이 5분 넘게 진행한 판만 재화를 받습니다.';
@@ -438,6 +463,25 @@ var MafiaTexts = (function () {
   // 꾸미기 상점: kind title 칭호(대기실, 순위표에 이름 옆) / nickFx 닉네임 효과(게임 안 이름 글자) / bg 배경(내 화면 뒤) / exec 처형 방식(사형대에서 고름)
   //   fx 는 화면 꾸미기 이름(index.html 의 .nfx-이름, .bg-이름). desc 는 상점에 보이는 한 줄 설명. 줄을 더해서 상품을 늘릴 수 있다
   //   배경을 사지 않으면 무지색. 시간의 흐름은 낮, 저녁, 밤에 따라 하늘이 바뀌는 배경
+  // 업적: 직업 첫 승리, 분류 정복, 세력 정복, 모든 직업, 특수 상황. 보상 재화는 달성할 때 한 번
+  var ACH_REWARD = { role: 30, group: 150, faction: 500, all: 2000 };
+  var ACH_TEXT = {
+    role: '{직업} 첫 승리', roleDesc: '{직업} 직업으로 처음 승리한다.',
+    group: '{분류} 정복', groupDesc: '{분류} {수}개 직업으로 모두 한 번씩 승리한다.',
+    faction: '{세력} 정복', factionDesc: '{세력}의 {수}개 직업으로 모두 한 번씩 승리한다.',
+    all: '모든 직업 정복', allDesc: '{수}개 직업으로 모두 한 번씩 승리한다.',
+    got: '업적 달성: {업적} (재화 +{재화})',
+    all_got: '{이름}님이 업적 "{업적}"을(를) 달성해 재화 {재화}을(를) 받았습니다.'
+  };
+  var ACH_SPECIAL = [
+    { id: 'reverse',     name: '역전 재판',          reward: 300, desc: '판사로 살아 있는 날, 집단처형을 선포한 원수가 그날 처형된다.' },
+    { id: 'roadkill',    name: '로드킬',             reward: 300, desc: '버스기사로 자리를 바꿔, 살인직이 자기 공격에 죽게 한다.' },
+    { id: 'vetMulti',    name: '노장은 죽지 않는다', reward: 400, desc: '퇴역군인으로 한 밤에 네 명 이상을 사살한다.' },
+    { id: 'docSaves',    name: '신의 손',            reward: 300, desc: '의사로 한 판에 공격받은 사람을 세 번 살린다.' },
+    { id: 'hellfire',    name: '지옥불',             reward: 400, desc: '방화범으로 한 번에 불을 질러, 바로 전 낮의 생존 인원 절반 이상을 죽인다.' },
+    { id: 'leatherface', name: '레더페이스',         reward: 400, desc: '대량 학살자로 한 번에 네 명 이상을 죽인다.' },
+    { id: 'birth',       name: '태생의 차이',        reward: 300, desc: '요술사로 서로 다른 두 사람을 구원했는데, 한 명은 개종되고 다른 한 명은 개종되지 않는다.' }
+  ];
   var SHOP = [
     { id: 't_rookie',  kind: 'title', name: '풋내기 탐정',   price: 30 },
     { id: 't_liar',    kind: 'title', name: '천의 얼굴',     price: 60 },
@@ -493,7 +537,76 @@ var MafiaTexts = (function () {
     { id: 'v_city',    kind: 'scene', name: '아컴 시가지',  price: 150, fx: 'city',     desc: '굴뚝과 지붕이 겹친 먼 도시' },
     { id: 'v_forest',  kind: 'scene', name: '검은 숲',      price: 150, fx: 'forest',   desc: '뾰족한 침엽수가 늘어선 숲' },
     { id: 'v_harbor',  kind: 'scene', name: '인스머스 항구', price: 200, fx: 'harbor',  desc: '물결과 부두, 멀리 보이는 배' },
-    { id: 'v_mount',   kind: 'scene', name: '광기의 산맥',  price: 300, fx: 'mountain', desc: '하늘을 찌르는 검은 산봉우리' }
+    { id: 'v_mount',   kind: 'scene', name: '광기의 산맥',  price: 300, fx: 'mountain', desc: '하늘을 찌르는 검은 산봉우리' },
+    // ── 추가 상품 (종류마다 5개). req 가 있으면 그 업적을 달성해야 살 수 있다 ──
+    { id: 't_night',   kind: 'title', name: '잠 못 드는 밤',  price: 50 },
+    { id: 't_sharp',   kind: 'title', name: '날카로운 눈',    price: 90 },
+    { id: 't_silent',  kind: 'title', name: '침묵의 증인',    price: 140 },
+    { id: 't_reverse', kind: 'title', name: '역전의 판사',    price: 300, req: 'reverse' },
+    { id: 't_roadkill', kind: 'title', name: '무면허 운전사', price: 300, req: 'roadkill' },
+    { id: 'f_ember',   kind: 'nickFx', name: '타오르는 불씨', price: 180, fx: 'ember' },
+    { id: 'f_frost',   kind: 'nickFx', name: '서리',          price: 180, fx: 'frost' },
+    { id: 'f_neon',    kind: 'nickFx', name: '네온사인',      price: 220, fx: 'neon' },
+    { id: 'f_gold',    kind: 'nickFx', name: '금빛',          price: 400, fx: 'gold', req: 'f_town' },
+    { id: 'f_abyss',   kind: 'nickFx', name: '심연의 물결',   price: 400, fx: 'abyss', req: 'g_cult' },
+    { id: 'e_arrow',   kind: 'exec', name: '화살 세례',   price: 120, fx: 'arrow',  desc: '성벽 위 궁수들의 화살' },
+    { id: 'e_plank',   kind: 'exec', name: '판자 걷기',   price: 140, fx: 'plank',  desc: '해적선 뱃전의 판자 끝으로' },
+    { id: 'e_cannon',  kind: 'exec', name: '대포',        price: 200, fx: 'cannon', desc: '광장 한가운데의 대포' },
+    { id: 'e_beast',   kind: 'exec', name: '맹수 우리',   price: 240, fx: 'beast',  desc: '굶주린 짐승이 기다리는 우리 속으로' },
+    { id: 'e_abyss',   kind: 'exec', name: '심연의 제물', price: 500, fx: 'abyss',  desc: '촉수가 사형수를 바다 밑으로 끌고 간다', req: 'all' },
+    { id: 'b_snow',    kind: 'bg', name: '눈 내리는 밤',   price: 150, fx: 'snow',   desc: '굵은 눈송이가 천천히 내려앉습니다' },
+    { id: 'b_ember',   kind: 'bg', name: '불타는 마을',    price: 180, fx: 'ember',  desc: '붉은 불씨가 하늘로 날아오릅니다' },
+    { id: 'b_aurora',  kind: 'bg', name: '오로라',         price: 220, fx: 'aurora', desc: '초록과 보랏빛 커튼이 일렁입니다' },
+    { id: 'b_sea',     kind: 'bg', name: '밤바다',         price: 200, fx: 'sea',    desc: '달빛 아래 파도가 밀려옵니다' },
+    { id: 'b_eye',     kind: 'bg', name: '지켜보는 눈',    price: 500, fx: 'eye',    desc: '어둠 속에서 거대한 눈이 천천히 깜박입니다', req: 'f_mafia' },
+    { id: 'w_news',    kind: 'will', name: '신문 1면',     price: 140, fx: 'news',   desc: '호외로 뿌려진 신문 기사' },
+    { id: 'w_ice',     kind: 'will', name: '얼어붙은 편지', price: 160, fx: 'ice',   desc: '서리가 낀 푸른 종이' },
+    { id: 'w_ash',     kind: 'will', name: '타다 남은 쪽지', price: 180, fx: 'ash',  desc: '가장자리가 그을린 종이' },
+    { id: 'w_royal',   kind: 'will', name: '왕실 칙서',    price: 300, fx: 'royal',  desc: '보랏빛 바탕에 금색 인장' },
+    { id: 'w_neon',    kind: 'will', name: '네온 간판',    price: 400, fx: 'neon',   desc: '분홍빛 네온으로 빛나는 유언', req: 'f_neutral' },
+    { id: 'p_rat',     kind: 'pet', name: '시궁쥐',       price: 120, fx: 'rat',    desc: '하수구에서 따라온 회색 쥐' },
+    { id: 'p_bat',     kind: 'pet', name: '박쥐',         price: 180, fx: 'bat',    desc: '날개를 접고 매달린 작은 박쥐' },
+    { id: 'p_snake',   kind: 'pet', name: '독사',         price: 220, fx: 'snake',  desc: '똬리를 튼 초록 독사' },
+    { id: 'p_spider',  kind: 'pet', name: '거미',         price: 200, fx: 'spider', desc: '털이 북슬한 커다란 거미' },
+    { id: 'p_fox',     kind: 'pet', name: '여우',         price: 450, fx: 'fox',    desc: '꼬리가 풍성한 붉은 여우' },
+    { id: 'h_bowler',  kind: 'hat', name: '중산모',       price: 110, fx: 'bowler', desc: '둥근 꼭대기의 검은 모자' },
+    { id: 'h_cap',     kind: 'hat', name: '헌팅캡',       price: 90,  fx: 'cap',    desc: '챙이 짧은 체크무늬 모자' },
+    { id: 'h_cowboy',  kind: 'hat', name: '카우보이모자', price: 140, fx: 'cowboy', desc: '챙이 넓게 휜 가죽 모자' },
+    { id: 'h_witch',   kind: 'hat', name: '마녀 모자',    price: 170, fx: 'witch',  desc: '끝이 꺾인 뾰족한 모자' },
+    { id: 'h_crown',   kind: 'hat', name: '왕관',         price: 800, fx: 'crown',  desc: '모든 직업을 정복한 사람의 왕관', req: 'all' },
+    { id: 'o_vest',    kind: 'outfit', name: '조끼와 셔츠', price: 120, fx: 'vest',    desc: '회색 조끼와 흰 셔츠' },
+    { id: 'o_lab',     kind: 'outfit', name: '의사 가운',   price: 160, fx: 'lab',     desc: '청진기를 건 흰 가운' },
+    { id: 'o_police',  kind: 'outfit', name: '경찰 제복',   price: 200, fx: 'police',  desc: '금빛 배지를 단 남색 제복' },
+    { id: 'o_prison',  kind: 'outfit', name: '죄수복',      price: 140, fx: 'prison',  desc: '흑백 줄무늬 죄수복' },
+    { id: 'o_judge',   kind: 'outfit', name: '법복',        price: 400, fx: 'judgeRobe', desc: '흰 깃을 단 검은 법복', req: 'reverse' },
+    { id: 'k_mill',    kind: 'base', name: '풍차',         price: 260, fx: 'mill',    desc: '날개가 천천히 도는 풍차' },
+    { id: 'k_circus',  kind: 'base', name: '서커스 천막', price: 280, fx: 'circus',  desc: '줄무늬 지붕의 커다란 천막' },
+    { id: 'k_factory', kind: 'base', name: '공장',         price: 300, fx: 'factory', desc: '굴뚝 두 개가 솟은 벽돌 공장' },
+    { id: 'k_tower',   kind: 'base', name: '마법사의 탑', price: 340, fx: 'tower',   desc: '창이 하나 켜진 외딴 돌탑' },
+    { id: 'k_castle',  kind: 'base', name: '성',           price: 700, fx: 'castle',  desc: '깃발이 걸린 성벽과 망루', req: 'f_town' },
+    { id: 'v_desert',  kind: 'scene', name: '사막 언덕',   price: 150, fx: 'desert',  desc: '모래 언덕과 선인장' },
+    { id: 'v_swamp',   kind: 'scene', name: '늪지대',      price: 160, fx: 'swamp',   desc: '죽은 나무가 선 늪' },
+    { id: 'v_ruins',   kind: 'scene', name: '고대 유적',   price: 220, fx: 'ruins',   desc: '무너진 기둥이 늘어선 유적' },
+    { id: 'v_grave',   kind: 'scene', name: '공동묘지',    price: 200, fx: 'grave',   desc: '비석과 십자가가 늘어선 언덕' },
+    { id: 'v_volcano', kind: 'scene', name: '화산',        price: 450, fx: 'volcano', desc: '연기를 뿜는 붉은 화산', req: 'vetMulti' },
+    // 특수 업적 전용 상품
+    { id: 't_veteran', kind: 'title', name: '노장',          price: 300, req: 'vetMulti' },
+    { id: 't_doctor',  kind: 'title', name: '신의 손',       price: 300, req: 'docSaves' },
+    { id: 't_hell',    kind: 'title', name: '방화광',        price: 300, req: 'hellfire' },
+    { id: 't_leather', kind: 'title', name: '레더페이스',    price: 300, req: 'leatherface' },
+    { id: 't_birth',   kind: 'title', name: '선택받은 자',   price: 300, req: 'birth' },
+    { id: 'p_dove',    kind: 'pet',   name: '흰 비둘기',     price: 400, fx: 'dove', desc: '상처를 낫게 한다는 하얀 비둘기', req: 'docSaves' },
+    { id: 'b_hell',    kind: 'bg',    name: '지옥불',        price: 500, fx: 'hell', desc: '바닥에서 불길이 치솟고 하늘이 붉게 탑니다', req: 'hellfire' },
+    { id: 'a_mask',    kind: 'face',  name: '가죽 가면',     price: 450, fx: 'mask', desc: '꿰맨 자국이 남은 가죽 가면', req: 'leatherface' },
+    { id: 'o_voodoo',  kind: 'outfit', name: '부두 주술복',  price: 450, fx: 'voodoo', desc: '뼈 장식을 단 주술사의 옷', req: 'birth' },
+    { id: 'h_helmet',  kind: 'hat',   name: '낡은 철모',     price: 400, fx: 'helmet', desc: '총알 자국이 남은 퇴역군인의 철모', req: 'vetMulti' },
+    // 얼굴: 캐릭터 얼굴에 쓰는 소품
+    { id: 'a_glasses', kind: 'face', name: '안경',     price: 80,  fx: 'glasses',  desc: '동그란 금속테 안경' },
+    { id: 'a_shades',  kind: 'face', name: '선글라스', price: 120, fx: 'shades',   desc: '빛 한 줄 안 들어오는 검은 안경' },
+    { id: 'a_monocle', kind: 'face', name: '모노클',   price: 150, fx: 'monocle',  desc: '금줄이 달린 외알 안경' },
+    { id: 'a_cig',     kind: 'face', name: '담배',     price: 90,  fx: 'cig',      desc: '연기가 피어오르는 담배' },
+    { id: 'a_cigar',   kind: 'face', name: '시가',     price: 160, fx: 'cigar',    desc: '굵은 시가' },
+    { id: 'a_gills',   kind: 'face', name: '아가미',   price: 220, fx: 'gills',    desc: '인스머스의 피를 이은 목덜미의 아가미' }
   ];
 
   // 직업 색: 직업 이름 글자, 직업 아이콘(등장 가능 직업), 직업 카드 제목에 쓰인다.
@@ -541,7 +654,12 @@ var MafiaTexts = (function () {
       poison:     { name: '독배',       text: '{이름}님은 독이 든 잔을 비우고 조용히 눈을 감았습니다.' },
       burn:       { name: '화형',       text: '장작더미에 불이 붙고, {이름}님은 불길 속으로 사라졌습니다.' },
       electric:   { name: '전기의자',   text: '불빛이 깜박이고, 전기의자 위의 {이름}님이 고개를 떨궜습니다.' },
-      cement:     { name: '시멘트 신발', text: '{이름}님은 시멘트 신발을 신은 채 강물 아래로 가라앉았습니다.' }
+      cement:     { name: '시멘트 신발', text: '{이름}님은 시멘트 신발을 신은 채 강물 아래로 가라앉았습니다.' },
+      arrow:      { name: '화살 세례',   text: '성벽 위에서 화살이 쏟아지고, {이름}님이 쓰러졌습니다.' },
+      plank:      { name: '판자 걷기',   text: '{이름}님은 판자 끝까지 걸어가 검은 바다로 떨어졌습니다.' },
+      cannon:     { name: '대포',        text: '굉음과 함께 대포가 불을 뿜고, {이름}님의 처형이 끝났습니다.' },
+      beast:      { name: '맹수 우리',   text: '우리 문이 열리고, 굶주린 짐승이 {이름}님에게 달려들었습니다.' },
+      abyss:      { name: '심연의 제물', text: '바다에서 솟은 촉수가 {이름}님을 감아 깊은 곳으로 끌고 들어갔습니다.' }
     }
   };
 
@@ -554,6 +672,6 @@ var MafiaTexts = (function () {
   function br(t) { return String(t || '').replace(/\/n|\\n/g, '\n'); }   // 문구 안의 /n 은 줄바꿈
   function fxText(kind) { var f = FX[kind]; return f ? (f.title + (f.sub ? ' ' + br(f.sub) : '')).replace(/\n/g, ' ') : kind; }
   function fill(t, v) { return String(t).replace(/\{([^{}\s]+)\}/g, function (m, k) { return v[k] != null ? v[k] : m; }); }
-  return { EXEC: EXEC, REWARD: REWARD, REWARD_TEXT: REWARD_TEXT, REWARD_NONE: REWARD_NONE, MISSIONS: MISSIONS, ROULETTE: ROULETTE, ROLE_CRIMES: ROLE_CRIMES, ROULETTE_TEXT: ROULETTE_TEXT, SHOP: SHOP, ROLE_COLOR: ROLE_COLOR, RESULT: RESULT, WIN: WIN, WIN_DETAIL: WIN_DETAIL, TRAIT: TRAIT, FX: FX, NIGHT: NIGHT, MORNING: MORNING, ABILITY: ABILITY, ABILITY_CANCEL: ABILITY_CANCEL, VOTE_LABEL: VOTE_LABEL, KILLER: KILLER, DAY_DEATH: DAY_DEATH, EVENT: EVENT, fxText: fxText, br: br, fill: fill };
+  return { EXEC: EXEC, REWARD: REWARD, REWARD_TEXT: REWARD_TEXT, REWARD_NONE: REWARD_NONE, MISSIONS: MISSIONS, ROULETTE: ROULETTE, ROLE_CRIMES: ROLE_CRIMES, ACH_REWARD: ACH_REWARD, ACH_TEXT: ACH_TEXT, ACH_SPECIAL: ACH_SPECIAL, ROLE_CRIME_RULES: ROLE_CRIME_RULES, CRIME_EXTRA: CRIME_EXTRA, ROULETTE_TEXT: ROULETTE_TEXT, SHOP: SHOP, ROLE_COLOR: ROLE_COLOR, RESULT: RESULT, WIN: WIN, WIN_DETAIL: WIN_DETAIL, TRAIT: TRAIT, FX: FX, NIGHT: NIGHT, MORNING: MORNING, ABILITY: ABILITY, ABILITY_CANCEL: ABILITY_CANCEL, VOTE_LABEL: VOTE_LABEL, KILLER: KILLER, DAY_DEATH: DAY_DEATH, EVENT: EVENT, fxText: fxText, br: br, fill: fill };
 })();
 if (typeof module !== 'undefined') module.exports = MafiaTexts;

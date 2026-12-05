@@ -259,7 +259,7 @@ var MafiaEngine = (function () {
     var slots = s.slots && s.slots.length ? s.slots : defaultSlots(n);
     var roles = resolveSlots(slots, s, rng);
     shuffle(roles, rng);
-    room.gameNo = (room.gameNo || 0) + 1;
+    room.gameNo = (room.gameNo || 0) + 1; room.feats = {}; room.featN = {};
     // 자리 순서를 섞는다(입장 순서로 누군지 알아보지 못하게)
     shuffle(room.players, rng);
     var pool = shuffle(NICK_POOL.slice(), rng);
@@ -327,6 +327,7 @@ var MafiaEngine = (function () {
   }
   function toNight(room, now) {
     room.votes = {}; room.trial = null;
+    room.nightAlive = alive(room).length;   // 이 밤 직전(낮이 끝날 때)의 생존 인원: 지옥불 업적 기준
     room.night = { actions: {}, jails: [] };
     room.nights = (room.nights || 0) + 1;
     room.chat.jail = [];
@@ -594,6 +595,7 @@ var MafiaEngine = (function () {
     }
     if (byVote) {   // 투표로 죽음: 광대·처형자 승리 조건
       room.lastExecDay = room.dayNo;   // 이날 밤에는 간수가 가두지 못함
+      if (p.role === 'marshal' && groupLynchToday(room)) room.players.forEach(function (q) { if (q.alive && q.role === 'judge') feat(room, q.id, 'reverse'); });   // 역전 재판: 집단처형을 선포한 원수가 처형됨
       if (p.role === 'jester') p.won = true;
       room.players.forEach(function (q) { if (q.role === 'executioner' && q.execTarget === p.id) q.won = true; });
     }
@@ -735,6 +737,9 @@ var MafiaEngine = (function () {
     if (q.role === 'mayor' && q.revealed && !ropt(room, 'mayor', 'healable')) return false;
     return true;
   }
+  // 특수 업적: 판이 끝날 때 계정 정산에서 업적으로 바뀐다
+  function feat(room, pid, id) { if (!pid) return; room.feats = room.feats || {}; var L = room.feats[pid] = room.feats[pid] || []; if (L.indexOf(id) < 0) L.push(id); }
+  function featCount(room, pid, id) { room.featN = room.featN || {}; var k = pid + ':' + id; return (room.featN[k] = (room.featN[k] || 0) + 1); }
   function crime(room, pid, c) { var q = byPid(room, pid); if (!q) return; q.crimes = q.crimes || []; if (q.crimes.indexOf(c) < 0) q.crimes.push(c); }
   // 대부의 영입: 시민 직업이면 마피아로 (시민 → 마피아 일원, 기생 → 매춘부, 그 밖의 시민 직업 → 마피아 일원)
   function recruitInto(room, t) {
@@ -831,7 +836,7 @@ var MafiaEngine = (function () {
     swOps.forEach(function (o) {
       if (blocked[o.id] || !acts[o.id]) return;
       var a = acts[o.id];
-      if (o.bus) { var tg = a.targets; pairs.push([tg[0], tg[1]]); tg.forEach(function (x) { if (!fxBus.some(function (f) { return f.pid === x; })) fxBus.push({ pid: x, fx: 'transported' }); }); return; }
+      if (o.bus) { var tg = a.targets; pairs.push([tg[0], tg[1]]); fxBus.push(tg.filter(function (x, i) { return tg.indexOf(x) === i; }).map(function (x) { return { pid: x, fx: 'transported' }; })); return; }   // 버스마다 따로 연출과 알림 (여러 번 타면 그때마다)
       a.targets = [moved(a.targets[0])]; a.bussed = true;
       var t = byPid(room, a.targets[0]);
       if (!t) return;
@@ -863,12 +868,15 @@ var MafiaEngine = (function () {
     var busOf = {};
     Object.keys(acts).forEach(function (id) {
       var a = acts[id]; if (a.kind === 'busDriver' || a.bussed || !VISITS[a.kind] || (a.kind === 'arsonist' && a.targets[0] === id)) return;
-      var nt = a.targets.map(moved);
-      nt.forEach(function (x, i) { if (x !== a.targets[i]) { pairs.forEach(function (pr) { if (pr.indexOf(a.targets[i]) >= 0) busOf[id] = busDriverOf(pr); }); } });
+      var nt = a.targets.map(function (x0) {   // 자리를 마지막으로 바꾼 버스가 그 결과의 책임자
+        var x = x0, by = null; pairs.forEach(function (pr) { if (x === pr[0]) { x = pr[1]; by = pr; } else if (x === pr[1]) { x = pr[0]; by = pr; } });
+        if (x !== x0 && by) busOf[id] = busDriverOf(by);
+        return x;
+      });
       a.targets = nt;
     });
     function busDriverOf(pr) { var d = null; Object.keys(acts).forEach(function (x) { var b = acts[x]; if (b.kind === 'busDriver' && b.targets[0] === pr[0] && b.targets[1] === pr[1]) d = x; }); return d; }
-    if (fxBus.length) steps.push({ fx: fxBus });
+    fxBus.forEach(function (f) { steps.push({ fx: f }); });
     // 잠입자: 자신을 찾아오는 사람을 숨은 대상에게 보낸다
     var hideOf = {};
     Object.keys(acts).forEach(function (id) {
@@ -976,9 +984,12 @@ var MafiaEngine = (function () {
       kill(room, q, cause, now, HIDDEN);           // 모두에게는 아침에 발견될 때 공개
       nightDeaths.push({ pid: q.id, by: cause });
       q.deathCauses = [cause];
-      if (from && ['vigiSuicide', 'jester'].indexOf(cause) < 0) crime(room, from, 'murder');
+      if (from && from !== q.id && ['vigiSuicide', 'jester'].indexOf(cause) < 0) crime(room, from, 'murder');
       if (from && busOf[from]) crime(room, busOf[from], 'murder');   // 버스 때문에 바뀐 대상이 죽으면 버스기사에게 살인
       if (hideOf[q.id]) crime(room, hideOf[q.id], 'murder');
+      if (cause === 'busDriver' && busOf[q.id]) feat(room, busOf[q.id], 'roadkill');   // 로드킬: 바꾼 자리 때문에 살인직이 자기 공격에
+      if (cause === 'veteran' && from && featCount(room, from, 'vetNight' + nightNo(room)) === 4) feat(room, from, 'vetMulti');   // 노장은 죽지 않는다: 한 밤에 네 명 사살
+      if (cause === 'arsonist' && from && featCount(room, from, 'arsonNight' + nightNo(room)) >= Math.ceil((room.nightAlive || 99) / 2)) feat(room, from, 'hellfire');   // 지옥불: 한 번에 이전 낮 인원의 절반 이상
       if (from && isMM(cause)) { mmKills[from] = (mmKills[from] || 0) + 1; (mmVic[from] = mmVic[from] || []).push(q.id); }   // 잠입자가 숨은 대상이 죽으면 잠입으로 살인
       return true;
     }
@@ -989,6 +1000,7 @@ var MafiaEngine = (function () {
       return H;
     }
     attacks.forEach(function (a) {
+      if (a.from && a.from === a.target && busOf[a.from]) a = { target: a.target, by: 'busDriver', from: a.from, power: a.power, quiet: a.quiet };   // 버스 때문에 자기 공격이 자기에게: 버스에 치임
       var t = byPid(room, a.target), from = a.from && byPid(room, a.from), NT = (t && cleanBy[t.id] ? Texts.NIGHT.cleaned : Texts.NIGHT[a.by]) || Texts.NIGHT.mafia, style = a.by === 'kidnap' ? 'jail' : isMM(a.by) ? 'massMurderer' : a.by;
       var line = function (txt) { return a.quiet || !txt ? [] : [{ text: txt, kind: 'sound' }]; };
       if (!t) return;
@@ -1029,6 +1041,7 @@ var MafiaEngine = (function () {
         if (hl) {
           var hr = healOne(t);
           if (hr.role === 'doctor' && ropt(room, 'doctor', 'knowAttacked')) res(hr.id, F(RT.doctor.saved, { 이름: P(t.id) }));
+          if (hr.role === 'doctor' && featCount(room, hr.id, 'save') === 3) feat(room, hr.id, 'docSaves');   // 한 판에 세 번 살림
         } else {
           die(t, a.by, a.from); steps.push({ fx: [{ pid: t.id, fx: 'dead' }] });
           if (a.by === 'vigilante' && from && roleOf(t).faction === 'town' && ropt(room, 'vigilante', 'guiltSuicide')) { from.guilt = true; res(from.id, F(RT.vigilante.guilt, { 이름: P(t.id) })); }
@@ -1040,7 +1053,7 @@ var MafiaEngine = (function () {
         steps.push({ lines: line(NT.sound || NT.kill), fx: [{ pid: t.id, fx: 'attacked', style: style, ms: 500 }, { pid: t.id, fx: vest[t.id] && baseDef < 1 && !alert[t.id] ? 'vest' : 'survived' }] });
       }
     });
-    Object.keys(mmKills).forEach(function (id) { if (mmKills[id] >= 2) crime(room, id, 'destruction'); });
+    Object.keys(mmKills).forEach(function (id) { if (mmKills[id] >= 2) crime(room, id, 'destruction'); if (mmKills[id] >= 4) feat(room, id, 'leatherface'); });   // 레더페이스: 한 번에 네 명 이상
     // 대량 학살: 한 번에 죽인 수(1, 2, 3, 4, 5 이상)에 따라 아침 발견 모습과 사인을 더 끔찍하게
     Object.keys(mmVic).forEach(function (id) {
       var k = mmKey(mmVic[id].length);
@@ -1073,7 +1086,13 @@ var MafiaEngine = (function () {
     wdSaves.forEach(function (s) {
       var wd = byPid(room, s.wd), t = byPid(room, s.t); if (!t.alive) return;
       useOne(wd, 'saves'); if (ropt(room, 'witchDoctor', 'cooldown')) wd.wdRest = nightNo(room) + 1;
-      if (convert(t, wd.id, true)) crime(room, wd.id, 'conspiracy');
+      var wasCult = isCult(t), conv = convert(t, wd.id, true);
+      if (conv) crime(room, wd.id, 'conspiracy');
+      if (!wasCult) {   // 태생의 차이: 구원한 두 사람 중 한 명은 개종되고, 다른 한 명은 개종되지 않음
+        room.featN = room.featN || {}; var ok = room.featN['wdok:' + wd.id] = room.featN['wdok:' + wd.id] || [], no = room.featN['wdno:' + wd.id] = room.featN['wdno:' + wd.id] || [];
+        (conv ? ok : no).push(t.id);
+        if (ok.some(function (a) { return no.some(function (b) { return a !== b; }); })) feat(room, wd.id, 'birth');
+      }
       if (t.role === 'cultist' || t.role === 'witchDoctor') res(wd.id, F(RT.witchDoctor.saved, { 이름: P(t.id) })); else res(wd.id, F(RT.witchDoctor.healed, { 이름: P(t.id) }));
     });
     Object.keys(acts).forEach(function (id) {
@@ -1759,6 +1778,7 @@ var MafiaEngine = (function () {
     room.phase = 'lobby'; room.phaseEndsAt = null; room.dayNo = 0; room.usedSlots = null; room.result = null;
     room.players.forEach(function (p, i) { p.alive = true; p.role = null; p.nick = null; p.seat = i + 1; p.color = i % COLORS; });
     room.chat = { all: [], mafia: [], anon: [], dead: [], mason: [], jail: [] }; room.whispers = {}; room.log = []; room.marks = []; room.notes = [];
+    room.feats = {}; room.featN = {};   // 이번 판 특수 업적 (판이 끝나면 계정에 기록)
   }
   // 방장이 플레이어가 아닌 설정이면 방장 자리 빼기
   function syncHostPlayer(room) {
@@ -1903,7 +1923,7 @@ var MafiaEngine = (function () {
     var slots = currentSlots(room);
     return {
       ok: true, code: room.code, ver: room.ver, now: now, phase: room.phase, phaseName: PHASE_NAME[room.phase],
-      dayNo: room.dayNo, endsAt: room.phaseEndsAt, deadlockDay: room.deadlockDay, noVoteToday: noVoteToday(room), gameNo: room.gameNo || 0,
+      stage: stageOf(room), dayNo: room.dayNo, endsAt: room.phaseEndsAt, deadlockDay: room.deadlockDay, noVoteToday: noVoteToday(room), gameNo: room.gameNo || 0,
       settings: clone(s), isHost: !!actor.host, hostPid: room.hostPid || null, countdown: room.countdown || null, roomName: room.name, private: !!room.private, hostName: room.hostName, preset: s.preset || '커스텀', hostPlays: s.hostPlays,
       players: room.players.map(function (q) {
         var vis = seenAlive(q, now);
@@ -1950,6 +1970,14 @@ var MafiaEngine = (function () {
     var hp = room.hostPid && room.players.filter(function (q) { return q.id === room.hostPid && !q.left; })[0];   // 지금 방장 (넘겨받았으면 그 사람)
     return { code: room.code, name: room.name || (room.hostName || '방장') + '의 방', host: (hp && hp.name) || room.hostName || '방장', players: room.players.filter(function (q) { return !q.left; }).length, max: room.settings.maxPlayers,
       preset: room.settings.preset || '커스텀', phase: room.phase === 'lobby' ? (room.countdown ? 'starting' : 'lobby') : room.phase === 'end' ? 'end' : 'playing', private: !!room.private, at: now };
+  }
+  // 사형대에 오른 사람(변론, 찬반, 처형): 그 사람이 꾸민 배너(캐릭터, 얼굴, 펫, 거점, 풍경)를 모두에게. 테마는 넣지 않는다
+  function stageOf(room) {
+    if (['defense', 'judgment', 'sentence', 'lastwords', 'farewell', 'execute'].indexOf(room.phase) < 0) return null;
+    var pid = (room.trial && room.trial.target) || (room.exec && room.exec.target); if (!pid) return null;
+    var p = byPid(room, pid); if (!p) return null;
+    var b = p.banner || {}, look = {}; ['hat', 'outfit', 'face', 'pet', 'base', 'scene'].forEach(function (k) { if (typeof b[k] === 'string') look[k] = b[k]; });
+    return { pid: pid, look: look };
   }
   function timed(room, now, seenAt) {
     var lo = seenAt ? Math.max(+seenAt, room.at || 0) : Math.max(room.at || 0, now - 4000);

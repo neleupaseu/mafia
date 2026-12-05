@@ -78,7 +78,7 @@ var MafiaAccounts = (function (Roles, Texts) {
     var h = sha('tk:' + token); acc.tokens = acc.tokens.filter(function (x) { return x !== h; }); store.put(acc);
   }
   // 남에게 보여도 되는 것만
-  var KINDS = ['title', 'nickFx', 'bg', 'exec', 'hat', 'outfit', 'base', 'scene', 'will', 'pet'];   // exec: 시간 안에 고르지 않았을 때 쓸 기본 처형 방식
+  var KINDS = ['title', 'nickFx', 'bg', 'exec', 'hat', 'outfit', 'base', 'scene', 'will', 'pet', 'face'];   // exec: 시간 안에 고르지 않았을 때 쓸 기본 처형 방식
   // 본인에게만 (아이디 포함)
   // 레벨: 판, 승리, 생존으로 쌓는 경험치 (나중에 따로 저장할 때까지 임시 계산)
   // 경험치 = 판이 끝나서 받은 재화 (미션 보상, 그 밖에 판 밖에서 받은 재화는 빼고). xp 칸이 없던 예전 계정은 판, 승리, 생존으로 한 번 환산
@@ -89,11 +89,12 @@ var MafiaAccounts = (function (Roles, Texts) {
     while (xp >= need) { xp -= need; lv++; need = 60 + (lv - 1) * 40; }
     return { level: lv, xp: xp, xpNext: need };
   }
-  function pub(a, store) { var L = level(a); return { level: L.level, xp: L.xp, xpNext: L.xpNext, hat: a.hat || '', outfit: a.outfit || '', base: a.base || '', scene: a.scene || '', will: a.will || '', pet: a.pet || '', id: a.id, nick: a.nick || a.id, nickFree: Math.max(0, FREE_NICK_CHANGES - (+a.nickChanges || 0)), inv: (function (o) { var r = {}; Object.keys(o || {}).forEach(function (k) { var v = Math.max(0, Math.floor(+o[k] || 0)); if (v) r[k] = v; }); return r; })(a.inv), admin: isAdmin(store, a) || undefined, coins: a.coins, games: a.games, wins: a.wins, survived: a.survived, owned: (a.owned || []).slice(), title: a.title || '', nickFx: a.nickFx || '', bg: a.bg || '', exec: a.exec || '' }; }
+  function pub(a, store) { var L = level(a); return { level: L.level, xp: L.xp, xpNext: L.xpNext, hat: a.hat || '', outfit: a.outfit || '', base: a.base || '', scene: a.scene || '', will: a.will || '', pet: a.pet || '', face: a.face || '', ach: (a.ach || []).slice(), rw: (a.rw || []).slice(), id: a.id, nick: a.nick || a.id, nickFree: Math.max(0, FREE_NICK_CHANGES - (+a.nickChanges || 0)), inv: (function (o) { var r = {}; Object.keys(o || {}).forEach(function (k) { var v = Math.max(0, Math.floor(+o[k] || 0)); if (v) r[k] = v; }); return r; })(a.inv), admin: isAdmin(store, a) || undefined, coins: a.coins, games: a.games, wins: a.wins, survived: a.survived, owned: (a.owned || []).slice(), title: a.title || '', nickFx: a.nickFx || '', bg: a.bg || '', exec: a.exec || '' }; }
   function item(id) { return Texts.SHOP.filter(function (x) { return x.id === id; })[0] || null; }
   function buy(store, acc, itemId) {
     var it = item(itemId); if (!it) err('shop_item');
     if (!it.consumable && (acc.owned || []).indexOf(it.id) >= 0) err('shop_owned');
+    if (it.req && (acc.ach || []).indexOf(it.req) < 0) err('shop_locked');   // 업적을 달성해야 살 수 있는 상품
     if (acc.coins < it.price) err('shop_coins');
     acc.coins -= it.price;
     if (it.consumable) { acc.inv = acc.inv || {}; acc.inv[it.fx] = (acc.inv[it.fx] || 0) + 1; }   // 소모품(닉네임 변경권 등)은 여러 개
@@ -117,7 +118,8 @@ var MafiaAccounts = (function (Roles, Texts) {
     var execOwned = (acc.owned || []).map(item).filter(function (x) { return x && x.kind === 'exec'; }).map(function (x) { return x.fx; });
     var titles = (acc.owned || []).map(item).filter(function (x) { return x && x.kind === 'title'; }).map(function (x) { return x.name; });   // 가진 칭호 모두 (대기실에서 이름을 누르면 보임)
     var w = item(acc.will);
-    return { nick: acc.nick || acc.id, willFx: w ? w.fx : '', title: t ? t.name : '', titles: titles, nickFx: f ? f.fx : '', execOwned: execOwned, execDefault: e ? e.fx : 'hang' };
+    var banner = {}; ['hat', 'outfit', 'face', 'pet', 'base', 'scene'].forEach(function (k) { var it = item(acc[k]); if (it && it.fx) banner[k] = it.fx; });   // 사형대에 오르면 모두에게 보일 배너 (테마는 넣지 않음)
+    return { banner: banner, nick: acc.nick || acc.id, willFx: w ? w.fx : '', title: t ? t.name : '', titles: titles, nickFx: f ? f.fx : '', execOwned: execOwned, execDefault: e ? e.fx : 'hang' };
   }
   // 판이 끝났을 때 보상 계산: 계정이 연결된 참가자만
   // 6명 이상, 5분 이상 진행한 판만. 인원 보너스: 5명 넘는 한 명마다 10% 더 (15명이면 200%)
@@ -188,6 +190,72 @@ var MafiaAccounts = (function (Roles, Texts) {
     var surv = room.players.filter(function (p) { return p.alive && p.acct; }), share = surv.length ? Math.floor(R.pool / surv.length) : 0;
     return { share: share, n: surv.length, pool: R.pool, surv: surv };
   }
+
+  /* 업적: 직업마다 첫 승리, 분류(시민 조사직 등)의 직업으로 모두 한 번씩 승리, 세력(시민, 마피아, 중립) 전체, 모든 직업, 특수 상황
+   * acc.rw = 이겨 본 직업 id 목록, acc.ach = 달성한 업적 id 목록. 보상 재화는 달성하는 순간 한 번 */
+  var ACH = null;
+  function achList() {
+    if (ACH) return ACH;
+    var T = Texts.ACH_TEXT, RW = Texts.ACH_REWARD, L = [], all = Roles.list.map(function (r) { return r.id; });
+    var has = function (f, c) { return Roles.list.filter(function (r) { return r.faction === f && (!c || r.cats.indexOf(c) >= 0); }).map(function (r) { return r.id; }); };
+    Roles.list.forEach(function (r) { L.push({ id: 'r_' + r.id, kind: 'role', group: r.faction, name: Texts.fill(T.role, { 직업: r.name }), desc: Texts.fill(T.roleDesc, { 직업: r.name }), reward: RW.role, roles: [r.id] }); });
+    [['town', 'admin'], ['town', 'invest'], ['town', 'protect'], ['town', 'killing'], ['town', 'power'], ['mafia', 'killing'], ['mafia', 'support'], ['mafia', 'deception'], ['nb'], ['ne'], ['nk'], ['cult']].forEach(function (g) {
+      var ids = g[0] === 'cult' ? Roles.list.filter(function (r) { return r.cult; }).map(function (r) { return r.id; }) : has(g[0], g[1]);
+      var nm = g[0] === 'cult' ? '이교도' : g[1] ? Roles.FACTION_NAME[g[0]] + ' ' + Roles.CAT_NAME[g[1]] : Roles.FACTION_NAME[g[0]];
+      L.push({ id: 'g_' + g.join('_'), kind: 'group', group: g[0] === 'cult' ? 'ne' : g[0], name: Texts.fill(T.group, { 분류: nm }), desc: Texts.fill(T.groupDesc, { 분류: nm, 수: ids.length }), reward: RW.group, roles: ids });
+    });
+    [['town', '시민 세력', has('town')], ['mafia', '마피아 세력', has('mafia')], ['neutral', '중립', has('nb').concat(has('ne'), has('nk'))]].forEach(function (f) {
+      L.push({ id: 'f_' + f[0], kind: 'faction', group: f[0], name: Texts.fill(T.faction, { 세력: f[1] }), desc: Texts.fill(T.factionDesc, { 세력: f[1], 수: f[2].length }), reward: RW.faction, roles: f[2] });
+    });
+    L.push({ id: 'all', kind: 'all', group: 'all', name: T.all, desc: Texts.fill(T.allDesc, { 수: all.length }), reward: RW.all, roles: all });
+    Texts.ACH_SPECIAL.forEach(function (x) { L.push({ id: x.id, kind: 'special', group: 'special', name: x.name, desc: x.desc, reward: x.reward }); });
+    return (ACH = L);
+  }
+  function achById(id) { return achList().filter(function (x) { return x.id === id; })[0] || null; }
+  function achCheck(acc, role, won, feats) {
+    acc.rw = acc.rw || []; acc.ach = acc.ach || [];
+    if (won && role && acc.rw.indexOf(role) < 0) acc.rw.push(role);
+    var got = [];
+    achList().forEach(function (x) {
+      if (acc.ach.indexOf(x.id) >= 0) return;
+      var ok = x.kind === 'special' ? (feats || []).indexOf(x.id) >= 0 : x.roles.every(function (r) { return acc.rw.indexOf(r) >= 0; });
+      if (ok) { acc.ach.push(x.id); got.push(x); }
+    });
+    return got;
+  }
+  // 다른 사람의 업적 보기 (대기실): 닉네임, 레벨, 업적, 이겨 본 직업
+  function profile(store, id) {
+    var a = byId(store, id); if (!a) err('acct_none');
+    var L = level(a);
+    return { nick: a.nick || a.id, level: L.level, title: a.title || '', games: a.games || 0, wins: a.wins || 0, ach: (a.ach || []).slice(), rw: (a.rw || []).slice() };
+  }
+
+  /* 관리자: 계정 목록, 자세히 보기, 재화 조정, 업적과 칭호 부여 (업적 보상 재화는 부여하는 순간 들어감) */
+  function adminList(store) {
+    return store.all().map(function (a) { var L = level(a); return { id: a.id, nick: a.nick || a.id, level: L.level, coins: a.coins || 0, games: a.games || 0, wins: a.wins || 0, ach: (a.ach || []).length, joined: a.joined || '', last: a.last || '' }; })
+      .sort(function (x, y) { return y.games - x.games || (x.nick < y.nick ? -1 : 1); });
+  }
+  function adminDetail(store, id) {
+    var a = byId(store, id); if (!a) err('acct_none');
+    var L = level(a), titles = (a.owned || []).filter(function (x) { var it = item(x); return it && it.kind === 'title'; });
+    return { id: a.id, nick: a.nick || a.id, level: L.level, xp: L.xp, coins: a.coins || 0, games: a.games || 0, wins: a.wins || 0, survived: a.survived || 0,
+      joined: a.joined || '', last: a.last || '', title: a.title || '', titles: titles, ach: (a.ach || []).slice(), rw: (a.rw || []).slice(), owned: (a.owned || []).length, admin: isAdmin(store, a) || false };
+  }
+  function adminCoins(store, id, mode, n) {
+    var a = byId(store, id); if (!a) err('acct_none');
+    n = Math.floor(+n); if (!isFinite(n)) err('admin_value');
+    a.coins = Math.max(0, mode === 'set' ? n : (a.coins || 0) + n); store.put(a);
+    return adminDetail(store, id);
+  }
+  function adminGrant(store, id, achIds, titleIds) {
+    var a = byId(store, id); if (!a) err('acct_none');
+    a.ach = a.ach || []; a.owned = a.owned || [];
+    var gotCoins = 0, got = [];
+    (achIds || []).forEach(function (x) { var d = achById(x); if (d && a.ach.indexOf(x) < 0) { a.ach.push(x); gotCoins += d.reward; got.push(x); } });
+    (titleIds || []).forEach(function (x) { var it = item(x); if (it && it.kind === 'title' && a.owned.indexOf(x) < 0) a.owned.push(x); });
+    a.coins = (a.coins || 0) + gotCoins; store.put(a);
+    return { detail: adminDetail(store, id), coins: gotCoins, ach: got };
+  }
   function settle(store, room, now, dateText) {
     if (room.phase !== 'end' || !room.result || room.settled === room.gameNo) return [];
     var list = rewards(room, now), rows = [], RL = rouletteEnd(store, room, now);
@@ -205,6 +273,9 @@ var MafiaAccounts = (function (Roles, Texts) {
       acc.xp = xpOf(acc) + r.xp;
       acc.coins += r.total; acc.games++; if (r.won) acc.wins++; if (r.alive) acc.survived++; acc.last = dateText;
       misTrack(acc, r.role, r.won, r.alive, now);
+      var fs = ((room.feats || {})[r.pid] || []).slice();
+      r.ach = achCheck(acc, r.role, r.won, fs);   // 새로 달성한 업적 (보상 재화는 바로 더함)
+      r.ach.forEach(function (x) { acc.coins += x.reward; });
       store.put(acc);
       var p = room.players.filter(function (q) { return q.id === r.pid; })[0];
       rows.push([dateText, room.code, room.gameNo || 1, acc.id, p.nick || p.name, (Roles.byId[r.role] || {}).name || '', r.won ? '승리' : '패배', r.alive ? '생존' : '사망', r.total, acc.coins]);
@@ -212,15 +283,19 @@ var MafiaAccounts = (function (Roles, Texts) {
     });
     if (rows.length) store.log(rows);
     room.settled = room.gameNo;
-    room.rewards = {}; list.forEach(function (r) { room.rewards[r.pid] = { parts: r.parts, total: r.total, coins: r.coins, xp: r.xp }; });
+    room.rewards = {}; list.forEach(function (r) { room.rewards[r.pid] = { parts: r.parts, total: r.total, coins: r.coins, xp: r.xp, ach: (r.ach || []).map(function (x) { return x.id; }) }; });
     list.forEach(function (r) {   // 나만 보는 알림
       if (r.only) { room.notes.push({ n: ++room.seq, at: now, day: room.dayNo, to: r.pid, text: Texts.fill(Texts.ROULETTE_TEXT, { 수수료: RL.share, 모인: RL.pool, 인원: RL.n }) + ' 지금 ' + r.coins + '개.' }); return; }
       var P = r.parts, t = Texts.fill(Texts.REWARD_TEXT, { 세력: P.facPct, 세력보너스: P.faction, 경험치: r.xp, 합계: r.total, 참가: P.join, 승리: P.win, 생존: P.survive, 인원: P.pct, 보너스: P.bonus, 보유: r.coins });
       if (P.roulette) t += ' ' + Texts.fill(Texts.ROULETTE_TEXT, { 수수료: P.roulette, 모인: RL.pool, 인원: RL.n });
       room.notes.push({ n: ++room.seq, at: now, day: room.dayNo, to: r.pid, text: t });
+      (r.ach || []).forEach(function (x) { room.notes.push({ n: ++room.seq, at: now, day: room.dayNo, to: r.pid, text: Texts.fill(Texts.ACH_TEXT.got, { 업적: x.name, 재화: x.reward }) }); });
     });
     list.forEach(function (r) {   // 모두에게: 누가 재화를 얼마나 받았는지
       room.log.push({ n: ++room.seq, at: now, day: room.dayNo, phase: 'end', kind: 'reward', text: '[[p:' + r.pid + ']]님이 재화를 ' + r.total + ' 받았습니다.' });
+    });
+    list.forEach(function (r) {   // 모두에게: 누가 어떤 업적을 달성해 재화를 얼마나 받았는지
+      (r.ach || []).forEach(function (x) { room.log.push({ n: ++room.seq, at: now, day: room.dayNo, phase: 'end', kind: 'reward', text: Texts.fill(Texts.ACH_TEXT.all_got, { 이름: '[[p:' + r.pid + ']]', 업적: x.name, 재화: x.reward }) }); });
     });
     return list;
   }
@@ -288,13 +363,13 @@ var MafiaAccounts = (function (Roles, Texts) {
   }
   // 여러 개 한꺼번에 사기: 재화가 모두 될 때만, 이미 가진 것은 건너뜀
   function buyMany(store, acc, ids) {
-    var list = (ids || []).map(item).filter(function (it, i, a) { return it && a.indexOf(it) === i && (it.consumable || (acc.owned || []).indexOf(it.id) < 0); });
+    var list = (ids || []).map(item).filter(function (it, i, a) { return it && a.indexOf(it) === i && (it.consumable || (acc.owned || []).indexOf(it.id) < 0) && (!it.req || (acc.ach || []).indexOf(it.req) >= 0); });
     if (!list.length) err('shop_item');
     var sum = list.reduce(function (s, it) { return s + it.price; }, 0); if (acc.coins < sum) err('shop_coins');
     list.forEach(function (it) { acc.coins -= it.price; if (it.consumable) { acc.inv = acc.inv || {}; acc.inv[it.fx] = (acc.inv[it.fx] || 0) + 1; } else acc.owned = (acc.owned || []).concat(it.id); });
     store.put(acc); return pub(acc, store);
   }
-  return { roulette: roulette, rouletteMult: mult, missions: missions, claimMission: claimMission, rerollMission: rerollMission, misTrack: misTrack, dayKey: dayKey, weekKey: weekKey, buyMany: buyMany, level: level, register: register, login: login, logout: logout, byToken: byToken, pub: pub, changeNick: changeNick, changePw: changePw, isAdmin: isAdmin, buy: buy, equip: equip, rank: rank, look: look, rewards: rewards, eligible: eligible, settle: settle, item: item };
+  return { adminList: adminList, adminDetail: adminDetail, adminCoins: adminCoins, adminGrant: adminGrant, achList: achList, achById: achById, achCheck: achCheck, profile: profile, roulette: roulette, rouletteMult: mult, missions: missions, claimMission: claimMission, rerollMission: rerollMission, misTrack: misTrack, dayKey: dayKey, weekKey: weekKey, buyMany: buyMany, level: level, register: register, login: login, logout: logout, byToken: byToken, pub: pub, changeNick: changeNick, changePw: changePw, isAdmin: isAdmin, buy: buy, equip: equip, rank: rank, look: look, rewards: rewards, eligible: eligible, settle: settle, item: item };
 })(typeof MafiaRoles !== 'undefined' ? MafiaRoles : require('./roles.js'), typeof MafiaTexts !== 'undefined' ? MafiaTexts : require('./texts.js'));
 
 /* 버그 제보 (서버와 데모가 함께 쓰는 규칙)
