@@ -1991,3 +1991,5 @@ var MafiaEngine = (function () {
   };
 })();
 if (typeof module !== 'undefined') module.exports = MafiaEngine;
+
+;if (typeof window !== 'undefined') (window.MAFIA_BUILDS = window.MAFIA_BUILDS || {})['engine'] = '0b1ed42e';

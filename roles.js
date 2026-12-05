@@ -168,3 +168,5 @@ var MafiaRoles = (function () {
   return { list: R, byId: byId, FACTION_NAME: FACTION_NAME, CAT_NAME: CAT_NAME, SLOT_LABEL: SLOT_LABEL, DUEL_ORDER: DUEL_ORDER, slotLabel: slotLabel, opt: opt };
 })();
 if (typeof module !== 'undefined') module.exports = MafiaRoles;
+
+;if (typeof window !== 'undefined') (window.MAFIA_BUILDS = window.MAFIA_BUILDS || {})['roles'] = '0b1ed42e';
