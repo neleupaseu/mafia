@@ -122,11 +122,23 @@
   .phead { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 16px 20px 8px; } .phead h2 { margin: 0; font-family: var(--disp); font-weight: 400; font-size: 30px; }
   .pbody { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 4px 20px 20px; }
   .rolegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .rgdiv { display: flex; align-items: center; gap: 10px; margin: 18px 0 10px; font-weight: 800; color: var(--bone); } .rgdiv:first-child { margin-top: 4px; }
+  .rgdiv::after { content: ''; flex: 1; height: 1px; background: #4b5163; } .rgdiv small { color: #9aa1b2; font-weight: 500; }
+  .rlh { margin: 10px 0 4px; font-weight: 800; font-size: 13px; color: #e5e0d2; } .rlh .small { font-weight: 500; margin-left: 4px; }
+  .optlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .optrow { background: rgba(255,255,255,.035); border-radius: 8px; padding: 6px 8px; }
+  .opth { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .opth b { color: #e5e7eb; }
+  .optdef { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 8px; background: #2a3140; color: #e5e7eb; } .optdef.y { background: #1f3a2c; color: #bbf7d0; } .optdef.n { background: #3a2424; color: #fecaca; }
+  .optl { color: #9aa1b2; margin-top: 3px; } .optl.on { color: #e5e7eb; } .optk { display: inline-block; min-width: 38px; font-weight: 700; margin-right: 6px; color: #aab1c0; }
   .rolebox { background: var(--panel2); border-radius: 12px; padding: 12px 14px; } .rolebox h3 { margin: 0 0 4px; } .rolebox p { margin: 0; font-size: 14px; }
   .profh { margin: 14px 0 4px; font-size: 16px; } .achgot { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .achchip { border: 1px solid #b4935a; color: #f5cf9c; border-radius: 999px; padding: 2px 10px; font-size: 13px; cursor: help; } .achchip.special { border-color: #a78bfa; color: #ddd6fe; } .achchip.faction, .achchip.all { border-color: #fbbf24; color: #fde68a; font-weight: 700; }
-  .achlist { list-style: none; margin: 0 0 8px; padding: 0; } .achrow { display: flex; justify-content: space-between; gap: 12px; padding: 10px 4px; border-bottom: 1px solid var(--line); opacity: .72; }
-  .achrow.ok { opacity: 1; } .achrow.ok .achmain b { color: #f5cf9c; } .achmain { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .achleft { color: #9aa1b2; margin-top: 2px; }
+  .achlist { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  /* 업적: 세력 색을 옅게, 달성하면 짙게 */
+  .achrow { --ac: #9ca3af; display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--ac) 28%, transparent); border-left: 4px solid color-mix(in srgb, var(--ac) 45%, transparent); background: color-mix(in srgb, var(--ac) 6%, transparent); }
+  .achrow.ok { background: color-mix(in srgb, var(--ac) 22%, transparent); border-color: color-mix(in srgb, var(--ac) 60%, transparent); border-left-color: var(--ac); }
+  .achrow .achmain b { color: color-mix(in srgb, var(--ac) 55%, #d5d8df); } .achrow.ok .achmain b { color: var(--ac); }
+  .ag-town { --ac: #4ade80; } .ag-mafia { --ac: #f87171; } .ag-nb { --ac: #7dd3fc; } .ag-ne { --ac: #c084fc; } .ag-nk { --ac: #fb923c; } .ag-neutral { --ac: #a5b4fc; } .ag-all { --ac: #fbbf24; } .ag-special { --ac: #f472b6; } .achmain { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .achleft { color: #9aa1b2; margin-top: 2px; }
   .achside { display: flex; align-items: center; gap: 10px; flex: none; } .achrw { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; } .achrw svg { width: 16px; height: 16px; }
   .achdone { font-size: 12px; font-weight: 800; color: #15171c; background: #f5cf9c; border-radius: 999px; padding: 1px 8px; } .achprog { font-size: 13px; color: var(--muted); font-weight: 700; }
   svg .spin { animation: spinr 12s linear infinite; } @keyframes spinr { to { transform: rotate(360deg); } }
@@ -140,6 +152,12 @@
   .aatable tbody tr { cursor: pointer; } .aatable tbody tr:hover, .aatable tbody tr:focus { background: rgba(224,181,74,.08); outline: none; }
   .aahead h3 { margin: 12px 0 2px; } .aabox { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 10px; } .aabox h4 { margin: 0 0 8px; display: flex; gap: 10px; align-items: center; } .aacoin { display: inline-flex; gap: 4px; align-items: center; } .aacoin svg { width: 18px; height: 18px; }
   #verWarn { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 99999; max-width: min(640px, 94vw); background: #3b0d0d; color: #fee2e2; border: 2px solid #f87171; border-radius: 12px; padding: 10px 14px; font-size: 14px; line-height: 1.5; box-shadow: 0 10px 30px rgba(0,0,0,.6); } #verWarn b { color: #fca5a5; margin-right: 6px; } #verWarn button { margin-left: 8px; }
+  #plist .pbtns .two0.on { background: var(--accent); color: #15171c; } #plist .pbtns .two1 { border-style: dashed; } #plist .pbtns .two1.on { background: #7dd3fc; border-color: #7dd3fc; color: #0b1220; border-style: solid; }
+  #chatTabs button { position: relative; } .udot { position: absolute; top: 3px; right: 3px; width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 2px var(--panel); }
+  .m.tagged .ctag { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 0 6px; margin-right: 6px; vertical-align: 1px; }
+  .m.tagged.wh { background: rgba(167,139,250,.08); } .m.tagged.wh .ctag { background: #4c3a80; color: #e9e3ff; }
+  .m.tagged.gr { background: rgba(148,163,184,.08); } .m.tagged.gr .ctag { background: #3f4654; color: #e5e7eb; }
+  #endFade { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 90; display: none; } #endFade.on { display: block; pointer-events: auto; }
   .htabs { display: flex; gap: 6px; padding: 0 16px 10px; flex: none; overflow-x: auto; scrollbar-width: none; } .htabs::-webkit-scrollbar { display: none; }
   .htabs button { flex: none; white-space: nowrap; border-radius: 999px; min-height: 40px; padding: 6px 14px; background: #161a20; color: var(--muted); font-weight: 700; }
   .htabs button[aria-selected="true"] { background: var(--bone); color: #15171c; }
@@ -164,6 +182,14 @@
   .sstate { color: var(--town); font-weight: 800; }
   .sgridwrap { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 14px 18px 40px; -webkit-mask-image: linear-gradient(#000 calc(100% - 48px), transparent); mask-image: linear-gradient(#000 calc(100% - 48px), transparent); }
   .sgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+  .sdiv { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin: 10px 0 2px; color: #cbd5e1; font-weight: 800; font-size: 14px; }
+  .sdiv::before, .sdiv::after { content: ''; height: 1px; background: #4b5163; flex: 1; } .sdiv::before { flex: 0 0 14px; }
+  .sdiv span { display: inline-flex; align-items: center; } .sdiv svg { width: 14px; height: 14px; margin-right: 5px; } .sdiv small { color: #9aa1b2; font-weight: 500; font-size: 12px; margin-left: 10px; }
+  .ssub { display: flex; gap: 0; margin: 0 16px 10px; padding: 3px; border-radius: 999px; background: #0b0d11; border: 1px solid #3a3f4b; align-self: flex-start; flex: none; }
+  .ssub button { min-height: 40px; padding: 6px 18px; border: 0; border-radius: 999px; background: transparent; color: #aab1c0; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+  .ssub button[aria-selected="true"] { background: #2a3140; color: #f5f1e6; box-shadow: inset 0 -2px 0 var(--accent); }
+  .achfilt { margin: 4px 0 10px 0; }
+  .ssub .ssn { font-size: 11px; color: #9aa1b2; background: rgba(255,255,255,.07); border-radius: 999px; padding: 1px 7px; }
   .stile { display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 12px; align-items: center; text-align: left; padding: 10px; min-height: 86px;
     background: #1c2028; border: 2px solid #3a3f4b; border-radius: 12px; color: var(--text); font-weight: 400; }
   .stile:hover { border-color: #6b7180; } .stile.sel { border-color: var(--bone); background: #232833; } .stile.eq { box-shadow: inset 0 0 0 1px var(--town); }
@@ -242,7 +268,7 @@
   .bprice { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 18px; } .bprice svg { width: 20px; height: 20px; }
   /* 미션 */
   .hic { position: relative; } .hic .dot { position: absolute; top: 6px; right: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--crimson); border: 2px solid #0c0e12; }
-  .mstabs { display: flex; gap: 6px; align-items: center; margin-bottom: 12px; } .mstabs [role=tab] { border-radius: 999px; } .mstabs [aria-selected=true] { background: var(--bone); color: #15171c; }
+  .mstabs { display: flex; gap: 6px; align-items: center; margin-bottom: 12px; } .mstabs [role=tab] { position: relative; } .mstabs [role=tab] { border-radius: 999px; } .mstabs [aria-selected=true] { background: var(--bone); color: #15171c; }
   .mleft { margin-left: auto; font-size: 12px; color: var(--muted); }
   .mislist { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .mis { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 12px 14px; background: #1c2028; border: 1px solid #3a3f4b; border-radius: 12px; }
@@ -586,11 +612,13 @@
       #colLeft { overflow: hidden; } #colLeft > .panel { flex: 0 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
       #colLeft > .poss, #colLeft > .suicidebox { flex: none; } #colLeft > .grow { flex: 1 1 0; min-height: 0; }
       #colLeft > #slotPanel { min-height: 120px; } #colLeft > .poss .ricons { max-height: 28vh; overflow: auto; }
+      /* 세 칸의 맨 아래 상자 끝을 맞춘다: 가운데 채팅과 오른쪽 참가자 상자는 칸 끝까지 늘리고, 왼쪽은 그 높이에 맞춤 (fitRows) */
+      #colChat > .chatpanel { flex: 1 0 auto; margin-bottom: 0; } #colRight > #playersPanel { flex: 1 0 auto; }
     }
     @media (max-width: 1100px) { .g3 { grid-template-columns: 250px minmax(0,1fr) 320px; } }
     .hrow { display: flex; justify-content: space-between; align-items: baseline; }
   .slotx { flex: none; font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 999px; border: 1px solid #b4935a; color: #f5cf9c; cursor: help; line-height: 18px; margin-left: 2px; }
-  #hoverTip { position: fixed; z-index: 9999; max-width: min(320px, 90vw); background: #0f1014; border: 1px solid #4b5163; border-radius: 10px; padding: 8px 12px; font-size: 13px; line-height: 1.55; color: #e5e7eb; pointer-events: none; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+  #hoverTip { white-space: pre-line; position: fixed; z-index: 9999; max-width: min(320px, 90vw); background: #0f1014; border: 1px solid #4b5163; border-radius: 10px; padding: 8px 12px; font-size: 13px; line-height: 1.55; color: #e5e7eb; pointer-events: none; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
   .rwc { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 6px; } .rwc > div { margin-top: 4px; } .rwc ul { margin: 2px 0 0; padding-left: 18px; } .rwc .crn { font-weight: 700; color: #f5cf9c; margin-right: 4px; }
     .slotlist { margin: 0; padding: 0; list-style: none; }
     .slotlist li { display: flex; align-items: center; gap: 8px; min-height: 24px; }
@@ -747,6 +775,7 @@
     .shopitem { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
     .shopitem .nm { flex: 1; min-width: 0; } .shopitem .price { color: var(--accent); font-weight: 700; }
     .msgs .sys.log-sound { border-left-color: #b91c1c; color: #fca5a5; font-weight: 600; font-style: italic; }
+    .msgs .sys.log-noise { border-left-color: #52525b; color: #a1a1aa; font-style: italic; } .msgs .sys.log-noise::before { content: '소리'; font-style: normal; font-size: 11px; font-weight: 700; color: #d4d4d8; background: #3f3f46; border-radius: 4px; padding: 0 5px; margin-right: 6px; }
     .msgs .sys.log-vote { border-radius: 6px; font-weight: 600; }
     .msgs .sys.log-unvote { font-style: italic; } .msgs .sys.log-arrive { border-left-color: var(--town); color: #c3c8d4; }
     .msgs .sys.log-me { border-left-color: var(--accent); color: #f6e3b0; background: rgba(224,181,74,.08); }
@@ -843,6 +872,60 @@
   .pop.tally .t { color: #f3f4f6; } .pop.tally .s { font-size: 22px; font-weight: 800; color: #f3f4f6; }
   .pop.sentence .card { border: 2px solid var(--mafia); background: rgba(60,12,12,.95); } .pop.sentence .t { color: #fca5a5; } .pop.sentence .s { color: #fee2e2; font-size: 16px; }
   .pop.acquit .card { border: 2px solid var(--town); } .pop.acquit .t { color: #bbf7d0; } .pop.acquit .s { color: #dcfce7; font-size: 16px; }
+  /* 처형 연출 */
+  .xa { display: block; width: min(420px, 78vw); height: auto; border-radius: 12px; margin: 0 auto 12px; background: #000; }
+  .xa .xwhite, .xa .xfade, .xa .xflash, .xa .xbub, .xa .xbolt, .xa .xdark, .xa .xeyes { opacity: 0; }
+  .xa [class^="x"], .xa [class*=" x"] { transform-box: fill-box; animation-duration: var(--xd); animation-fill-mode: both; }
+  .xa.loop [class^="x"], .xa.loop [class*=" x"] { animation-iteration-count: infinite; }
+  .xa .xfade { animation-name: x-fade; } @keyframes x-fade { 0%, 82% { opacity: 0; } 100% { opacity: .55; } }
+  .xa .xwhite { animation-name: x-white; } @keyframes x-white { 0%, 44% { opacity: 0; } 47% { opacity: .9; } 60%, 100% { opacity: 0; } }
+  .xa .xbub { animation-name: x-bub; } @keyframes x-bub { 0%, 50% { opacity: 0; transform: translateY(0); } 60% { opacity: .9; } 100% { opacity: 0; transform: translateY(-50px); } }
+  /* 교수형 */
+  .m-hang .xdrop { animation-name: x-drop; } @keyframes x-drop { 0%, 34% { transform: translateY(0); } 40%, 100% { transform: translateY(18px); } }
+  .m-hang .xsway { transform-origin: 50% 0; animation-name: x-sway; } @keyframes x-sway { 0%, 40% { transform: rotate(0); } 52% { transform: rotate(4deg); } 64% { transform: rotate(-3deg); } 76%, 100% { transform: rotate(1deg); } }
+  .m-hang .xrope { transform-origin: 50% 0; animation-name: x-rope; } @keyframes x-rope { 0%, 34% { transform: scaleY(1); } 40%, 100% { transform: scaleY(1.19); } }
+  .m-hang .xtrap.l { transform-origin: 0 0; animation-name: x-trapl; } .m-hang .xtrap.r { transform-origin: 100% 0; animation-name: x-trapr; }
+  @keyframes x-trapl { 0%, 34% { transform: rotate(0); } 40%, 100% { transform: rotate(80deg); } } @keyframes x-trapr { 0%, 34% { transform: rotate(0); } 40%, 100% { transform: rotate(-80deg); } }
+  /* 총살형 */
+  .m-shoot .xflash { animation-name: x-flash; } @keyframes x-flash { 0%, 40% { opacity: 0; } 42% { opacity: 1; } 48%, 100% { opacity: 0; } }
+  .m-shoot .xc { transform-origin: 50% 100%; animation-name: x-slump; } @keyframes x-slump { 0%, 46% { transform: none; opacity: 1; } 60% { transform: translateY(8px) rotate(-10deg); } 100% { transform: translateY(30px) rotate(-78deg); opacity: .5; } }
+  /* 단두대 */
+  .m-guillotine .xblade { animation-name: x-blade; animation-timing-function: cubic-bezier(.6, 0, 1, .4); } @keyframes x-blade { 0%, 36% { transform: translateY(0); } 46%, 100% { transform: translateY(82px); } }
+  .m-guillotine .xc { animation-name: x-gone; } @keyframes x-gone { 0%, 47% { opacity: 1; } 60%, 100% { opacity: .12; } }
+  /* 독배 */
+  .m-poison .xcup { animation-name: x-cup; } @keyframes x-cup { 0%, 10% { transform: none; } 30%, 40% { transform: translate(-30px, -40px) rotate(-50deg); } 50%, 100% { transform: translate(-8px, 30px) rotate(70deg); opacity: 0; } }
+  .m-poison .xtilt { transform-origin: 50% 100%; animation-name: x-tilt; } @keyframes x-tilt { 0%, 48% { transform: none; } 70% { transform: rotate(-6deg); } 100% { transform: translateY(20px) rotate(-70deg); opacity: .45; } }
+  .m-poison .xbub { animation-name: x-bub2; } @keyframes x-bub2 { 0%, 38% { opacity: 0; transform: none; } 50% { opacity: .9; } 80%, 100% { opacity: 0; transform: translateY(-40px); } }
+  /* 화형 */
+  .m-burn .xfire { transform-origin: 50% 100%; animation-name: x-fire; } @keyframes x-fire { 0%, 15% { transform: scaleY(0); } 40% { transform: scaleY(.8); } 50% { transform: scaleY(1.1) scaleX(1.05); } 60% { transform: scaleY(.95); } 70%, 90% { transform: scaleY(1.25); } 100% { transform: scaleY(1); } }
+  .m-burn .xsmoke { animation-name: x-smoke; } @keyframes x-smoke { 0%, 30% { opacity: 0; transform: none; } 60% { opacity: .9; } 100% { opacity: .4; transform: translateY(-40px) scale(1.4); } }
+  .m-burn .xc { animation-name: x-char; } @keyframes x-char { 0%, 40% { opacity: 1; filter: none; } 75%, 100% { opacity: .15; filter: brightness(.2); } }
+  /* 전기의자 */
+  .m-electric .xshake { animation-name: x-shake; } @keyframes x-shake { 0%, 30% { transform: none; } 32% { transform: translateX(-4px); } 34% { transform: translateX(4px); } 36% { transform: translateX(-3px); } 38% { transform: translateX(3px); } 40% { transform: translateX(-4px); } 42% { transform: translateX(4px); } 44% { transform: translateX(-2px); } 46% { transform: translateX(2px); } 48%, 100% { transform: none; } }
+  .m-electric .xbolt { animation-name: x-bolt; } @keyframes x-bolt { 0%, 30% { opacity: 0; } 32%, 36% { opacity: 1; } 38% { opacity: 0; } 40%, 44% { opacity: 1; } 47%, 100% { opacity: 0; } }
+  .m-electric .xc { transform-origin: 50% 60%; animation-name: x-slouch; } @keyframes x-slouch { 0%, 50% { transform: none; filter: none; } 70%, 100% { transform: translateY(10px) rotate(8deg); filter: brightness(.55); } }
+  .m-electric .xwhite { animation-name: x-white2; } @keyframes x-white2 { 0%, 31% { opacity: 0; } 33% { opacity: .5; } 35%, 39% { opacity: 0; } 41% { opacity: .5; } 44%, 100% { opacity: 0; } }
+  /* 시멘트 신발, 심연의 제물 */
+  .m-cement .xsink, .m-abyss .xsink { animation-name: x-sink; } @keyframes x-sink { 0%, 30% { transform: none; } 80%, 100% { transform: translateY(200px); } }
+  .m-abyss .xtent { transform-origin: 50% 100%; animation-name: x-tent; } @keyframes x-tent { 0%, 6% { transform: scaleY(0); } 28%, 100% { transform: scaleY(1); } }
+  /* 화살 세례 */
+  .m-arrow .xarrow { opacity: 0; animation-name: x-arrow; animation-timing-function: linear; } .m-arrow .a1 { animation-delay: calc(var(--xd) * .05); } .m-arrow .a2 { animation-delay: calc(var(--xd) * .1); } .m-arrow .a3 { animation-delay: calc(var(--xd) * .15); }
+  .m-arrow.loop .xarrow { animation-delay: 0s; }
+  @keyframes x-arrow { 0%, 24% { opacity: 0; transform: translate(calc(var(--ax) + 220px), calc(var(--ay) - 130px)); } 26% { opacity: 1; } 34%, 44% { opacity: 1; transform: translate(var(--ax), var(--ay)); } 52%, 100% { opacity: 0; transform: translate(var(--ax), var(--ay)); } }
+  .m-arrow .xc { transform-origin: 50% 100%; animation-name: x-fall; } @keyframes x-fall { 0%, 44% { transform: none; } 70%, 100% { transform: rotate(-82deg) translateX(-10px); opacity: .6; } }
+  /* 판자 걷기 */
+  .m-plank .xwalk { animation-name: x-walk; } @keyframes x-walk { 0% { transform: translate(-60px, 0); } 10% { transform: translate(-46px, -3px); } 20% { transform: translate(-30px, 0); } 30% { transform: translate(-14px, -3px); } 40% { transform: translate(4px, 0); } 50% { transform: translate(20px, -3px); } 56% { transform: translate(34px, -2px); } 78%, 100% { transform: translate(52px, 160px); } }
+  /* 대포 */
+  .m-cannon .xflash { animation-name: x-flash; } .m-cannon .xsmoke2 { opacity: 0; transform-origin: 30% 50%; animation-name: x-smoke2; } @keyframes x-smoke2 { 0%, 40% { opacity: 0; transform: scale(.3); } 48% { opacity: .9; } 100% { opacity: 0; transform: scale(2) translateX(20px); } }
+  .m-cannon .xfly { transform-origin: 50% 50%; animation-name: x-fly; } @keyframes x-fly { 0%, 42% { transform: none; opacity: 1; } 70% { transform: translate(140px, -90px) rotate(160deg); opacity: .8; } 100% { transform: translate(260px, -160px) rotate(340deg); opacity: 0; } }
+  /* 맹수 우리 */
+  .m-beast .xdark { animation-name: x-dark; } @keyframes x-dark { 0%, 10% { opacity: 0; } 30%, 100% { opacity: .55; } }
+  .m-beast .xeyes { animation-name: x-eyes; } @keyframes x-eyes { 0%, 28% { opacity: 0; } 32%, 46% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  .m-beast .xbeast { animation-name: x-lunge; } @keyframes x-lunge { 0%, 46% { transform: translateX(-180px); } 58%, 100% { transform: translateX(170px); } }
+  .m-beast .xc { animation-name: x-gone2; } @keyframes x-gone2 { 0%, 55% { opacity: 1; } 62%, 100% { opacity: 0; } }
+  .xprev { display: flex; align-items: center; justify-content: center; gap: 18px; height: 100%; padding: 8px; } .xprev .xa { width: auto; height: 100%; max-height: 200px; margin: 0; } .sbanner .xprev .ovtext { background: none; padding: 0; text-align: left; align-items: flex-start; } .xprev .ovtext { display: flex; flex-direction: column; gap: 4px; max-width: 280px; } .xprev .ovtext b { font-size: 20px; } .xprev .ovtext span { font-size: 13px; color: #d5d8df; }
+  .pop.execdesc .card { max-width: min(480px, 92vw); }
+  @media (prefers-reduced-motion: reduce) { .xa [class^="x"], .xa [class*=" x"] { animation-delay: 0s !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; } }
   .pop.execdesc .card { border: 2px solid #6b7280; background: rgba(12,12,16,.96); } .pop.execdesc .t { color: #e5e7eb; } .pop.execdesc .s { color: #d1d5db; font-size: 17px; line-height: 1.55; }
   .pop.reveal .card { border: 3px solid var(--rc, var(--accent)); box-shadow: 0 0 40px color-mix(in srgb, var(--rc, var(--accent)) 35%, transparent), 0 20px 60px rgba(0,0,0,.6); }
   .pop.reveal .t { font-size: 20px; color: var(--muted); } .pop.reveal .s { font-size: clamp(30px, 7vw, 44px); font-weight: 900; color: var(--rc, var(--accent)); }
@@ -1300,23 +1383,23 @@
   .guide-role ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
 </style>
 <div id="pop" class="pop hide"><div class="bg wallbg"><div class="wall"><i></i><i></i><i></i><i></i><i></i></div></div>
-  <div class="bg gavelbg"><div class="block"></div><div class="ring"></div><div class="gavel"></div></div><div class="card"><div class="t" id="popT"></div><div class="w" id="popW"></div><div class="s" id="popS"></div><div class="list" id="popL"></div></div></div>
+  <div class="bg gavelbg"><div class="block"></div><div class="ring"></div><div class="gavel"></div></div><div class="card"><div id="popA"></div><div class="t" id="popT"></div><div class="w" id="popW"></div><div class="s" id="popS"></div><div class="list" id="popL"></div></div></div>
 <div id="tip" class="hide"></div>
 <div id="rev" class="hide"><div class="burst"></div><div class="bolt l"></div><div class="bolt r"></div>
   <div class="card"><div class="t1" id="revT1"></div><div class="t2" id="revT2"></div><div class="t3" id="revT3"></div></div></div>
 <div id="fx" class="hide"><div class="layer"></div><div class="a1"></div><div class="a2"></div><div class="a3"></div><div class="straps"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="msg"><div id="fxMsg"></div><div class="sub" id="fxSub"></div></div></div>
 
-<script src="roles.js?v=0b1ed42e"></script>
-<script src="texts.js?v=0b1ed42e"></script>
-<script src="engine.js?v=0b1ed42e"></script>
-<script src="accounts.js?v=0b1ed42e"></script>
+<script src="roles.js?v=8c9cc03e"></script>
+<script src="texts.js?v=8c9cc03e"></script>
+<script src="engine.js?v=8c9cc03e"></script>
+<script src="accounts.js?v=8c9cc03e"></script>
 <script>
 {
 /* ── 연결 설정 ──────────────────────────────────────────
  * API_URL: Apps Script 웹 앱 주소(/exec). 비어 있으면 데모 모드로 열린다.
  */
 const API_URL = 'https://script.google.com/macros/s/AKfycbyjTNQUgf9vGaM809mRjas570_JScm-dPstagggDeR2nQ_5pPhFU7Fe55ZY-XxtDU2V/exec';
-const MAFIA_BUILD = '0b1ed42e';   // 빌드할 때 채워짐. 화면 파일과 서버가 같은 빌드인지 확인
+const MAFIA_BUILD = '8c9cc03e';   // 빌드할 때 채워짐. 화면 파일과 서버가 같은 빌드인지 확인
 window.FORCE_DEMO = false;
 const DEMO = window.FORCE_DEMO || !API_URL || new URLSearchParams(location.search).has('demo');
 // 버전 확인: 화면 파일(index.html, roles.js, texts.js, engine.js, accounts.js)과 서버(Code.gs)가 같은 빌드인지.
@@ -1370,7 +1453,7 @@ const Demo = (() => {
     return a;
   }
   // 계정 흉내: 서버의 구글 시트 대신 이 브라우저 저장소 (데모 전용, 해시도 간단한 것)
-  const ACC = MafiaAccounts, ACCT_OPS = ['adminAccts', 'adminAcct', 'adminCoins', 'adminGrant', 'profile', 'roomDrop', 'mailList', 'mailRead', 'mailClaim', 'mailDelete', 'mailSend', 'demoMission', 'missions', 'missionClaim', 'missionReroll', 'buyMany', 'register', 'login', 'logout', 'account', 'buy', 'equip', 'rank', 'demoCoins', 'demoAdmin', 'changeNick', 'changePw', 'bugReport', 'bugList', 'bugAttach', 'bugStatus'];
+  const ACC = MafiaAccounts, ACCT_OPS = ['adminAccts', 'adminAcct', 'adminCoins', 'adminGrant', 'profile', 'roomDrop', 'mailList', 'mailRead', 'mailClaim', 'mailDelete', 'mailSend', 'demoMission', 'missions', 'missionClaim', 'missionReroll', 'buyMany', 'register', 'login', 'logout', 'account', 'buy', 'equip', 'setTitle', 'ackRefund', 'rank', 'demoCoins', 'demoAdmin', 'changeNick', 'changePw', 'bugReport', 'bugList', 'bugAttach', 'bugStatus'];
   const hsh = t => { let a = 0xdeadbeef, b = 0x41c6ce57; for (const ch of String(t)) { const c = ch.codePointAt(0); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
     a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
     return (b >>> 0).toString(16) + (a >>> 0).toString(16); };
@@ -1404,6 +1487,8 @@ const Demo = (() => {
     if (op === 'demoCoins') { a.coins += 500; accStore.put(a); return { ok: true, account: ACC.pub(a, accStore) }; }   // 데모 시험용
     if (op === 'buy') return { ok: true, account: ACC.buy(accStore, a, d.item) };
     if (op === 'equip') return { ok: true, account: ACC.equip(accStore, a, d.item, d.kind) };
+    if (op === 'setTitle') return { ok: true, account: ACC.setTitle(accStore, a, d.id) };
+    if (op === 'ackRefund') return { ok: true, account: ACC.ackRefund(accStore, a) };
     if (op === 'buyMany') return { ok: true, account: ACC.buyMany(accStore, a, d.items) };
     if (op.startsWith('admin')) {
       if (!ACC.isAdmin(accStore, a)) return { ok: false, error: 'admin' };
@@ -1496,7 +1581,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ERR = {
   admin_value: '0 이상의 숫자를 넣어 주세요', acct_none: '없는 계정입니다',
-  shop_locked: '업적을 달성해야 살 수 있는 상품입니다', profile_none: '계정에 로그인한 사람만 업적이 있습니다',
+  shop_locked: '업적을 달성해야 살 수 있는 상품입니다', title_locked: '아직 얻지 못한 칭호입니다', profile_none: '계정에 로그인한 사람만 업적이 있습니다',
   chat_fast: '채팅은 1초에 2개까지 보낼 수 있습니다', acct_locked: '비밀번호를 여러 번 틀려 5분 동안 로그인할 수 없습니다', host_leave: '방장은 대기실에서 나갈 수 없습니다', busy: '서버가 바쁩니다. 잠시 뒤 다시 해 주세요',
   save_code: '공유 코드를 읽을 수 없습니다',
   acct_nick: '닉네임은 한글, 영문, 숫자, _ 로 2~12자입니다', acct_nick_taken: '이미 쓰는 닉네임입니다', acct_nick_same: '지금 닉네임과 같습니다',
@@ -1558,14 +1643,14 @@ function runPopQ() {
   popQT = setTimeout(runPopQ, d);
 }
 // 누가 이겼는지: "마피아 세력의 승리", 아무도 못 이기면 "무승부"
-function winTitle(r) { return r.group ? r.groupName + '의 승리' : '무승부'; }
+function winTitle(r) { return r.group || r.ending ? r.groupName + '의 승리' : '무승부'; }
 function winSide(r) { const g = r.group || ''; return g === 'town' ? 'town' : g === 'mafia' ? 'mafia' : g ? 'neutral' : 'draw'; }
-function popup(title, sub, kind, ms, list, color, who) {
+function popup(title, sub, kind, ms, list, color, who, art) {
   $('pop').className = 'pop hide'; void $('pop').offsetWidth;   // 같은 종류 팝업이어도 배경 연출을 처음부터
   $('pop').className = 'pop ' + (kind || '');
   if (color) $('pop').style.setProperty('--rc', color); else $('pop').style.removeProperty('--rc');   // 정체 공개: 그 직업 색
   const dur = ms || 1000; $('pop').style.setProperty('--d', dur + 'ms');
-  $('popT').textContent = title; $('popS').textContent = sub || ''; $('popW').textContent = who || '';
+  $('popA').innerHTML = art || ''; $('popT').textContent = title; $('popS').textContent = sub || ''; $('popW').textContent = who || '';
   $('srLive').textContent = title + (who ? ', ' + who : '') + (sub ? '. ' + sub : '');   // 화면 낭독기
   $('popL').innerHTML = (list || []).map(x => `<span class="badge ${x.f || ''}">${esc(x.t)}</span>`).join('');
   clearTimeout(popTimer); clearTimeout(popOut);
@@ -1599,7 +1684,7 @@ function checkEvents(v) {
   const evs = v.events || [], fxs = (v.me && v.me.fx) || [];
   if (seenEv === null) { seenEv = Math.max(0, ...evs.map(e => e.n)); seenFx = Math.max(0, ...fxs.map(e => e.n)); return; }
   const fresh = e => v.now - e.at < 8000;   // 다시 접속했을 때 지난 연출을 되풀이하지 않게
-  evs.filter(e => e.n > seenEv && fresh(e)).forEach(e => queuePop(e.at, d => e.kind === 'reverse' ? reverseTrial(e) : popup(plainText(e.title), plainText(e.text), e.kind, d, null, e.role ? rcolR(e.role) || null : null),
+  evs.filter(e => e.n > seenEv && fresh(e)).forEach(e => queuePop(e.at, d => e.kind === 'reverse' ? reverseTrial(e) : popup(plainText(e.title), plainText(e.text), e.kind, d, null, e.role ? rcolR(e.role) || null : null, null, e.kind === 'execdesc' && e.method ? execArt(e.look || {}, e.method, d - 250) : ''),
     e.kind === 'reverse' ? 1600 : (EVENT_DUR[e.kind] || EVENT_MS)));
   // 아침: 죽은 사람 발견 → 사인 → 직업 → 유언 (항목마다 2초)
   const mo = v.morning || [];
@@ -1621,7 +1706,7 @@ let revTimer = null;
 // 원수·시장·판사 능력(집단처형, 등판, 부패한 재판, 역전 재판) 연출: 모두 합쳐 0.75초. 자세한 내용은 채팅에 남는다
 const EVENT_MS = 1200;
 // 처형 순서 팝업 길이 (엔진의 TALLY_MS, SENTENCE_MS, EXEC_DESC_MS, REVEAL_MS 보다 조금 짧게)
-const EVENT_DUR = { tally: 1500, sentence: 1500, acquit: 1500, execdesc: 2450, reveal: 2250 };
+const EVENT_DUR = { tally: 1500, sentence: 1500, acquit: 1500, execdesc: 4650, reveal: 2250 };
 function reverseTrial(e) {
   $('pop').classList.add('hide');
   const r = $('rev');
@@ -1647,7 +1732,7 @@ let acct = store.get('acct');   // { token, account }
 function acctToken() { return acct ? acct.token : undefined; }
 async function acctCall(op, data) { return call(op, Object.assign({ acct: acctToken() }, data || {})); }
 async function refreshAcct() {
-  if (acct) { const r = await acctCall('account'); if (r.ok) { acct.account = r.account; store.set('acct', acct); } else if (r.error === 'acct_auth') { acct = null; store.del('acct'); } }
+  if (acct) { const r = await acctCall('account'); if (r.ok) { acct.account = r.account; store.set('acct', acct); setTimeout(maybeRefundNotice, 600); } else if (r.error === 'acct_auth') { acct = null; store.del('acct'); } }
   renderAcct();
 }
 function itemName(id) { const it = (TX.SHOP || []).find(x => x.id === id); return it ? it.name : ''; }
@@ -1667,7 +1752,7 @@ function renderAcct() {
   const go = async () => {
     const r = await call(reg ? 'register' : 'login', Object.assign({ id: $('aId').value, pw: $('aPw').value }, reg ? { nick: $('aNick').value } : {}));
     if (!r.ok) return showErr(r.error);
-    acct = { token: r.token, account: r.account }; store.set('acct', acct); acctMode = 'login'; curPanel = null; show('hub');
+    acct = { token: r.token, account: r.account }; store.set('acct', acct); acctMode = 'login'; curPanel = null; show('hub'); setTimeout(maybeRefundNotice, 600);
   };
   $('aGo').onclick = go; $('aMode').onclick = () => { acctMode = reg ? 'login' : 'register'; renderAcct(); };
   el.querySelectorAll('input').forEach(i => i.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) go(); });
@@ -1682,7 +1767,7 @@ function charArt(look) {
   const st = `stroke="${LINE}" stroke-width="2.5" stroke-linejoin="round"`;
   let body = '', head = `<circle cx="100" cy="126" r="32" fill="#2c2f37" ${st}/>`, hatSvg = '';
   if (out === 'cape') body += `<path d="M38 292 C42 214 58 172 100 164 C142 172 158 214 162 292 Z" fill="#c8102e" ${st}/>`;
-  const bodyFill = { trench: '#6d5b40', suit: '#121317', robe: '#1d3a33', cape: '#1a1b20', vest: '#e8e2d3', lab: '#e5e7eb', police: '#1e3a8a', prison: '#e5e7eb', judgeRobe: '#0f0f12', voodoo: '#3b1f3a' }[out] || '#2a2d35';
+  const bodyFill = { trench: '#6d5b40', suit: '#121317', robe: '#1d3a33', cape: '#1a1b20', vest: '#e8e2d3', lab: '#e5e7eb', police: '#1e3a8a', prison: '#e5e7eb', judgeRobe: '#0f0f12', voodoo: '#3b1f3a', bulletvest: '#4a4f3c' }[out] || '#2a2d35';
   body += out === 'robe' || out === 'judgeRobe' ? `<path d="M52 294 C54 214 64 170 100 162 C136 170 146 214 148 294 Z" fill="${bodyFill}" ${st}/>`
     : `<path d="M58 290 C58 220 64 174 100 164 C136 174 142 220 142 290 Z" fill="${bodyFill}" ${st}/>`;
   if (out === 'trench') body += `<path d="M84 168 L100 206 L116 168" fill="none" ${st}/><rect x="60" y="232" width="80" height="9" fill="#3d3225"/><circle cx="92" cy="216" r="3" fill="${LINE}"/><circle cx="92" cy="256" r="3" fill="${LINE}"/>`;
@@ -1694,6 +1779,7 @@ function charArt(look) {
   if (out === 'police') body += `<path d="M86 166 L100 200 L114 166" fill="#cbd5e1"/><path d="M118 206 l5 10 11 1 -8 7 3 11 -11 -6 -11 6 3 -11 -8 -7 11 -1 Z" fill="#e0b54a"/><rect x="60" y="246" width="80" height="10" fill="#0b1437"/><rect x="94" y="245" width="12" height="12" fill="#e0b54a"/>`;
   if (out === 'prison') body += [190, 214, 238, 262].map(y => `<rect x="62" y="${y}" width="76" height="11" fill="#111318"/>`).join('') + `<rect x="80" y="196" width="40" height="14" fill="#e5e7eb" ${st}/><text x="100" y="207" font-size="10" text-anchor="middle" fill="#111" font-weight="700">13</text>`;
   if (out === 'voodoo') body += `<path d="M70 186 C90 200 110 200 130 186" fill="none" stroke="#e8e2d3" stroke-width="3" stroke-dasharray="6 5"/><g fill="#e8e2d3" stroke="#3b1f3a" stroke-width="1.5"><circle cx="100" cy="214" r="9"/><rect x="95" y="220" width="10" height="6"/></g><circle cx="96" cy="212" r="2" fill="#3b1f3a"/><circle cx="104" cy="212" r="2" fill="#3b1f3a"/><path d="M62 250 L138 250" stroke="#7c3aed" stroke-width="5"/><path d="M76 254 L72 272 M100 254 L100 276 M124 254 L128 272" stroke="#e8e2d3" stroke-width="2.5"/>`;
+  if (out === 'bulletvest') body += `<path d="M70 180 L130 180 L134 262 L66 262 Z" fill="#5b6147" stroke="#2d3022" stroke-width="2.5"/><path d="M70 206 L130 206 M68 234 L132 234" stroke="#2d3022" stroke-width="3"/><g fill="#1a1b14"><circle cx="86" cy="194" r="3.2"/><circle cx="114" cy="220" r="3.2"/><circle cx="92" cy="248" r="3.2"/></g><g stroke="#b9b39c" stroke-width="1.2" fill="none"><path d="M82 190 L90 198 M90 190 L82 198"/><path d="M110 216 L118 224 M118 216 L110 224"/></g>`;
   if (out === 'judgeRobe') body += `<path d="M84 166 L100 196 L116 166 Z" fill="#f3f4f6" ${st}/><path d="M94 194 L100 226 L106 194 Z" fill="#f3f4f6"/><path d="M60 230 L140 230" stroke="#7a1622" stroke-width="5"/>`;
   if (hat === 'fedora') hatSvg = `<path d="M72 104 L76 76 C82 64 94 64 100 70 C106 64 118 64 124 76 L128 104 Z" fill="${INK}" ${st}/><rect x="73" y="92" width="54" height="9" fill="#c8102e"/><path d="M48 106 C70 96 130 96 152 106 C132 116 68 116 48 106 Z" fill="${INK}" ${st}/>`;
   if (hat === 'beret') hatSvg = `<path d="M62 106 C60 82 138 74 144 100 C130 110 78 112 62 106 Z" fill="#7a1622" ${st}/><circle cx="104" cy="80" r="4" fill="#7a1622"/>`;
@@ -1704,6 +1790,10 @@ function charArt(look) {
   if (hat === 'witch') hatSvg = `<path d="M70 104 L98 30 C106 26 120 34 128 48 L114 44 L130 104 Z" fill="#1f1530" ${st}/><rect x="72" y="92" width="56" height="8" fill="#7c3aed"/><path d="M44 106 C70 96 130 96 156 106 C130 116 70 116 44 106 Z" fill="#1f1530" ${st}/>`;
   if (hat === 'helmet') hatSvg = `<path d="M64 110 C62 72 138 72 136 110 Z" fill="#4d5a3a" stroke="${LINE}" stroke-width="2.5" stroke-linejoin="round"/><path d="M56 110 C80 104 120 104 144 110 C120 116 80 116 56 110 Z" fill="#3f4a30" stroke="${LINE}" stroke-width="2.5"/><circle cx="112" cy="88" r="3" fill="#1a1d14"/><circle cx="86" cy="94" r="2.2" fill="#1a1d14"/>`;
   if (hat === 'crown') hatSvg = `<path d="M70 104 L68 74 L84 90 L100 66 L116 90 L132 74 L130 104 Z" fill="#e0b54a" stroke="#8a6a1c" stroke-width="2.5" stroke-linejoin="round"/><circle cx="100" cy="92" r="5" fill="#c8102e"/><circle cx="82" cy="98" r="3.5" fill="#2563eb"/><circle cx="118" cy="98" r="3.5" fill="#16a34a"/><circle cx="68" cy="72" r="3" fill="#e0b54a"/><circle cx="100" cy="64" r="3" fill="#e0b54a"/><circle cx="132" cy="72" r="3" fill="#e0b54a"/>`;
+  if (hat === 'jesterhat') hatSvg = `<path d="M70 104 C66 80 50 70 40 74 C52 80 60 92 66 106 Z" fill="#7c3aed" ${st}/><path d="M130 104 C134 80 150 70 160 74 C148 80 140 92 134 106 Z" fill="#c8102e" ${st}/><path d="M80 104 C82 76 100 58 100 58 C100 58 118 76 120 104 Z" fill="#e0b54a" ${st}/><path d="M66 106 C80 98 120 98 134 106 L132 114 C118 108 82 108 68 114 Z" fill="#1a1b20" ${st}/><g fill="#e0b54a" stroke="#8a6a1c" stroke-width="1.5"><circle cx="40" cy="74" r="6"/><circle cx="160" cy="74" r="6"/><circle cx="100" cy="56" r="6"/></g>`;
+  if (hat === 'exechood') { head = ''; hatSvg = `<path d="M100 84 C132 84 140 112 138 160 L62 160 C60 112 68 84 100 84 Z" fill="#0b0c0f" ${st}/><path d="M84 118 C88 112 96 114 96 120 C92 124 86 124 84 118 Z M116 118 C112 112 104 114 104 120 C108 124 114 124 116 118 Z" fill="#c8102e"/>`; }
+  if (hat === 'visor') hatSvg = `<path d="M68 104 C70 96 130 96 132 104" fill="none" stroke="#1d3a33" stroke-width="7" stroke-linecap="round"/><path d="M66 106 C80 98 120 98 134 106 L150 122 C120 112 80 112 50 122 Z" fill="rgba(34,197,94,.72)" stroke="#166534" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if (hat === 'wig') hatSvg = `<path d="M66 112 C60 82 80 84 100 86 C120 84 140 82 134 112" fill="#f3f4f6" ${st}/><g fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.8">${[[70,118],[66,134],[68,150],[72,166],[130,118],[134,134],[132,150],[128,166],[80,96],[100,92],[120,96]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="9"/>`).join('')}</g>`;
   if (hat === 'hood') { head = ''; hatSvg = `<path d="M100 62 L142 152 C128 172 72 172 58 152 Z" fill="${out === 'robe' ? '#1d3a33' : '#24262c'}" ${st}/><ellipse cx="100" cy="134" rx="18" ry="22" fill="#07080a"/><circle cx="93" cy="132" r="2.4" fill="#e0b54a"/><circle cx="107" cy="132" r="2.4" fill="#e0b54a"/>`; }
   const face = hat === 'hood' && look.face !== 'gills' ? '' : faceArt(look.face || '');
   return `<ellipse cx="100" cy="292" rx="56" ry="7" fill="rgba(0,0,0,.35)"/>${body}${head}${face}${hatSvg}`;
@@ -1716,6 +1806,7 @@ function faceArt(f) {
   if (f === 'cig') return `<rect x="104" y="138" width="24" height="4.5" rx="1.5" fill="#f3f4f6" transform="rotate(-8 104 140)"/><rect x="124" y="134.6" width="4.5" height="4.5" fill="#f97316" transform="rotate(-8 104 140)"/><path class="smoke" d="M130 130 C126 120 136 116 130 104 C126 96 134 92 132 84" fill="none" stroke="rgba(229,231,235,.55)" stroke-width="2.5" stroke-linecap="round"/>`;
   if (f === 'cigar') return `<rect x="102" y="136" width="30" height="8" rx="3.5" fill="#6b3f1d" stroke="#3b2412" stroke-width="1.5" transform="rotate(-6 102 140)"/><rect x="110" y="136.5" width="5" height="7" fill="#c8102e" transform="rotate(-6 102 140)"/><circle cx="132" cy="136.6" r="3" fill="#f97316"/><path class="smoke" d="M134 130 C130 118 142 114 136 100 C132 92 140 88 138 80" fill="none" stroke="rgba(229,231,235,.5)" stroke-width="3.5" stroke-linecap="round"/>`;
   if (f === 'mask') return `<path d="M72 112 C72 96 128 96 128 112 L126 144 C120 156 80 156 74 144 Z" fill="#b89a74" stroke="#5b4630" stroke-width="2.5"/><path d="M100 98 L100 152 M74 124 L126 124" stroke="#5b4630" stroke-width="1.8" stroke-dasharray="3 3"/><ellipse cx="88" cy="120" rx="6" ry="4" fill="#140d08"/><ellipse cx="112" cy="120" rx="6" ry="4" fill="#140d08"/><path d="M88 142 L112 142" stroke="#140d08" stroke-width="3"/>`;
+  if (f === 'bandage') return `<path d="M68 112 C80 104 120 104 132 112 L132 124 C120 116 80 116 68 124 Z" fill="#f3efe4" stroke="#b9b39c" stroke-width="1.6"/><path d="M78 108 L84 122 M96 106 L100 118 M116 108 L112 120" stroke="#d6cfbb" stroke-width="1.4"/><circle cx="118" cy="114" r="3" fill="rgba(200,16,46,.6)"/>`;
   if (f === 'gills') return `<g fill="none" stroke="#3f7a6f" stroke-width="2.5" stroke-linecap="round"><path d="M76 140 C72 146 72 152 76 158"/><path d="M82 144 C78 149 78 155 82 160"/><path d="M124 140 C128 146 128 152 124 158"/><path d="M118 144 C122 149 122 155 118 160"/></g><g fill="#7fd1bf" opacity=".55"><circle cx="72" cy="150" r="1.6"/><circle cx="128" cy="150" r="1.6"/></g>`;
   return '';
 }
@@ -1766,6 +1857,10 @@ function backdropArt(kind) {
   if (kind === 'grave') return `<path d="M0 250 C200 214 400 206 600 216 C800 226 1000 210 1200 222 L1200 250 Z" fill="${c}"/>` + [160, 280, 420, 560, 700, 840, 980, 1100].map((x, i) => i % 3 === 1
       ? `<path d="M${x} 228 L${x} 180 M${x - 14} 194 L${x + 14} 194" stroke="${c}" stroke-width="7"/>` : `<path d="M${x - 14} 230 L${x - 14} 196 C${x - 14} 180 ${x + 14} 180 ${x + 14} 196 L${x + 14} 230 Z" fill="${c}"/>`).join('')
     + `<path d="M1040 222 L1046 140 M1046 160 L1070 140 M1046 176 L1020 158" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  if (kind === 'dump') return `<path d="M0 250 C120 222 260 196 420 214 C560 186 700 180 860 210 C980 196 1100 204 1200 220 L1200 250 Z" fill="${c}"/>` + [[220, 200, 0], [520, 186, 1], [760, 180, 2], [1020, 196, 0]].map(([x, y, k]) => k === 0
+      ? `<rect x="${x}" y="${y - 30}" width="40" height="30" fill="${c}" transform="rotate(-12 ${x} ${y})"/>` : k === 1 ? `<circle cx="${x}" cy="${y - 14}" r="16" fill="none" stroke="${c}" stroke-width="6"/>`
+      : `<path d="M${x} ${y} L${x + 18} ${y - 40} L${x + 34} ${y}" fill="none" stroke="${c}" stroke-width="6"/>`).join('')
+    + `<g fill="rgba(20,20,24,.55)"><path d="M300 150 l10 -6 l8 8 z"/><path d="M640 130 l12 -6 l8 8 z"/><path d="M900 140 l10 -6 l8 8 z"/></g>`;
   if (kind === 'volcano') return `<path d="M700 250 L830 140 L890 140 L1020 250 Z" fill="${c}"/><path d="M830 140 L860 130 L890 140 L874 162 L860 150 L846 166 Z" fill="rgba(239,68,68,.75)"/><path d="M860 150 C852 180 868 204 856 236" stroke="rgba(249,115,22,.6)" stroke-width="5" fill="none"/>`
     + `<g class="smokeup" fill="rgba(90,90,100,.45)"><circle cx="860" cy="118" r="16"/><circle cx="878" cy="100" r="20"/><circle cx="852" cy="86" r="14"/></g><path d="M0 250 L120 214 L240 236 L300 226 L380 250 Z M1020 250 L1100 226 L1200 236 L1200 250 Z" fill="${c}"/>`;
   return '';
@@ -1783,6 +1878,77 @@ function sceneArt(look, phase) {
     <rect x="1052" y="148" width="9" height="102" fill="#1e1710"/><rect x="1012" y="146" width="50" height="8" fill="#1e1710"/><path d="M1020 154 L1020 182" stroke="#1e1710" stroke-width="2"/></svg>`;
 }
 // 펫 그림 (120x120, 바닥은 y=116)
+// 처형 연출: 처형 방식마다 짧은 애니메이션. look = 처형되는 사람의 꾸미기(모자, 얼굴, 옷). dur = 전체 길이(ms), loop = 상점 미리 보기
+function execArt(look, method, dur, loop) {
+  const ch = `<g transform="translate(140 34) scale(.6)">${charArt({ hat: look.hat || '', outfit: look.outfit || '', face: look.face || '' })}</g>`;
+  const water = y => `<rect x="0" y="${y}" width="400" height="${260 - y}" fill="#0f2a3d" opacity=".93"/><path d="M0 ${y} Q 25 ${y - 5} 50 ${y} T 100 ${y} T 150 ${y} T 200 ${y} T 250 ${y} T 300 ${y} T 350 ${y} T 400 ${y}" fill="none" stroke="#5f8fb0" stroke-width="3"/>`;
+  const bubbles = `<g class="xbub" fill="none" stroke="#9cc3dc" stroke-width="2"><circle cx="196" cy="230" r="4"/><circle cx="208" cy="240" r="3"/><circle cx="190" cy="248" r="5"/></g>`;
+  const ground = `<rect x="0" y="208" width="400" height="52" fill="#1b1a17"/>`;
+  let back = '', front = '', body = `<g class="xc">${ch}</g>`;
+  switch (method) {
+    case 'shoot':
+      back = ground + `<rect x="110" y="56" width="180" height="152" fill="#4a3b33"/><g stroke="#2e241f" stroke-width="2">${[76, 96, 116, 136, 156, 176, 196].map(y => `<path d="M110 ${y} L290 ${y}"/>`).join('')}</g>`;
+      front = `<g fill="#111">${[118, 138, 158].map(y => `<rect x="0" y="${y}" width="74" height="7" rx="2"/>`).join('')}</g><g class="xflash" fill="#fde68a">${[121, 141, 161].map(y => `<circle cx="80" cy="${y}" r="7"/>`).join('')}</g><rect class="xwhite" x="0" y="0" width="400" height="260" fill="#fff"/>`;
+      break;
+    case 'guillotine':
+      back = ground + `<g fill="#5b4632"><rect x="172" y="14" width="10" height="196"/><rect x="218" y="14" width="10" height="196"/><rect x="164" y="8" width="72" height="12"/></g>`;
+      front = `<path class="xblade" d="M182 22 L218 22 L218 34 L182 48 Z" fill="#c9ced6" stroke="#6b7280" stroke-width="2"/><rect class="xwhite" x="0" y="0" width="400" height="260" fill="#fff"/>`;
+      break;
+    case 'poison':
+      back = ground + `<rect x="120" y="150" width="20" height="58" fill="#3a2a1c"/><rect x="104" y="146" width="52" height="8" fill="#4a3624"/>`;
+      body = `<g class="xc"><g class="xtilt">${ch}<g class="xcup"><path d="M226 150 L246 150 L240 166 L232 166 Z" fill="#b8a46a" stroke="#6b5a2c" stroke-width="1.5"/><rect x="235" y="166" width="2" height="8" fill="#6b5a2c"/><rect x="229" y="173" width="14" height="3" fill="#6b5a2c"/></g></g></g>`;
+      front = `<g class="xbub" fill="#4ade80" opacity=".8"><circle cx="210" cy="126" r="4"/><circle cx="196" cy="112" r="3"/><circle cx="214" cy="100" r="2.5"/></g>`;
+      break;
+    case 'burn':
+      back = ground + `<rect x="196" y="30" width="8" height="180" fill="#3a2a1c"/>`;
+      front = `<g fill="#5b3a22">${[[150, 196], [176, 202], [206, 198], [228, 204]].map(([x, y]) => `<rect x="${x}" y="${y}" width="40" height="10" rx="5"/>`).join('')}</g>
+        <g class="xfire"><path d="M150 210 C150 170 175 160 170 120 C190 150 200 140 200 100 C215 140 235 140 232 120 C250 160 252 180 250 210 Z" fill="#f97316"/><path d="M168 210 C168 180 186 172 184 148 C198 170 210 160 210 136 C220 168 236 170 234 210 Z" fill="#fde047"/></g>
+        <g class="xsmoke" fill="rgba(80,80,90,.6)"><circle cx="190" cy="80" r="14"/><circle cx="212" cy="64" r="18"/><circle cx="196" cy="44" r="12"/></g>`;
+      break;
+    case 'electric':
+      back = ground + `<rect x="160" y="96" width="80" height="112" rx="6" fill="#3f3a35"/><rect x="150" y="160" width="100" height="10" fill="#57504a"/>`;
+      body = `<g class="xc"><g class="xshake">${ch}<path d="M178 92 C186 80 214 80 222 92 L218 98 L182 98 Z" fill="#6b7280" stroke="#374151" stroke-width="2"/></g></g>`;
+      front = `<g class="xbolt" fill="none" stroke="#fde047" stroke-width="3" stroke-linejoin="round"><path d="M170 70 L184 84 L176 88 L190 102"/><path d="M232 66 L218 82 L226 86 L212 100"/><path d="M200 50 L196 70 L204 72 L198 88"/></g><rect class="xwhite" x="0" y="0" width="400" height="260" fill="#fef9c3"/>`;
+      break;
+    case 'cement':
+      body = `<g class="xc xsink">${ch}<rect x="172" y="196" width="56" height="18" fill="#9ca3af" stroke="#6b7280" stroke-width="2"/></g>`;
+      back = `<rect x="0" y="150" width="120" height="16" fill="#3a2a1c"/>`;
+      front = water(214) + bubbles;
+      break;
+    case 'arrow':
+      back = ground + `<rect x="300" y="20" width="100" height="40" fill="#2b2a2e"/><g fill="#2b2a2e">${[300, 330, 360].map(x => `<rect x="${x}" y="8" width="18" height="14"/>`).join('')}</g>`;
+      front = [[188, 150, 0], [212, 170, 1], [200, 132, 2], [182, 182, 3]].map(([x, y, i]) => `<g class="xarrow a${i}" style="--ax:${x}px;--ay:${y}px"><path d="M0 0 L-26 -14" stroke="#3b2a1c" stroke-width="3"/><path d="M0 0 L-8 -1 L-5 -7 Z" fill="#9ca3af"/><path d="M-26 -14 L-32 -12 M-26 -14 L-28 -20" stroke="#e5e7eb" stroke-width="2"/></g>`).join('');
+      break;
+    case 'plank':
+      back = `<path d="M0 196 L150 196 L140 240 L0 240 Z" fill="#4a3624"/><rect x="140" y="206" width="160" height="6" fill="#8b6b3a"/>`;
+      body = `<g class="xc xwalk">${ch}</g>`;
+      front = water(222);
+      break;
+    case 'cannon':
+      back = ground + `<g fill="#1f2025" stroke="#4b5163" stroke-width="2"><path d="M14 168 L96 150 L100 172 L18 190 Z"/><circle cx="40" cy="194" r="14"/></g>`;
+      body = `<g class="xc xfly">${ch}</g>`;
+      front = `<g class="xflash"><circle cx="110" cy="160" r="16" fill="#fde68a"/></g><g class="xsmoke2" fill="rgba(200,200,210,.7)"><circle cx="118" cy="160" r="18"/><circle cx="140" cy="150" r="22"/><circle cx="132" cy="176" r="16"/></g>`;
+      break;
+    case 'beast':
+      back = ground;
+      front = `<rect class="xdark" x="0" y="0" width="400" height="260" fill="#000"/><g class="xeyes" fill="#facc15"><circle cx="70" cy="150" r="4"/><circle cx="86" cy="150" r="4"/></g>
+        <path class="xbeast" d="M-60 210 C-60 150 -10 130 40 140 L60 120 L66 144 C90 150 100 180 96 210 Z" fill="#0a0a0c"/>
+        <g stroke="#6b7280" stroke-width="4">${[146, 162, 178, 194, 210, 226, 242, 258].map(x => `<path d="M${x} 60 L${x} 208"/>`).join('')}<path d="M140 60 L264 60"/></g>`;
+      break;
+    case 'abyss':
+      body = `<g class="xc xsink">${ch}<g class="xtent" fill="none" stroke="#3b1f4a" stroke-width="12" stroke-linecap="round"><path d="M160 240 C150 200 170 170 188 160"/><path d="M244 240 C254 196 230 176 212 150"/><path d="M200 250 C214 220 186 200 204 180"/></g></g>`;
+      front = water(214) + bubbles;
+      break;
+    default:   // 교수형
+      method = 'hang';
+      back = ground + `<g fill="#4a3624"><rect x="282" y="24" width="10" height="186"/><rect x="190" y="22" width="102" height="10"/></g>`;
+      body = `<line class="xrope" x1="200" y1="32" x2="200" y2="126" stroke="#b8a46a" stroke-width="3"/><g class="xc xdrop"><g class="xsway">${ch}</g></g>`;
+      front = `<g fill="#5b4632"><rect class="xtrap l" x="160" y="208" width="40" height="8"/><rect class="xtrap r" x="200" y="208" width="40" height="8"/></g>`;
+  }
+  return `<svg class="xa m-${method} ${loop ? 'loop' : ''}" style="--xd:${dur || 4000}ms" viewBox="0 0 400 260" role="img" aria-label="${esc((TX.EXEC.METHODS[method] || {}).name || '')} 연출">
+    <defs><linearGradient id="xsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2a46"/><stop offset="1" stop-color="#c2785a"/></linearGradient></defs>
+    <rect width="400" height="260" fill="url(#xsky)"/>${back}${body}${front}<rect class="xfade" width="400" height="260" fill="#000"/></svg>`;
+}
 function petArt(fx) {
   const st = `stroke="${LINE}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
   switch (fx) {
@@ -1796,6 +1962,8 @@ function petArt(fx) {
     case 'bat': return `<path d="M60 20 L60 34" stroke="#3f3f46" stroke-width="3"/><path d="M60 34 C40 30 22 40 14 58 C24 54 30 60 34 68 C40 60 48 62 52 70 C54 62 58 58 60 58 C62 58 66 62 68 70 C72 62 80 60 86 68 C90 60 96 54 106 58 C98 40 80 30 60 34 Z" fill="#1c1b22" ${st}/><circle cx="55" cy="46" r="2.4" fill="#ef4444"/><circle cx="65" cy="46" r="2.4" fill="#ef4444"/><path d="M60 58 L60 116" stroke="rgba(0,0,0,0)"/>`;
     case 'snake': return `<path d="M20 112 C20 98 100 98 100 108 C100 116 30 116 30 106 C30 96 88 92 88 84 C88 76 52 80 52 70 C52 58 76 52 84 60" fill="none" stroke="#3f7d3a" stroke-width="11" stroke-linecap="round"/><path d="M78 52 C84 46 98 48 100 58 C98 66 84 68 78 62 Z" fill="#4d8f46" ${st}/><circle cx="92" cy="55" r="2.2" fill="#f5d142"/><path d="M100 58 L110 56 M110 56 L114 52 M110 56 L114 60" stroke="#c8102e" stroke-width="2" stroke-linecap="round"/>`;
     case 'spider': return `<g fill="none" stroke="#2b2420" stroke-width="4" stroke-linecap="round"><path d="M50 86 L28 70 L18 96"/><path d="M50 92 L24 92 L14 114"/><path d="M52 98 L32 108 L28 116"/><path d="M70 86 L92 70 L102 96"/><path d="M70 92 L96 92 L106 114"/><path d="M68 98 L88 108 L92 116"/></g><ellipse cx="60" cy="94" rx="16" ry="14" fill="#3b2f28" ${st}/><ellipse cx="60" cy="76" rx="11" ry="9" fill="#2b2420" ${st}/><g fill="#ef4444"><circle cx="56" cy="74" r="2"/><circle cx="64" cy="74" r="2"/></g><path d="M54 96 L66 96" stroke="#c8102e" stroke-width="3"/>`;
+    case 'cauldron': return `<path d="M30 88 C30 120 100 120 100 88 Z" fill="#1a1b20" ${st}/><path d="M26 86 L104 86" ${st}/><path d="M38 116 L32 126 M92 116 L98 126" ${st}/><ellipse cx="65" cy="86" rx="36" ry="6" fill="#7c3aed"/><g class="smokeup" fill="rgba(167,139,250,.7)"><circle cx="54" cy="76" r="6"/><circle cx="72" cy="68" r="8"/><circle cx="62" cy="54" r="5"/></g><path d="M40 104 C50 110 80 110 90 104" fill="none" stroke="rgba(232,226,211,.25)" stroke-width="2"/>`;
+    case 'fairy': return `<g opacity=".85"><ellipse cx="50" cy="66" rx="18" ry="10" fill="rgba(186,230,253,.55)" stroke="rgba(224,242,254,.9)" stroke-width="1.5" transform="rotate(-30 50 66)"/><ellipse cx="80" cy="66" rx="18" ry="10" fill="rgba(186,230,253,.55)" stroke="rgba(224,242,254,.9)" stroke-width="1.5" transform="rotate(30 80 66)"/></g><circle cx="65" cy="80" r="16" fill="rgba(253,230,138,.35)"/><circle cx="65" cy="80" r="8" fill="#fde68a"/><g fill="#fef3c7"><circle cx="40" cy="100" r="2"/><circle cx="92" cy="96" r="1.6"/><circle cx="58" cy="110" r="1.4"/></g>`;
     case 'dove': return `<path d="M24 84 C30 66 52 60 70 66 C78 58 90 56 96 62 L110 64 L98 70 C100 84 92 100 74 104 L60 116 L58 106 C40 104 26 98 24 84 Z" fill="#f3f4f6" ${st}/><path d="M40 80 C52 70 70 72 78 84 C66 88 52 88 40 80 Z" fill="#d1d5db"/><circle cx="90" cy="64" r="2.4" fill="#111"/><path d="M100 64 L110 64" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/><path d="M24 84 L10 76 M24 86 L8 90" ${st}/>`;
     case 'fox': return `<path d="M20 108 C4 98 6 70 26 72 C34 80 34 96 44 104 Z" fill="#d9692b" ${st}/><path d="M16 96 C10 90 12 82 18 80" fill="none" stroke="#f3f4f6" stroke-width="5" stroke-linecap="round"/><path d="M40 116 C36 96 46 84 62 84 L74 84 L78 62 L86 72 L92 62 L96 78 C104 82 106 92 98 96 L84 98 L82 116 Z" fill="#e07a33" ${st}/><path d="M96 90 L106 92 L98 96" fill="#1c1b22"/><circle cx="90" cy="82" r="2.4" fill="#111"/><path d="M84 96 C88 104 82 110 74 108" fill="#f3f4f6"/>`;
   }
@@ -1803,6 +1971,8 @@ function petArt(fx) {
 }
 const lockedFor = (a, it) => !!(it && it.req && !((a && a.ach) || []).includes(it.req));   // 업적을 달성해야 살 수 있는 상품
 const reqName = it => { const x = it && it.req && MafiaAccounts.achById(it.req); return x ? x.name : ''; };
+const reqDesc = it => { const x = it && it.req && MafiaAccounts.achById(it.req); return x ? x.desc : ''; };
+const reqTip = it => `잠김: 업적 "${reqName(it)}" 달성 시 구매 가능\n달성 조건: ${reqDesc(it)}`;
 const svgWrap = (vb, inner, cls) => `<svg class="${cls || ''}" viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
 // 아이콘 (픽토그램)
 const IC = {
@@ -1857,7 +2027,7 @@ function landForm(mode) {
     e.preventDefault();
     const r = await call(reg ? 'register' : 'login', Object.assign({ id: $('lfId').value, pw: $('lfPw').value }, reg ? { nick: $('lfNick').value } : {}));
     if (!r.ok) return showErr(r.error);
-    acct = { token: r.token, account: r.account }; store.set('acct', acct); landForm(null); curPanel = null; show('hub');
+    acct = { token: r.token, account: r.account }; store.set('acct', acct); landForm(null); curPanel = null; show('hub'); setTimeout(maybeRefundNotice, 600);
   };
 }
 $('lgLogin').onclick = () => landForm('login');
@@ -1961,7 +2131,8 @@ function openMissions(keep) {
       <div class="mact">${x.claimed ? '<span class="sstate">받음</span>' : `<button class="${x.done ? 'primary' : ''}" data-mclaim="${x.id}" ${x.done ? '' : 'disabled'}>${x.id === 'd_att' ? '출석' : '받기'}</button>`}
         ${!daily && !x.claimed ? `<button class="iconbtn mrr" data-mrr="${x.id}" ${m.reroll ? '' : 'disabled'} aria-label="${esc(x.name)} 새로 고침" title="${m.reroll ? '이 미션을 다른 미션으로 바꾸기 (하루 한 번)' : '오늘은 이미 새로 고쳤습니다'}">${IC.reload}</button>` : ''}</div></li>`;
   openModal(`<div class="misbox"><div class="pagehead"><h2>미션</h2><button class="x" data-xclose="1" aria-label="닫기">✕</button></div>
-    <div class="mstabs" role="tablist"><button role="tab" aria-selected="${daily}" data-mtab="daily">일일 미션</button><button role="tab" aria-selected="${!daily}" data-mtab="weekly">주간 미션</button>
+    <div class="mstabs" role="tablist">${[['daily', '일일 미션', m.daily], ['weekly', '주간 미션', m.weekly]].map(([k, n, xs]) => { const r = xs.filter(x => x.done && !x.claimed).length;
+      return `<button role="tab" aria-selected="${misTab === k}" data-mtab="${k}" ${r ? `aria-label="${n}, 받을 보상 ${r}개"` : ''}>${n}${r ? '<i class="udot" aria-hidden="true"></i>' : ''}</button>`; }).join('')}
       <span class="mleft">${leftText((daily ? m.dayEnds : m.weekEnds) - now)}</span></div>
     <ul class="mislist">${L.map(row).join('')}</ul>
     <p class="small muted">${daily ? '날은 0시에 바뀝니다.' : `세력마다 하나씩, 월요일 0시에 바뀝니다. 어려운 미션은 하루에 한 번, 누른 미션 하나만 다른 미션으로 바꿀 수 있습니다.${m.reroll ? '' : ' 오늘은 이미 바꿨습니다.'}`} 승리와 판 수는 보상이 나오는 판(6명 이상, 5분 넘게)만 셉니다.</p></div>`, 'pagebox misbox-c');
@@ -2084,10 +2255,11 @@ function openCreateRoom() {
 let startOpen = true;
 
 /* ── 상점과 창고: 위에 장면 배너(미리 보기), 가운데 물건, 아래 탭 ── */
-const STORE_TABS = [['char', '캐릭터', ['hat', 'outfit']], ['face', '얼굴', ['face']], ['pet', '펫', ['pet']], ['base', '거점', ['base']], ['scene', '배경', ['scene']], ['theme', '테마', ['bg']], ['nick', '닉네임', ['title', 'nickFx']], ['exec', '사형', ['exec']], ['will', '유언', ['will']], ['etc', '기타', ['etc']]];
+const STORE_TABS = [['char', '캐릭터', ['hat', 'face', 'outfit']], ['pet', '펫', ['pet']], ['base', '거점', ['base']], ['scene', '배경', ['scene']], ['theme', '테마', ['bg']], ['nick', '닉네임', ['nickFx']], ['exec', '사형', ['exec']], ['will', '유언', ['will']], ['etc', '기타', ['etc']]];
 const NONE = { face: ['얼굴 소품 없음', '맨얼굴'], pet: ['펫 없음', '혼자 다님'], hat: ['모자 없음', '기본'], outfit: ['기본 옷', '기본'], base: ['오두막', '기본 거점'], scene: ['풍경 없음', '하늘과 땅만'], bg: ['무지색', '기본 테마'], title: ['칭호 없음', ''], nickFx: ['효과 없음', ''], exec: ['교수형', '기본 처형 방식'], will: ['기본 유언', '꾸미지 않은 유언 창'] };
-const STORE_HINT = { face: '캐릭터 얼굴에 쓰는 소품입니다. 장면 가운데의 내 캐릭터와 로비 캐릭터에 보입니다.', pet: '로비에서 캐릭터 오른쪽에 있고, 게임 장면 그림에도 함께 나옵니다.', char: '모자와 옷을 고르면 장면 가운데의 내 캐릭터와 로비 캐릭터가 바뀝니다.', base: '장면 왼쪽과 로비 뒤의 내 건물이 바뀝니다.', scene: '장면 뒤쪽 먼 풍경이 바뀝니다.', theme: '게임 화면 맨 뒤에 깔리는 효과입니다. 고르면 지금 화면 뒤에서 미리 볼 수 있습니다. 내 화면에서만 보입니다.', nick: '칭호는 대기실과 순위표에서 닉네임 앞에, 닉네임 효과는 게임 안 내 이름 글자에 붙습니다.', exec: '사형대에서 처형이 확정되면 고를 수 있습니다. 처형 직후 모두에게 이 묘사가 나옵니다.', will: '내가 죽었을 때 모두에게 뜨는 유언 창의 테두리, 바탕, 글꼴이 바뀝니다.', etc: '여러 번 쓰는 물건입니다.' };
-let storeTab = 'char', storeSel = { shop: null, ware: null };
+const STORE_HINT = { face: '캐릭터 얼굴에 쓰는 소품입니다. 장면 가운데의 내 캐릭터와 로비 캐릭터에 보입니다.', pet: '로비에서 캐릭터 오른쪽에 있고, 게임 장면 그림에도 함께 나옵니다.', char: '모자, 얼굴 소품, 옷을 고르면 장면 가운데의 내 캐릭터와 로비 캐릭터가 바뀝니다.', base: '장면 왼쪽과 로비 뒤의 내 건물이 바뀝니다.', scene: '장면 뒤쪽 먼 풍경이 바뀝니다.', theme: '게임 화면 맨 뒤에 깔리는 효과입니다. 고르면 지금 화면 뒤에서 미리 볼 수 있습니다. 내 화면에서만 보입니다.', nick: '닉네임 효과는 게임 안 내 이름 글자에 붙습니다. 칭호는 상점에서 팔지 않고, 업적 창의 칭호 탭에서 달성한 업적이나 직업 칭호를 골라 답니다.', exec: '사형대에서 처형이 확정되면 고를 수 있습니다. 처형 직후 모두에게 이 묘사가 나옵니다.', will: '내가 죽었을 때 모두에게 뜨는 유언 창의 테두리, 바탕, 글꼴이 바뀝니다.', etc: '여러 번 쓰는 물건입니다.' };
+let storeTab = 'char', storeSel = { shop: null, ware: null }, charPart = 'hat';
+const CHAR_PARTS = [['hat', '모자'], ['face', '얼굴'], ['outfit', '옷']];   // 캐릭터 탭 안의 부위 탭
 let tryOn = {}, lastTap = { key: '', t: 0 };   // 상점에서 입어 본 것: 종류 → 아이템 id (종류마다 하나)
 function tileIcon(kind, fx, name, a) {
   if (kind === 'pet') return fx ? svgWrap('0 0 120 120', petArt(fx)) : '<span class="muted small">없음</span>';
@@ -2104,7 +2276,7 @@ function tileIcon(kind, fx, name, a) {
   return IC.ticket;
 }
 function renderStore(mode, win, modal) {
-  const a = acct.account, shop = mode === 'shop', tab = STORE_TABS.find(t => t[0] === storeTab) || STORE_TABS[0], kinds = tab[2];
+  const a = acct.account, shop = mode === 'shop', tab = STORE_TABS.find(t => t[0] === storeTab) || STORE_TABS[0], kinds = tab[0] === 'char' ? [charPart] : tab[2];
   const inv = a.inv || {}, has = it => it.consumable ? (inv[it.fx] || 0) > 0 : a.owned.includes(it.id);
   const all = TX.SHOP.filter(it => kinds.includes(it.kind));
   let list = shop ? all.map(it => ({ it })) : [];
@@ -2119,11 +2291,11 @@ function renderStore(mode, win, modal) {
   const L = lookOf(a); let over = '', bannerHtml = null;
   const selFx = sel ? (sel.it ? sel.it.fx : '') : null, selKind = sel ? kindOf(sel) : null;
   ['hat', 'outfit', 'base', 'scene', 'pet', 'face'].forEach(k => { const f = tryFx(k); if (f !== undefined) L[k] = f; });
-  if (storeTab === 'exec' && tryFx('exec') !== undefined) { const m = TX.EXEC.METHODS[tryFx('exec') || 'hang']; over = `<div class="ov ovtext"><b>${esc(m.name)}</b><span>${esc(m.text.replace('{이름}', a.nick))}</span></div>`; }
+  if (storeTab === 'exec' && tryFx('exec') !== undefined) { const mk = tryFx('exec') || 'hang', m = TX.EXEC.METHODS[mk]; bannerHtml = `<div class="xprev">${execArt(L, mk, 4000, true)}<div class="ovtext"><b>${esc(m.name)}</b><span>${esc(m.text.replace('{이름}', a.nick))}</span></div></div>`; }
   if (storeTab === 'etc' && sel && sel.it) over = `<div class="ov ovtext"><b>${esc(sel.it.name)}</b><span>${inv[sel.it.fx] || 0}개 보유</span></div>`;
   // 닉네임 탭: 배너 대신 실제 채팅 예시 (대기실 칭호, 게임 안 닉네임 효과)
   if (storeTab === 'nick') {
-    const tt = tryFx('title'), t = tt !== undefined ? (tt ? (shop ? tried.find(x => x.kind === 'title') : sel.it).name : '') : (a.title ? itemName(a.title) : ''), nf = tryFx('nickFx'), f = nf !== undefined ? nf : (itemOf(a.nickFx) || {}).fx;
+    const t = a.titleName || '', nf = tryFx('nickFx'), f = nf !== undefined ? nf : (itemOf(a.nickFx) || {}).fx;
     bannerHtml = `<div class="chatmock"><div class="cmcol"><div class="cmh">대기실</div><div class="msgs"><div class="m"><b><span class="ptitle pre">${esc(t || '칭호 없음')}</span><span class="nchip" style="color:#f472b6">${esc(a.nick)}</span></b>다들 준비됐나요?</div>
         <div class="m"><b><span class="nchip" style="color:#60a5fa">레녹스</span></b>시작해요</div></div></div>
       <div class="cmcol"><div class="cmh">게임 안</div><div class="msgs"><div class="sys log-vote" style="border-left-color:#60a5fa"><span class="nchip" style="color:#60a5fa">레녹스</span>님이 <span class="nchip ${f ? 'nfx-' + f : ''}" style="color:#f472b6">${esc(a.nick)}</span>님에게 투표했습니다.</div>
@@ -2153,16 +2325,23 @@ function renderStore(mode, win, modal) {
     const foot = shop ? (it.consumable ? `${it.price}${inv[it.fx] ? ` <small>${inv[it.fx]}개 보유</small>` : ''}` : a.owned.includes(it.id) ? '<span class="have">보유 중</span>' : lockedFor(a, it) ? `<span class="lockd">${IC.lock}${it.price}</span>` : `${IC.coin}${it.price}`)
       : it && it.consumable ? `${inv[it.fx]}개` : eq ? '<span class="have">쓰는 중</span>' : '';
     const lk = shop && it && !a.owned.includes(it.id) && lockedFor(a, it);
-    return `<button class="stile ${on ? 'sel' : ''} ${eq ? 'eq' : ''} ${lk ? 'locked' : ''}" data-key="${esc(key)}" aria-pressed="${!!on}" ${lk ? `title="업적 '${esc(reqName(it))}' 달성 시 구매 가능"` : ''}><span class="ic">${tileIcon(k, it ? it.fx : '', it ? it.name : '', a)}</span><span class="nm">${esc(nm(x))}</span><span class="ft">${foot}</span></button>`; };
+    return `<button class="stile ${on ? 'sel' : ''} ${eq ? 'eq' : ''} ${lk ? 'locked' : ''}" data-key="${esc(key)}" aria-pressed="${!!on}" ${lk ? `data-tip="${esc(reqTip(it))}" aria-label="${esc(it.name + ', ' + reqTip(it))}"` : ''}><span class="ic">${tileIcon(k, it ? it.fx : '', it ? it.name : '', a)}</span><span class="nm">${esc(nm(x))}</span><span class="ft">${foot}</span></button>`; };
+  // 상점: 재화로 바로 사는 상품 먼저, 업적으로 해금하는 상품은 구분선 아래에
+  const gridHtml = () => { if (!shop) return list.map(tile).join('');
+    const plain = list.filter(x => !(x.it && x.it.req)), reqd = list.filter(x => x.it && x.it.req);
+    return plain.map(tile).join('') + (reqd.length ? `<div class="sdiv" role="separator"><span>${IC.lock}업적 해금 상품<small>정해진 업적을 달성해야 살 수 있습니다</small></span></div>` + reqd.map(tile).join('') : ''); };
   win.innerHTML = `<div class="store ${modal ? 'inmodal' : ''}">
     ${modal ? `<div class="pagehead"><h2>${shop ? '상점' : '창고'}</h2><div class="row" style="gap:8px"><span class="sprice">${IC.coin}${a.coins}</span><button class="subtle" id="stSwap">${shop ? '창고' : '상점'}</button><button class="x" data-xclose="1" aria-label="닫기">✕</button></div></div>` : ''}
     <div class="sbanner ${bannerHtml ? 'alt' : ''}">${bannerHtml || sceneArt(L, 'day') + over}</div>
     <div class="sbar">${bar}</div>
-    <div class="sgridwrap">${list.length ? `<div class="sgrid">${list.map(tile).join('')}</div>` : `<div class="sempty">아직 가진 물건이 없습니다.<br><button class="primary" id="stGoShop">상점에서 보기</button></div>`}</div>
+    ${tab[0] === 'char' ? `<div class="ssub" role="tablist" aria-label="캐릭터 부위">${CHAR_PARTS.map(([k, n]) => { const c = TX.SHOP.filter(it => it.kind === k && (shop || has(it))).length;
+      return `<button role="tab" data-cpart="${k}" aria-selected="${k === charPart}">${n}<span class="ssn">${c}</span></button>`; }).join('')}</div>` : ''}
+    <div class="sgridwrap">${list.length ? `<div class="sgrid">${gridHtml()}</div>` : `<div class="sempty">아직 가진 물건이 없습니다.<br><button class="primary" id="stGoShop">상점에서 보기</button></div>`}</div>
     <div class="stabs" role="tablist">${STORE_TABS.map(t => `<button role="tab" aria-selected="${t[0] === storeTab}" data-stab="${t[0]}">${t[1]}</button>`).join('')}</div></div>`;
   const again = () => modal ? openShop(mode) : fillPanel(mode, win);
   const done = r => { if (!r.ok) return showErr(r.error); acct.account = r.account; store.set('acct', acct); if (inHub()) renderHub(); else again(); if (V && V.phase && !$('game').classList.contains('hide')) renderGame(); };
   win.querySelectorAll('[data-stab]').forEach(b => b.onclick = () => { storeTab = b.dataset.stab; storeSel[mode] = null; again(); });
+  win.querySelectorAll('[data-cpart]').forEach(b => b.onclick = () => { charPart = b.dataset.cpart; storeSel[mode] = null; again(); });
   win.querySelectorAll('[data-key]').forEach(b => b.onclick = async () => {
     const x = list.find(y => keyOf(y) === b.dataset.key);
     if (shop) {   // 한 번: 입어 보기 (같은 종류는 바꿔 입음). 두 번 빠르게: 사기 창
@@ -2193,7 +2372,7 @@ function renderStore(mode, win, modal) {
 function openBuyItem(it, mode, done) {
   const a = acct.account, own = !it.consumable && a.owned.includes(it.id), n = it.consumable ? (a.inv || {})[it.fx] || 0 : 0, short = a.coins < it.price, lk = !own && lockedFor(a, it);
   openModal(`<div class="buyitem"><div class="bic">${tileIcon(it.kind, it.fx, it.name, a)}</div><div class="binfo"><h2>${esc(it.name)}</h2><p>${esc(it.desc || '')}</p>
-      <div class="bprice">${IC.coin}${it.price}${n ? ` <small>${n}개 보유</small>` : ''}${own ? ' <span class="sstate">보유 중</span>' : ''}</div>${lk ? `<p class="small lockmsg">${IC.lock}업적 "${esc(reqName(it))}"을(를) 달성해야 살 수 있습니다.</p>` : ''}${short && !own ? '<p class="small" style="color:#f87171">재화가 모자랍니다</p>' : ''}</div></div>
+      <div class="bprice">${IC.coin}${it.price}${n ? ` <small>${n}개 보유</small>` : ''}${own ? ' <span class="sstate">보유 중</span>' : ''}</div>${lk ? `<p class="small lockmsg">${IC.lock}업적 "${esc(reqName(it))}"을(를) 달성해야 살 수 있습니다.<br><span class="muted">달성 조건: ${esc(reqDesc(it))}</span></p>` : ''}${short && !own ? '<p class="small" style="color:#f87171">재화가 모자랍니다</p>' : ''}</div></div>
     <div class="mrow"><button data-close>취소</button><button class="primary" id="biBuy" ${own || short || lk ? 'disabled' : ''}>구매</button></div>`, 'buybox');
   if (!inHub()) modalReturn = () => openShop(mode);   // 방 안에서 연 상점은 창이므로, 닫으면 보던 상점으로 돌아간다
   $('biBuy').onclick = async () => { $('biBuy').disabled = true; const r = await acctCall('buy', { item: it.id }); if (r.ok) { closeModal(); toast(it.name + '을(를) 구매했습니다'); } done(r); };
@@ -2226,13 +2405,43 @@ function renderSavesPanel(win) {
   win.querySelectorAll('[data-svdel]').forEach(b => b.onclick = async () => { const x = saves[+b.dataset.svdel]; if (!(await askConfirm('세이브 슬롯 삭제', `"${esc(x.name)}"을(를) 지울까요?`, '삭제', true))) return; const l = store.get('saves') || []; l.splice(+b.dataset.svdel - BUILTIN_SAVES.length, 1); store.set('saves', l); fillPanel('saves', win); });
   $('svImport').onclick = async () => { const x = await importSave($('svCode').value); if (x) { fillPanel('saves', win); toast('"' + x.name + '"을(를) 가져왔습니다'); } };
 }
-/* ── 직업 목록: 세력별 모든 직업 (기본 설정 기준 특성) ── */
+/* ── 직업 목록: 시민, 마피아, 중립 탭. 탭 안에서 세부 분류마다 구분선. 고정 특성과 설정에 따라 달라지는 것(기본값)을 나눠 보여 준다 ── */
 let rolesFac = 'town';
+const ROLE_GROUPS = { town: [['admin'], ['invest'], ['protect'], ['killing'], ['power']], mafia: [['killing'], ['support'], ['deception']], neutral: [['nb'], ['ne'], ['nk']] };
+function roleGroupOf(r) { return ['nb', 'ne', 'nk'].includes(r.faction) ? r.faction : r.cats[0]; }
+// 설정과 상관없이 늘 같은 특성
+function fixedTraits(r) {
+  const T = TX.TRAIT, t = [];
+  if (r.defense && !T.DEF_OPT[r.id]) t.push(T.DEFENSE[r.defense]);
+  if (T.ROLE[r.id]) t.push(T.ROLE[r.id]);
+  if (r.anonSpeak) t.push(T.anonSpeak);
+  if (r.unique) t.push(T.unique);
+  if (r.chatOnly) t.push(T.chatOnly);
+  return t;
+}
+// 설정 하나: 이름, 기본값, 켜면/끄면(숫자면 기본값일 때와 0일 때) 어떻게 되는지
+function optRow(r, o) {
+  const T = TX.TRAIT, S = T.OPT[r.id + '.' + o.k] || T.OPT['*.' + o.k] || ['', ''];
+  if (o.t === 'n') {
+    const on = (S[0] || '').replace('{n}', o.def), zero = o.min === 0 && S[1] ? S[1] : '';
+    return `<li class="optrow"><div class="opth"><b>${esc(o.label)}</b><span class="optdef">기본 ${o.def}</span><span class="small muted">${o.min}~${o.max}</span></div>
+      ${on && o.def > 0 ? `<div class="optl on">${esc(on)}</div>` : ''}${zero ? `<div class="optl ${o.def === 0 ? 'on' : ''}"><span class="optk">0이면</span>${esc(zero)}</div>` : ''}</li>`;
+  }
+  return `<li class="optrow"><div class="opth"><b>${esc(o.label)}</b><span class="optdef ${o.def ? 'y' : 'n'}">기본 ${o.def ? '켬' : '끔'}</span></div>
+    ${S[0] ? `<div class="optl ${o.def ? 'on' : ''}"><span class="optk">켜면</span>${esc(S[0])}</div>` : ''}${S[1] ? `<div class="optl ${o.def ? '' : 'on'}"><span class="optk">끄면</span>${esc(S[1])}</div>` : ''}</li>`;
+}
 function renderRolesPanel(win) {
-  const F = [['town', '시민'], ['mafia', '마피아'], ['nb', '중립 선'], ['ne', '중립 악'], ['nk', '중립 살인']];
-  win.innerHTML = `<div class="phead"><h2>직업 목록</h2><div class="shoptabs" role="tablist">${F.map(([k, n]) => `<button role="tab" aria-selected="${rolesFac === k}" data-rf="${k}">${n}</button>`).join('')}</div></div>
-    <div class="pbody"><div class="rolegrid">${R.list.filter(r => r.faction === rolesFac).map(r => `<article class="rolebox"><h3 style="color:${rcolR(r.id) || 'inherit'}">${esc(r.name)}</h3><p>${esc(r.desc)}</p>
-      <ul class="traits small">${roleTraits(r, { roleOpts: {} }).map(t => `<li>${esc(t)}</li>`).join('')}</ul><div class="small">${roleWinCrime(r)}</div></article>`).join('')}</div></div>`;
+  const F = [['town', '시민'], ['mafia', '마피아'], ['neutral', '중립']];
+  if (!ROLE_GROUPS[rolesFac]) rolesFac = 'town';
+  const inTab = r => rolesFac === 'neutral' ? ['nb', 'ne', 'nk'].includes(r.faction) : r.faction === rolesFac;
+  const card = r => { const fx = fixedTraits(r);
+    return `<article class="rolebox"><h3 style="color:${rcolR(r.id) || 'inherit'}">${esc(r.name)}</h3><p>${esc(r.desc)}</p>
+      ${fx.length ? `<div class="rlh">고정 특성</div><ul class="traits small">${fx.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+      ${r.opts.length ? `<div class="rlh">설정에 따라 달라지는 것 <span class="small muted">방장이 직업별 세부 설정에서 바꿈</span></div><ul class="optlist small">${r.opts.map(o => optRow(r, o)).join('')}</ul>` : '<div class="rlh">설정 <span class="small muted">바꿀 수 있는 설정 없음</span></div>'}
+      <div class="small">${roleWinCrime(r)}</div></article>`; };
+  win.innerHTML = `<div class="phead"><h2>직업 목록</h2><div class="shoptabs" role="tablist">${F.map(([k, n]) => `<button role="tab" aria-selected="${rolesFac === k}" data-rf="${k}">${n} <span class="small">${R.list.filter(r => k === 'neutral' ? ['nb', 'ne', 'nk'].includes(r.faction) : r.faction === k).length}</span></button>`).join('')}</div></div>
+    <div class="pbody">${ROLE_GROUPS[rolesFac].map(([g]) => { const L = R.list.filter(r => inTab(r) && roleGroupOf(r) === g); return L.length
+      ? `<div class="rgdiv" role="separator"><span>${esc(R.CAT_NAME[g])}</span><small>${L.length}개</small></div><div class="rolegrid">${L.map(card).join('')}</div>` : ''; }).join('')}</div>`;
   win.querySelectorAll('[data-rf]').forEach(b => b.onclick = () => { rolesFac = b.dataset.rf; fillPanel('roles', win); });
 }
 /* ── 도움말 ── */
@@ -2254,82 +2463,96 @@ const HELP = [
       <li>원수가 집단처형을 선포한 날은 과반 득표자가 변론 없이 바로 처형되고, 정해진 인원까지 투표가 이어집니다.</li>
       <li>판사가 부패한 재판을 열면 투표가 익명이 되고 판사는 여러 표를 가집니다.</li>
       <li>시장은 정체를 공개한 뒤부터 추가 표를 행사합니다.</li>
+      <li>승부가 나면 바로 끝납니다. 화면이 하얗게 바랜 뒤 잠깐의 정적이 흐르고 결말 창이 뜹니다.</li>
       <li>게임 중에 나가면 탈주로 처리되고, 그날 밤이 끝날 때 자살합니다. 방장이 나가면 다음 자리 사람이 방장이 됩니다.</li>
     </ul>`],
   ['order', '밤 판정 순서', `
     <p class="hlead">밤 능력은 모두 동시에 고르지만, 처리는 아래 순서대로 됩니다. 앞에서 정해진 일이 뒤의 능력에 영향을 줍니다.</p>
     <ol class="hsteps">
-      <li><b>마녀의 조종</b> 조종당한 사람의 능력이 마녀가 정한 대상에게 쓰입니다.</li>
+      <li><b>마녀의 조종</b> 조종당한 사람의 능력이 마녀가 정한 대상에게 쓰입니다. 조종당한 버스기사는 그날 밤 능력이 무효가 됩니다.</li>
       <li><b>퇴역군인 경계, 방탄조끼</b> 막을 수 없고 방문도 아닙니다. 그날 밤 내내 효과가 있습니다.</li>
-      <li><b>감금</b> 간수와 납치범에게 갇힌 사람은 자기 능력을 쓰지 못합니다.</li>
-      <li><b>능력 차단과 버스</b> 기생, 매춘부, 버스기사를 함께 처리합니다. 대상의 집 번호가 낮은 것부터, 번호가 같으면 먼저 고른 것부터 처리합니다.</li>
+      <li><b>감금</b> 간수와 납치범에게 갇힌 사람은 자기 능력을 쓰지 못하고, 그날 밤 기본 방어를 얻습니다.</li>
+      <li><b>능력 차단과 버스</b> 버스기사가 고른 첫 번째 집은 버스가 먼저 차지합니다. 그 집을 노린 차단은 자리가 바뀐 사람에게 갑니다. 그 밖의 집(두 번째 집, 버스기사 자신)을 노린 차단은 버스보다 먼저라, 버스기사가 막히면 버스가 서지 않습니다.</li>
       <li><b>잠입자</b> 숨은 잠입자를 찾아온 사람은 모두 숨겨 준 사람에게 갑니다.</li>
       <li><b>방문 기록</b> 누가 누구 집에 갔는지 정해집니다. 형사, 감시자, 요원, 검시관이 이 기록을 봅니다.</li>
       <li><b>표시하는 능력</b> 조작, 협박, 청소(관리인), 현혹(님프), 괴롭히기(어릿광대), 휘발유, 대전이 처리됩니다.</li>
-      <li><b>공격</b> 감옥 처형, 감전, 퇴역군인의 사격, 마피아, 변장자, 자경대원, 연쇄 살인마, 대량 학살자, 방화범의 공격이 차례로 들어오고, 치료와 경호가 여기서 막아 냅니다. 이어서 탈주자와 죄책감에 빠진 자경대원이 자살합니다.</li>
-      <li><b>바꾸는 능력</b> 이교도 개종, 요술사 구원, 비밀조합장과 대부의 영입, 회계사의 회계, 기억상실자의 기억이 처리됩니다.</li>
+      <li><b>살인</b> 원작의 사망 원인 순서대로 처리합니다: 퇴역군인의 경계 사격 → 간수, 납치범의 처형 → 감전 → 자경대원 → 마피아 → 연쇄 살인마 → 방화범 → 대량 학살자 → 어릿광대로 인한 자살 → 변장자 → 탈주와 자살 → 마녀의 저주. 경호원의 총격전과 버스에 치인 죽음은 그 살인이 일어나는 때에 함께 나옵니다. 변장자는 가장 나중이라, 그 전에 변장자나 대상이 죽으면 변장이 일어나지 않습니다.</li>
+      <li><b>바꾸는 능력</b> 이교도 개종, 요술사 구원, 비밀조합장의 영입과 처단, 대부의 영입, 회계사의 회계, 기억상실자의 기억이 처리됩니다.</li>
       <li><b>조사</b> 보안관, 탐정, 조언자, 형사, 감시자, 요원, 검시관, 정보원이 결과를 받습니다. 그날 밤 일어난 일이 모두 반영된 뒤라서, 그날 밤 저지른 살인도 범죄 목록에 보입니다.</li>
       <li><b>변장</b> 변장자가 그날 죽인 사람과 모습을 바꿉니다.</li>
     </ol>`],
   ['ability', '능력 처리 방식', `
     <h3>공격과 방어</h3>
-    <p>공격은 그 세기가 대상의 방어보다 높아야 들어갑니다.</p>
-    <table class="htable"><thead><tr><th>세기</th><th>어떤 공격</th></tr></thead><tbody>
-      <tr><td>일반</td><td>마피아, 변장자, 자경대원, 연쇄 살인마, 대량 학살자, 방화범(절대 공격 설정을 끈 경우)</td></tr>
-      <tr><td>강함</td><td>퇴역군인의 사격, 경호원의 반격 (설정에 따라 밤 무적도 뚫음)</td></tr>
-      <tr><td>절대</td><td>방화범(기본 설정)</td></tr>
-      <tr><td>막을 수 없음</td><td>간수와 납치범의 처형, 감전, 어릿광대의 저주, 자살</td></tr>
+    <p>공격은 그 등급이 대상의 방어 등급보다 높아야 들어갑니다. 같은 등급끼리는 막힙니다.</p>
+    <table class="htable"><thead><tr><th>공격 등급</th><th>어떤 공격</th></tr></thead><tbody>
+      <tr><td>기본</td><td>마피아, 변장자, 자경대원, 연쇄 살인마, 대량 학살자, 비밀조합장의 처단, 퇴역군인의 사격과 경호원의 반격(기본 설정), 방화범(강력한 불 설정을 끈 경우)</td></tr>
+      <tr><td>강력</td><td>방화범(기본 설정, 치료 불가), 퇴역군인과 경호원(강력 설정을 켠 경우), 공격을 쉰 연쇄 살인마(설정)</td></tr>
+      <tr><td>막을 수 없음</td><td>간수와 납치범의 처형(치료 불가), 감전, 탈주와 자살, 마녀의 저주(치료 불가), 어릿광대로 인한 자살(방어는 무시하지만 의사가 살릴 수 있음)</td></tr>
     </tbody></table>
-    <p>밤 무적은 일반 공격을 막습니다. 대부, 기본 방어가 있는 중립 살인직, 처형자(기본 설정), 방탄조끼를 입은 사람, 경계를 선 퇴역군인이 밤 무적입니다.</p>
+    <table class="htable"><thead><tr><th>방어 등급</th><th>누가</th></tr></thead><tbody>
+      <tr><td>기본</td><td>대부, 처형자, 연쇄 살인마, 대량 학살자, 방화범(각각 설정), 방탄조끼를 입은 사람, 감옥에 갇힌 사람</td></tr>
+      <tr><td>강력</td><td>경계를 선 퇴역군인</td></tr>
+    </tbody></table>
     <h3>치료와 경호</h3>
     <ul class="hlist">
-      <li><b>의사</b> 공격이 방어를 뚫었을 때 대상을 살립니다. 의사 한 명이 공격 하나를 막으므로, 공격이 의사 수보다 많으면 죽습니다.</li>
-      <li><b>경호원</b> 대상 대신 공격자와 싸웁니다. 공격자는 죽고, 경호원도 공격을 받아 죽습니다(설정에 따라 의사가 살릴 수 있음). 퇴역군인의 사격은 막지 못합니다.</li>
-      <li><b>감옥</b> 갇힌 사람은 일반 공격으로 죽지 않고 개종도 되지 않습니다. 하지만 조사나 치료 같은 다른 능력은 그대로 받습니다.</li>
+      <li><b>의사</b> 공격이 방어를 뚫었을 때 대상을 살립니다. 의사 한 명이 공격 하나를 막으므로, 공격이 의사 수보다 많으면 죽습니다. 처형, 자살, 마녀의 저주, 강력한 불은 살리지 못합니다.</li>
+      <li><b>경호원</b> 대상 대신 공격자와 싸웁니다. 공격자는 죽고, 경호원도 공격을 받아 죽습니다(설정에 따라 의사가 살릴 수 있음). 자경대원, 비밀조합장, 퇴역군인의 경계 사격도 막지만, 경계 중인 퇴역군인은 강력한 방어라 보통 살아남습니다. 처형, 자살, 방화는 막지 못합니다.</li>
+      <li><b>감옥</b> 갇힌 사람은 그날 밤 기본 방어를 얻습니다. 개종도 되지 않습니다. 조사나 치료 같은 다른 능력은 그대로 받습니다.</li>
       <li>원수와 공개한 시장(기본 설정)은 의사 치료를 받을 수 없습니다.</li>
     </ul>
     <h3>방문</h3>
     <ul class="hlist">
       <li>대상을 정해 능력을 쓰면 그 집을 방문한 것입니다. 경계 중인 퇴역군인의 집, 대량 학살자가 고른 집은 찾아가면 위험하고, 대전된 사람끼리 서로 찾아가면 둘 다 죽습니다.</li>
-      <li>방탄조끼와 경계는 방문이 아닙니다.</li>
+      <li>감시자, 관리인, 기억상실자는 경계 중인 퇴역군인을 찾아가도 총에 맞지 않습니다.</li>
+      <li>방탄조끼, 경계, 마녀의 저주는 방문이 아닙니다.</li>
       <li>밤에 남의 집에 가면 무단침입이 범죄 목록에 남습니다.</li>
     </ul>
     <h3>차단과 버스</h3>
     <ul class="hlist">
       <li>막힌 사람의 능력은 실패합니다. 연쇄 살인마는 설정에 따라 막은 사람을 죽이고, 방화범과 감전마는 막은 사람에게 휘발유를 뿌리거나 대전시킵니다.</li>
-      <li>버스기사가 두 사람을 바꾸면, 한쪽에게 가던 능력이 모두 다른 쪽에게 갑니다. 버스 때문에 바뀐 대상이 죽으면 버스기사에게 살인 범죄가 남습니다.</li>
+      <li>버스기사가 두 사람을 바꾸면, 한쪽에게 가던 능력이 모두 다른 쪽에게 갑니다. 버스 때문에 살인직이 자기 공격에 죽으면 "버스에 치였다"로 나오고, 버스기사에게 살인 범죄가 남습니다.</li>
+      <li>버스기사와 마녀는 버튼이 두 개입니다. 왼쪽은 직접 가는 대상, 오른쪽은 영향을 받는 대상입니다.</li>
     </ul>
     <h3>조사</h3>
     <ul class="hlist">
       <li><b>보안관</b> 마피아면 "마피아 세력", 중립 살인직이면 그 직업 이름이 나옵니다. 그 밖에는 수상하지 않다고 나옵니다.</li>
-      <li><b>탐정</b> 대상이 그날 밤까지 저지른 범죄 목록을 봅니다.</li>
+      <li><b>탐정</b> 대상이 그날 밤까지 저지른 범죄 목록을 봅니다. 범죄는 한 번 남으면 지워지지 않습니다.</li>
       <li><b>검출 면역</b> 설정에 따라 대부, 조작자, 연쇄 살인마, 대량 학살자, 요술사는 보안관에게 수상하지 않고 탐정에게 범죄가 없다고 나옵니다.</li>
       <li><b>조작</b> 조작된 사람은 그날 밤 보안관에게 마피아나 중립 악으로 보이고, 탐정에게는 범죄가 하나 더해집니다. 더해진 범죄는 지워지지 않습니다.</li>
     </ul>
     <h3>여럿이 함께 쓰는 능력</h3>
     <ul class="hlist">
-      <li>마피아는 공격할 수 있는 사람들이 가장 많이 고른 대상을 공격하고, 그 대상을 고른 사람 중 한 명이 실행합니다. 실행자가 갇히거나 막히면 다른 사람이 갑니다.</li>
-      <li>이교도의 개종도 같은 방식입니다.</li>
+      <li>대부가 대상을 고르면 그 대상이 곧 마피아의 대상입니다. 마피아 일원이 있으면 그중 한 명이 대신 실행합니다. 대부가 고르지 않았으면 가장 많이 고른 대상을 공격합니다.</li>
+      <li>이교도의 개종은 가장 많이 고른 대상을, 고른 사람 중 한 명이 실행합니다. 개종할 수 있는 수는 "마피아가 아닌 사람 수의 1/3 - 처음 이교 세력 수"까지이고(최소 1), 이교 세력이 두 명 죽을 때마다 한 명 늘어납니다. 요술사의 구원은 이 한도와 상관없습니다.</li>
     </ul>`],
   ['tricky', '헷갈리는 판정', `
     <p class="hlead">자주 묻는 상황을 모았습니다. 직업 설정에 따라 결과가 달라질 수 있으니 직업 목록의 설명도 함께 보세요.</p>
     <dl class="hqa">
-      <dt>경계 중인 퇴역군인을 의사가 치료하러 가면?</dt><dd>의사도 방문자이므로 퇴역군인에게 사격당합니다. 경계는 찾아온 사람을 가리지 않습니다.</dd>
-      <dt>기생이 경계 중인 퇴역군인을 막으면?</dt><dd>경계는 막을 수 없습니다. 기생은 퇴역군인을 찾아간 것이므로 죽습니다.</dd>
+      <dt>경계 중인 퇴역군인을 의사가 치료하러 가면?</dt><dd>의사도 방문자이므로 퇴역군인에게 사격당합니다. 경계는 찾아온 사람을 가리지 않습니다. 감시자, 관리인, 기억상실자만 예외입니다.</dd>
+      <dt>기생이 경계 중인 퇴역군인을 막으면?</dt><dd>경계는 막을 수 없습니다. 기생은 퇴역군인을 찾아간 것이므로 총에 맞습니다.</dd>
+      <dt>경호원이 지키는 사람이 경계 중인 퇴역군인을 찾아가면?</dt><dd>경호원이 대신 퇴역군인과 맞섭니다. 지켜 준 사람은 살고, 경호원은 죽습니다. 퇴역군인은 경계 중 강력한 방어라 보통 살아남습니다.</dd>
       <dt>마녀가 경계를 남긴 퇴역군인을 조종하면?</dt><dd>퇴역군인은 강제로 경계를 서고, 조종하러 찾아간 마녀가 죽습니다.</dd>
-      <dt>갇힌 사람을 마피아가 노리면?</dt><dd>감옥 안은 안전해서 죽지 않습니다. 다만 간수가 처형을 고르면 그건 막을 수 없습니다.</dd>
-      <dt>경호원이 지키는 사람을 퇴역군인이 쏘면?</dt><dd>경호원은 퇴역군인의 사격을 막지 못합니다.</dd>
-      <dt>버스기사가 A와 B를 바꿨고, 기생이 A를 막으면?</dt><dd>집 번호가 낮은 쪽부터 처리합니다. 버스가 먼저 처리되면 기생은 바뀐 자리에 있는 B를 막습니다. 기생이 먼저 버스기사를 막으면 버스는 움직이지 않습니다.</dd>
-      <dt>한 사람이 같은 밤에 두 번 공격받았는데 의사가 한 명뿐이면?</dt><dd>의사는 공격 하나만 막으므로 죽습니다.</dd>
-      <dt>오늘 밤 사람을 죽인 마피아를 탐정이 조사하면?</dt><dd>조사는 공격이 끝난 뒤에 처리되므로 그날 밤의 살인이 범죄 목록에 나옵니다.</dd>
+      <dt>마녀가 버스기사를 조종하면?</dt><dd>그날 밤 버스는 아무도 태우지 못합니다. 버스기사는 지배 마법을 느꼈다는 알림을 받습니다.</dd>
+      <dt>갇힌 사람을 마피아가 노리면?</dt><dd>갇힌 사람은 기본 방어라 마피아 공격으로는 죽지 않습니다. 강력한 불이나 간수의 처형에는 죽습니다.</dd>
+      <dt>버스기사가 [A, B]를 골랐고, 기생이 A를 막으면?</dt><dd>A는 버스의 첫 번째 집이라 버스가 먼저입니다. 기생은 A 자리로 옮겨 온 B를 막습니다. 반대로 기생이 B나 버스기사를 막으면 기생이 먼저라, 버스기사가 막히면 버스가 서지 않습니다.</dd>
+      <dt>한 사람이 같은 밤에 두 번 공격받았는데 의사가 한 명뿐이면?</dt><dd>의사는 공격 하나만 막으므로 죽습니다. 사인은 원작의 살인 순서대로 적힙니다(예: 자경대원, 마피아).</dd>
+      <dt>자경대원이 변장자를 쏜 밤, 변장자가 다른 사람을 노렸다면?</dt><dd>변장은 살인 중 가장 나중이라, 변장자가 먼저 죽으면 변장 살인은 일어나지 않습니다.</dd>
+      <dt>오늘 밤 사람을 죽인 마피아를 탐정이 조사하면?</dt><dd>조사는 살인이 끝난 뒤에 처리되므로 그날 밤의 살인이 범죄 목록에 나옵니다.</dd>
       <dt>조작자가 시민을 조작하면?</dt><dd>그날 밤 보안관에게만 수상하게 나옵니다. 탐정이 보는 범죄는 다음 날 이후에도 남습니다.</dd>
-      <dt>변장자가 사람을 죽이면?</dt><dd>아침에는 변장자가 죽은 것으로 보이고, 변장자는 죽은 사람의 모습으로 살아갑니다. 지난 채팅과 투표 기록은 그 자리에 그대로 남습니다.</dd>
-      <dt>관리인이 청소한 사람이 죽으면?</dt><dd>직업과 유언이 공개되지 않고, 관리인만 유언을 봅니다.</dd>
-      <dt>어릿광대가 처형되면?</dt><dd>어릿광대가 이기고, 설정에 따라 그날 밤 유죄에 투표한 사람 중 한 명이 저주로 죽습니다. 이 죽음은 막을 수 없습니다.</dd>
+      <dt>변장자가 사람을 죽이면?</dt><dd>아침에는 변장자가 죽은 것으로 보이고, 변장자는 죽은 사람의 모습으로 살아갑니다.</dd>
+      <dt>관리인이 청소한 사람이 죽으면?</dt><dd>직업과 유언이 공개되지 않고, 관리인만 유언을 봅니다. 그 시체에는 재물 손괴가 남습니다.</dd>
+      <dt>어릿광대가 처형되면?</dt><dd>어릿광대가 이기고, 설정에 따라 다음 밤 유죄에 투표한 사람 중 한 명이 자살합니다. 방어로는 막을 수 없지만 의사는 살릴 수 있습니다.</dd>
+      <dt>자경대원이 첫날 밤에 쏘려고 하면?</dt><dd>기본 설정에서는 첫날 밤에 총이 없습니다. 간수와 납치범도 첫날 밤에는 처형할 수 없습니다.</dd>
       <dt>자경대원이 시민을 쏘면?</dt><dd>기본 설정에서는 다음 밤 죄책감에 자살합니다.</dd>
-      <dt>처형자의 목표가 밤에 죽으면?</dt><dd>기본 설정에서 처형자는 어릿광대가 됩니다.</dd>
-      <dt>두 명만 남으면?</dt><dd>바로 끝납니다. 방화범, 연쇄 살인마, 대량 학살자, 감전마, 마피아, 이교, 중립 악, 시민, 중립 선 순서에서 앞선 쪽이 이깁니다. 직업이 "시민"인 사람은 설정에 따라 마피아와 1대1이면 이깁니다.</dd>
-      <dt>아직 사람이 여럿인데 게임이 끝났어요.</dt><dd>시민과 한 세력만 남았고, 나머지가 모두 힘을 합쳐도 처형 과반을 채울 수 없으며, 시민 쪽에 판을 뒤집을 직업이 없으면 승부가 난 것으로 보고 바로 끝냅니다. 판을 뒤집을 직업은 시장, 총알이 남은 자경대원, 경계가 남은 퇴역군인, 처형이 남은 간수, 경호원, 버스기사, 영입이 남은 비밀조합장, 기억상실자입니다.</dd>
+      <dt>처형자의 목표가 밤에 죽으면?</dt><dd>기본 설정에서 처형자는 어릿광대가 됩니다. 이 설정을 끄면 "실패자"가 되어 다음 밤 자살합니다.</dd>
+      <dt>마녀의 저주는?</dt><dd>다섯 번째 밤부터 한 번 쓸 수 있습니다. 모든 능력과 효과를 무시하고 죽이며, 범죄도 방문 기록도 남지 않습니다.</dd>
+      <dt>두 명만 남으면?</dt><dd>원작처럼 낮이 될 때 판정합니다. 처형으로 두 명이 남으면 밤을 한 번 더 보냅니다. 낮이 되면 방화범, 연쇄 살인마, 대량 학살자, 감전마, 마피아, 이교, 중립 악, 시민, 중립 선 순서에서 앞선 쪽이 이깁니다. 직업이 "시민"인 사람은 설정에 따라 마피아와 1대1이면 이기고, 연쇄 살인마는 설정에 따라 방화범을 이깁니다.</dd>
+      <dt>방화범이 불을 지르면?</dt><dd>휘발유를 뿌려 둔 사람이 모두 탑니다(강력한 불, 치료 불가). 불탄 사람이 찾아간 집에도 번지고, 그 집이 방화범 집이면 방화범도 탑니다. 휘발유 묻은 사람이 먼저 다른 살인에 죽었다면 그 휘발유는 사라져 불이 붙지 않습니다. 방화범이 밤에 아무것도 하지 않으면 자기 집의 휘발유를 걷어 냅니다.</dd>
+      <dt>아직 사람이 여럿인데 게임이 끝났어요.</dt><dd>원작에는 없는, 이 게임의 빠른 종료 규칙입니다. 시민과 한 세력만 남았고, 나머지가 모두 힘을 합쳐도 처형 과반을 채울 수 없으며, 시민 쪽에 판을 뒤집을 직업이 없으면 승부가 난 것으로 보고 바로 끝냅니다. 판을 뒤집을 직업은 시장, 총알이 남은 자경대원, 경계가 남은 퇴역군인, 처형이 남은 간수, 경호원, 버스기사, 영입이 남은 비밀조합장, 기억상실자입니다.</dd>
+      <dt>중립만 남거나 모두 죽으면?</dt><dd>중립 악만 남으면 님프, 마녀, 판사, 회계사, 인간쓰레기 순으로 앞선 직업의 결말로 끝나고 남은 중립 악이 함께 이깁니다. 중립 선만 남거나 아무도 남지 않으면 처형자, 어릿광대, 생존자, 기억상실자 중 승리 조건을 채운 사람 순으로 결말이 정해집니다. 이긴 사람이 없으면 무승부입니다. 이렇게 대립 세력 없이 끝난 판에서 이긴 중립 선, 중립 악은 직업마다 "단독 승리" 업적을 받습니다.</dd>
+      <dt>밤에 나온 문구로 무엇을 알 수 있나요?</dt><dd>공격이 방어(밤 무적, 방탄조끼, 감옥, 경계)에 막히면 회색 "소리" 문구만 나옵니다. 공격이 들어가면 붉은 문구가 나오고, 의사가 살렸다면 아침에 아무도 발견되지 않습니다. 죽었는지는 아침에 발견될 때 압니다. 이교도의 개종은 시도만 해도 "신비로운 힘" 문구가 나오고, 성공했는지는 나오지 않습니다.</dd>
+      <dt>시민, 마피아 일원, 인간쓰레기가 안 나와요.</dt><dd>각 세력의 기본 직업이라 기본 설정에서는 무작위 슬롯에 나오지 않습니다. 방 설정의 직업 목록에서 켜거나, 슬롯에 직접 넣으면 나옵니다.</dd>
+      <dt>비밀조합장이 안 나와요.</dt><dd>비밀조합장은 영입하거나 처단할 사람이 있을 수 있는 판(시민, 회계사, 이교도, 요술사 중 하나가 있음)에만 무작위로 나옵니다.</dd>
     </dl>`],
   ['tips', '초보자 팁', `
     <h3>처음 한 판</h3>
@@ -2363,6 +2586,9 @@ const HELP = [
     <p>6명 이상이 5분 넘게 한 판을 끝내면 재화를 받습니다. 참여 10, 승리 20, 생존 5가 기본이고, 5명을 넘는 한 명마다 10%씩 더 받습니다. 이기면 승리 보상을 세력에 따라 시민 1배, 중립 선 1.3배, 마피아와 중립 악 1.5배, 중립 살인직 3배로 받습니다. 판에서 받은 재화만큼 경험치도 오르지만, 러시안 룰렛으로 얻은 재화는 경험치가 되지 않습니다.</p>
     <h3>꾸미기</h3>
     <p>상점에서 캐릭터, 거점, 배경, 테마, 닉네임 꾸미기, 유언장, 펫을 사고 창고에서 바꿔 씁니다. 상점에서 입어 보기로 미리 볼 수 있습니다.</p>
+    <p>잠긴 상품은 정해진 업적을 달성해야 살 수 있습니다. 마우스를 올리면 필요한 업적과 달성 조건이 보입니다. 중립 선, 중립 악 직업으로 단독 승리를 하면 그 직업 전용 상품이 열립니다.</p>
+    <h3>칭호</h3>
+    <p>칭호는 상점에서 사지 않고 얻습니다. 달성한 업적은 모두 칭호가 되고, 한 직업으로 10번 이기면 그 직업 칭호(예: 백의의 수호자)가 생깁니다. 업적 창의 칭호 탭에서 하나를 골라 달면 대기실 채팅과 순위표에서 닉네임 앞에 보입니다. 게임 안에서는 보이지 않습니다.</p>
     <h3>매너</h3>
     <p>승리 목적에 반하는 플레이와 고의적인 방해 행위는 제재 대상입니다. 죽은 뒤 살아 있는 사람에게 정보를 알려 주는 행위도 금지입니다.</p>
     <h3>문제가 생기면</h3><p><button id="hpBug">버그 제보</button></p>`]
@@ -2447,8 +2673,8 @@ async function renderAdminAccts(el, reload) {
 async function renderAdminAcct(el) {
   if (!adminSel.d) { el.innerHTML = pageHead('관리자') + adminTabs() + '<p class="muted">불러오는 중</p>'; bindBack(el); bindAdminTabs(el);
     const r = await acctCall('adminAcct', { id: adminSel.id }); if (!r.ok) { adminSel = null; return showErr(r.error); } adminSel.d = r.detail; el = pageEl(); }
-  const d = adminSel.d, A = MafiaAccounts.achList(), has = new Set(d.ach), titles = TX.SHOP.filter(it => it.kind === 'title');
-  const FN = { role: '직업', group: '분류', faction: '세력', all: '전체', special: '특수' };
+  const d = adminSel.d, A = MafiaAccounts.achList(), has = new Set(d.ach), tids = new Set(d.titles.map(t => t.id)), rwc = d.rwc || {};
+  const FN = { role: '직업', group: '분류', faction: '세력', all: '전체', solo: '단독 승리', special: '특수' };
   el.innerHTML = pageHead('관리자') + adminTabs() + `<button class="subtle" id="aaBack">← 계정 목록</button>
     <div class="aahead"><h3>${esc(d.nick)} <span class="small muted">${esc(d.id)}${d.admin ? ', 관리자' : ''}</span></h3>
       <div class="small muted">레벨 ${d.level}, ${d.games}판 ${d.wins}승 ${d.survived}생존. 가입 ${esc(d.joined || '-')}, 마지막 판 ${esc(d.last || '-')}. 가진 상품 ${d.owned}개. 이겨 본 직업 ${d.rw.length}/${R.list.length}</div></div>
@@ -2460,10 +2686,11 @@ async function renderAdminAcct(el) {
       <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><label class="sr-only" for="aaAch">부여할 업적</label><select id="aaAch" style="flex:1;min-width:220px"><option value="">부여할 업적 고르기</option>
         ${Object.keys(FN).map(k => `<optgroup label="${FN[k]}">${A.filter(x => x.kind === k && !has.has(x.id)).map(x => `<option value="${x.id}">${esc(x.name)} (+${x.reward})</option>`).join('')}</optgroup>`).join('')}</select>
       <button class="primary" id="aaGiveAch">업적 부여</button></div><p class="small muted">업적을 부여하면 그 업적의 보상 재화가 바로 들어갑니다.</p></section>
-    <section class="aabox"><h4>칭호</h4>
-      <div class="titlelist">${d.titles.map(t => `<span class="ptitle">${esc(itemName(t))}</span>`).join('') || '<span class="muted small">없음</span>'}</div>
-      <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><label class="sr-only" for="aaTitle">부여할 칭호</label><select id="aaTitle" style="flex:1;min-width:220px"><option value="">부여할 칭호 고르기</option>
-        ${titles.filter(t => !d.titles.includes(t.id)).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select><button class="primary" id="aaGiveTitle">칭호 부여</button></div></section>`;
+    <section class="aabox"><h4>칭호 <span class="small muted">${d.titles.length}개</span></h4>
+      <div class="titlelist">${d.titles.map(t => `<span class="ptitle">${esc(t.name)}</span>`).join('') || '<span class="muted small">없음</span>'}</div>
+      <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><label class="sr-only" for="aaTitle">부여할 직업 칭호</label><select id="aaTitle" style="flex:1;min-width:220px"><option value="">부여할 직업 칭호 고르기</option>
+        ${R.list.filter(r => !tids.has('rt_' + r.id)).map(r => `<option value="rt_${r.id}">${esc(MafiaAccounts.roleTitleName(r.id))} (${rwc[r.id] || 0}승)</option>`).join('')}</select><button class="primary" id="aaGiveTitle">칭호 부여</button></div>
+      <p class="small muted">업적 칭호는 업적을 부여하면 함께 생깁니다. 직업 칭호는 그 직업으로 ${MafiaAccounts.ROLE_TITLE_WINS}번 이기면 생깁니다.</p></section>`;
   bindBack(el); bindAdminTabs(el);
   $('aaBack').onclick = () => { adminSel = null; renderAdminAccts(pageEl(), true); };
   const after = async (r, msg) => { if (!r.ok) return showErr(r.error); adminSel.d = r.detail; toast(msg); if (acct && r.detail.id === acct.account.id) await refreshAcct(); renderAdminAccts(pageEl()); };
@@ -2721,7 +2948,7 @@ function applyBg() {
   if (el.dataset.fx !== want) { el.dataset.fx = want; el.innerHTML = bgHtml(want); }
 }
 // 상점과 창고: 같은 창 모양, 종류마다 탭
-const SHOP_TABS = [['title', '칭호'], ['nickFx', '닉네임 효과'], ['bg', '배경'], ['exec', '처형 방식'], ['etc', '기타']];
+const SHOP_TABS = [['nickFx', '닉네임 효과'], ['bg', '배경'], ['exec', '처형 방식'], ['etc', '기타']];
 async function openRank() {
   const r = await call('rank', {}); if (!r.ok) return showErr(r.error);
   openModal(`<h2>재화 순위</h2>` + (r.rank.length ? `<table class="rank" style="width:100%;border-collapse:collapse">` + `<tr class="small muted"><td>순위</td><td>닉네임</td><td>재화</td><td>판</td><td>승</td></tr>` +
@@ -2775,13 +3002,22 @@ async function leaveToHub() {
 }
 let endAskedKey = null;
 // 게임 끝: 앞서 줄 선 팝업(처형 묘사, 정체 공개, 아침 공개)이 모두 끝난 뒤 승리 창. 이긴 세력, 이유, 이긴 사람, 내 결과와 보상. 로비로 나가기 / 다시하기
+// 게임 끝: 화면 전체가 하얗게 바래고, 잠깐의 정적 뒤에 결말 창 (움직임 줄이기 설정이면 짧게)
+function endFade(done) {
+  const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let el = $('endFade'); if (!el) { el = document.createElement('div'); el.id = 'endFade'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
+  const IN = rm ? 200 : 1800, HOLD = rm ? 300 : 1400, OUT = rm ? 200 : 900;
+  el.style.transition = 'none'; el.style.opacity = '0'; el.classList.add('on'); void el.offsetWidth;
+  el.style.transition = `opacity ${IN}ms ease-in`; el.style.opacity = '1';
+  setTimeout(() => { done(); el.style.transition = `opacity ${OUT}ms ease-out`; el.style.opacity = '0'; setTimeout(() => el.classList.remove('on'), OUT + 50); }, IN + HOLD);
+}
 function askEndLeave(v) {
   const key = v.code + ':' + v.gameNo; if (endAskedKey === key) return; endAskedKey = key;
   const wait = () => {
     if (!V || V.phase !== 'end' || $('game').classList.contains('hide')) return;
     const busy = popQ.length || Date.now() < popBusyUntil || !$('pop').classList.contains('hide') || (V.events || []).some(e => e.at > Date.now() + offset);
     if (busy) return setTimeout(wait, 300);
-    showEndModal(V);
+    endFade(() => { if (V && V.phase === 'end' && !$('game').classList.contains('hide')) showEndModal(V); });
   };
   setTimeout(wait, 400);
 }
@@ -2862,7 +3098,7 @@ const FLAGS = [['nicknames', '이번 판 전용 닉네임 사용'], ['revealRole
   ['deadlockRule', '교착 방지 규칙'], ['firstDayVote', '첫날(1일차 낮)에도 투표 (끄면 1일차 낮이 끝나면 바로 밤)'], ['whisperNotice', '귓속말하면 모두에게 알림("A가 B에게 귓속말을 했습니다")']];
 const SET_TABS = [['flow', '게임 진행'], ['slots', '직업 슬롯'], ['cats', '범주별 등장'], ['roles', '직업별 세부 설정'], ['saves', '세이브 슬롯']];
 const SAVE_KEYS = ['countRoles', 'talk', 'progress', 'startPhase', 'maxPlayers', 'times', 'nicknames', 'revealRoleOnDeath', 'anonymousVote', 'deadSeeRoles', 'deadlockRule', 'firstDayVote', 'whisperNotice', 'nkInNeSlot', 'randomExclude', 'slotWeights', 'disabledRoles', 'roleOpts', 'slots'];
-const BUILTIN_SAVES = [{ name: '원작 기본 8/3/3/1 FULL (15명)', data: { slots: E.defaultSlots(15), roleOpts: {}, disabledRoles: [] }, builtin: true }];
+const BUILTIN_SAVES = [{ name: '원작 기본 8/3/3/1 FULL (15명)', data: { slots: E.defaultSlots(15), roleOpts: {}, disabledRoles: E.defaultSettings('chat').disabledRoles }, builtin: true }];
 
 let slotDrag = null, setBodyTab = null;
 function renderLobby() {
@@ -3095,7 +3331,7 @@ function bindSettings(v) {
   if ($('slotEdit')) bindSlotDrag($('slotEdit'), order => { const cur = (V.slots || slots).slice(); send({ slots: order.map(i => cur[i]) }); });
   if ($('slotDefault')) $('slotDefault').onclick = () => send({ slots: null });
   on('onlyPossible', e => { onlyPossible = e.target.checked; e.target.blur(); renderLobby(); });
-  if ($('resetOpts')) $('resetOpts').onclick = () => send({ resetRoleOpts: true, disabledRoles: [] });
+  if ($('resetOpts')) $('resetOpts').onclick = () => send({ resetRoleOpts: true, disabledRoles: E.defaultSettings('chat').disabledRoles });
   body.querySelectorAll('[data-w]').forEach(b => b.onclick = () => send({ slotWeights: { [wSlot]: { [b.dataset.w]: +b.dataset.l } } }));
   if ($('wReset')) $('wReset').onclick = () => { const w = {}; Object.keys((v.settings.slotWeights || {})[wSlot] || {}).forEach(id => w[id] = 2); send({ slotWeights: { [wSlot]: w } }); };
   body.querySelectorAll('[data-ro]').forEach(i => i.onchange = () => send({ roleOpts: { [i.dataset.ro]: { [i.dataset.k]: i.type === 'checkbox' ? i.checked : +i.value } } }));
@@ -3195,6 +3431,13 @@ function plainText(t) { return String(t || '').replace(/\[\[p:([^\]]*)\]\](님)?
 // 배경: 새벽(dawn) → 아침(morning) → 낮(day) → 저녁(vote, 교수대) → 밤(night)
 const BG = { morning: 'morning', day: 'day', nick: 'day', vote: 'vote', defense: 'vote', judgment: 'vote', sentence: 'vote', lastwords: 'vote', farewell: 'vote', execute: 'vote', night: 'night', dawn: 'dawn', resolve: 'dawn' };
 let mobTab = 'todo', possOpen = false;
+// 두 명을 고르는 직업의 버튼 이름: [왼쪽, 오른쪽, 왼쪽 설명, 오른쪽 설명]
+const TWO_LABEL = { witch: ['조종', '대상', '직접 찾아가 조종할 사람', '조종당한 사람이 능력을 쓸 대상'], busDriver: ['태우기', '바꿀 자리', '먼저 태울 사람(이 집이 먼저 바뀜)', '그 사람과 자리를 바꿀 사람'] };
+let twoLocal = null;   // 오른쪽만 먼저 고른 경우 (서버에는 왼쪽을 고를 때 함께 보냄)
+function twoPicks() {
+  const mp = (V && V.me && V.me.myPicks) || [], loc = twoLocal && V && twoLocal.key === (V.code || '') + ':' + V.dayNo ? twoLocal.id : null;
+  return [mp[0] || null, mp[1] || loc || null];
+}
 let wGameKey = null;   // 귓속말 탭은 판마다 새로 (다시 하기 뒤 지난 판 상대의 탭이 남지 않게)
 function renderGame() {
   if (V) { const gk = (V.code || '') + ':' + (V.gameNo || 0) + ':' + (V.phase === 'lobby' ? 'L' : 'G'); if (wGameKey !== gk) { if (wGameKey !== null) { openW.clear(); closedW.clear(); if (chatTab.startsWith('w:')) chatTab = 'all'; } wGameKey = gk; } }
@@ -3441,7 +3684,12 @@ function renderPlayers() {
       // on: self 내 줄 | other 다른 사람 | any 아무나 | jailed 갇힌 사람 | dead 죽은 사람(위에서)
       const ok = act.on === 'self' ? mine : act.on === 'any' ? true : act.on === 'jailed' ? p.id === me.jailed : act.on === 'dead' ? false : (!mine && !(act.kind === 'night' && isTeam(p.id)));
       if (ok && act.alt && !(isTeam(p.id))) btns.push(`<button data-alt="${p.id}" class="${pickedAlt ? 'on' : ''}">${esc(act.alt.label)}</button>`);
-      if (ok) btns.push(`<button data-act="${p.id}" class="${picked ? 'on' : ''}">${esc(mine && act.selfLabel ? act.selfLabel : act.label)}</button>`);   // 방화범: 내 줄은 "방화"
+      if (act.kind === 'night' && act.two) {   // 두 명을 고르는 직업(마녀, 버스기사): 왼쪽 = 직접 가는 대상, 오른쪽 = 영향을 받는 대상
+        const TL = TWO_LABEL[me.role && me.role.id] || ['첫 번째', '두 번째'], P2 = twoPicks(), anyOk = act.on === 'any' || !mine;
+        const leftOk = anyOk && !(me.role && me.role.id === 'witch' && mine) && !(act.kind === 'night' && isTeam(p.id) && !mine);
+        if (leftOk) btns.push(`<button data-two="0" data-tid="${p.id}" class="two0 ${P2[0] === p.id ? 'on' : ''}" title="${esc(TL[2] || '')}">${esc(TL[0])}</button>`);
+        if (anyOk && !(isTeam(p.id) && !mine)) btns.push(`<button data-two="1" data-tid="${p.id}" class="two1 ${P2[1] === p.id ? 'on' : ''}" title="${esc(TL[3] || '')}">${esc(TL[1])}</button>`);
+      } else if (ok) btns.push(`<button data-act="${p.id}" class="${picked ? 'on' : ''}">${esc(mine && act.selfLabel ? act.selfLabel : act.label)}</button>`);   // 방화범: 내 줄은 "방화"
       const D = act.day;   // 투표 시간에도 낮 능력(시장 등판, 간수 감금 등)
       if (D && (D.on === 'self' ? mine : !mine)) btns.push(`<button data-dact="${p.id}" class="${D.on !== 'self' && me.myJail === p.id ? 'on' : ''}">${esc(D.label)}</button>`);
     }
@@ -3469,6 +3717,19 @@ function renderPlayers() {
     }
     else if (act.kind === 'day') act_('dayAbility', ['jail', 'kidnap'].includes(act.ability) ? { kind: act.ability, target: me.myJail === id ? null : id } : { kind: act.ability });
   });
+  $('plist').querySelectorAll('[data-two]').forEach(b => b.onclick = () => {
+    const id = b.dataset.tid, side = +b.dataset.two, P2 = twoPicks();
+    b.classList.add('wait');
+    if (side === 0) {
+      if (P2[0] === id) { twoLocal = null; act_('night', { targets: [] }); return; }
+      const second = P2[1] && P2[1] !== id ? P2[1] : null; twoLocal = null;
+      act_('night', { targets: second ? [id, second] : [id] });
+    } else {
+      if (P2[1] === id) { twoLocal = null; act_('night', { targets: P2[0] ? [P2[0]] : [] }); return; }
+      if (P2[0] && P2[0] !== id) { twoLocal = null; act_('night', { targets: [P2[0], id] }); }
+      else { twoLocal = { key: (V.code || '') + ':' + V.dayNo, id }; renderGame(); }   // 왼쪽을 아직 안 골랐으면 기억만 해 두고, 왼쪽을 고를 때 함께 보냄
+    }
+  });
   $('plist').querySelectorAll('[data-dact]').forEach(b => b.onclick = () => {
     const id = b.dataset.dact, D = act.day;
     act_('dayAbility', ['jail', 'kidnap'].includes(D.ability) ? { kind: D.ability, target: me.myJail === id ? null : id } : { kind: D.ability });
@@ -3495,8 +3756,12 @@ function act_(op, args) { return act(op, args); }
 function fitRows() {
   const pl = $('plist'); if (!pl) return;
   const cl = $('colLeft');
-  if (window.innerWidth > 860) cl.style.maxHeight = Math.max(360, window.innerHeight - (cl.getBoundingClientRect().top + window.scrollY) - 14) + 'px';
-  else cl.style.removeProperty('max-height');
+  if (window.innerWidth > 860) {   // 왼쪽 칸 높이 = 가운데, 오른쪽 칸의 내용 높이 (등장 가능 직업 상자 아래 끝을 다른 칸의 맨 아래 상자와 맞춤)
+    cl.style.height = '0px'; cl.style.maxHeight = '0px';   // 왼쪽을 잠깐 접고, 가운데와 오른쪽만으로 정해지는 줄 높이를 잰다
+    const h = Math.max(360, Math.round($('colRight').getBoundingClientRect().height));
+    cl.style.maxHeight = h + 'px'; cl.style.height = h + 'px';
+  }
+  else { cl.style.removeProperty('max-height'); cl.style.removeProperty('height'); }
   // 채팅 탭: 입력창까지 한 화면에
   const ms = $('msgs');
   if (window.innerWidth <= 860 && mobTab === 'chat') ms.style.height = Math.max(160, window.innerHeight - (ms.getBoundingClientRect().top + window.scrollY) - 64 - 80) + 'px';
@@ -3566,8 +3831,8 @@ function renderSuicide() {
 function renderAction() {
   const v = V, me = v.me, el = $('actionPanel');
   let h = '';
-  if (v.phase === 'judgment') {
-    const canV = me && me.alive && me.id !== v.trial.target, mv = me && me.myVerdict;
+  if (v.phase === 'judgment' && !(me && me.id === v.trial.target)) {   // 사형대에 오른 사람에게는 찬반 상자를 보이지 않음
+    const canV = me && me.alive, mv = me && me.myVerdict;
     h = `<h2>${cname(v.trial.target)} 처형할까요?</h2><div class="row">
       <button class="danger ${mv === 'g' ? 'sel' : ''}" data-v="g" ${canV ? '' : 'disabled'}>유죄</button>
       <button class="${mv === 'i' ? 'sel' : ''}" data-v="i" ${canV ? '' : 'disabled'}>무죄</button>
@@ -3607,7 +3872,7 @@ $('possToggle').onclick = () => { possOpen = !possOpen; renderGame(); };
 $('mtabs').querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { mobTab = b.dataset.mt; renderGame(); window.scrollTo(0, 0); });
 
 /* ── 채팅: 채널 탭 아래에 날짜·사람·시스템만 거르기 ── */
-const CH_NAME = { all: '전체', mafia: '세력 채팅', cult: '이교 집단', mason: '비밀조합', jail: '감옥', voice: '빌린 목소리', anon: '익명 발언', dead: '무덤' };
+const CH_NAME = { all: '전체', gen: '일반', mafia: '세력 채팅', cult: '이교 집단', mason: '비밀조합', jail: '감옥', voice: '빌린 목소리', anon: '익명 발언', dead: '무덤' };
 const openW = new Set();   // 이 기기에서 연 귓속말 탭(상대 pid)
 const closedW = new Map();  // 직접 닫은 귓속말 탭: 닫을 때의 마지막 메시지 번호 (그 뒤로 새 귓속말이 오면 다시 열림)
 function lastWn(id) { const w = ((V && V.whispers) || []).find(x => x.with === id); return w && w.msgs.length ? w.msgs[w.msgs.length - 1].n : 0; }
@@ -3621,10 +3886,39 @@ function whisperTabs(v) {
   openW.forEach(id => { const p = pOf(id); if (p) tabs.push({ key: 'w:' + id, label: p.name, color: p.color }); });
   return tabs;
 }
+
+// 채팅 탭별 목록: 전체 = 일반 대화 + 귓속말 + (죽은 사람에게만) 무덤 대화, 일반 = 모두가 보는 대화만
+function chatLists(v, tabs) {
+  const L = {}, gen = v.chats.all || [];
+  Object.keys(v.chats).forEach(k => { L[k] = v.chats[k]; });
+  L.gen = gen;
+  const extra = [];
+  (v.whispers || []).forEach(w => {
+    const tag = w.with ? '귓속말 ' + nameOf(w.with) : '귓속말 ' + w.between.map(nameOf).join(', ');
+    w.msgs.forEach(m => extra.push(Object.assign({}, m, { ctag: tag, ctagCls: 'wh' })));
+    L['w:' + (w.with || w.key)] = w.msgs;
+  });
+  if (v.rights && v.rights.dead && v.rights.dead.read && v.chats.dead) v.chats.dead.forEach(m => { if (!m.mark) extra.push(Object.assign({}, m, { ctag: '무덤', ctagCls: 'gr' })); });
+  L.all = extra.length ? gen.concat(extra).sort((a, b) => (a.n || 0) - (b.n || 0)) : gen;
+  (tabs || []).forEach(t => { if (!L[t.key]) L[t.key] = []; });
+  return L;
+}
+// 안 읽은 채팅: 탭마다 마지막으로 본 메시지 번호. 판이 바뀌면 처음부터 (그때까지 쌓인 것은 읽은 것으로)
+let chatSeen = {}, chatSeenKey = null;
+const maxN = (L, mine) => (L || []).reduce((x, m) => (m.mark || (mine && m.pid === mine) ? x : Math.max(x, m.n || 0)), 0);
+function markSeen(LISTS, cur) {
+  const key = (V.code || '') + ':' + (V.gameNo || 0) + ':' + (V.phase === 'lobby' ? 'L' : 'G'), mine = V.me && V.me.id;
+  if (chatSeenKey !== key) { chatSeenKey = key; chatSeen = {}; Object.keys(LISTS).forEach(k => { chatSeen[k] = maxN(LISTS[k], mine); }); }
+  Object.keys(LISTS).forEach(k => { if (chatSeen[k] == null) chatSeen[k] = 0; });
+  chatSeen[cur] = Math.max(chatSeen[cur] || 0, maxN(LISTS[cur], mine));
+  if (cur === 'all') Object.keys(LISTS).forEach(k => { if (k === 'gen' || k === 'dead' || k.startsWith('w:')) chatSeen[k] = Math.max(chatSeen[k] || 0, maxN(LISTS[k], mine)); });   // 전체를 보면 그 안에 든 것도 읽은 것
+}
+function unread(LISTS, k) { return maxN(LISTS[k], V.me && V.me.id) > (chatSeen[k] || 0); }
 function renderChat() {
   const v = V, rights = v.rights;
-  const base = Object.keys(CH_NAME).filter(k => v.chats[k]).map(k => ({ key: k, label: CH_NAME[k] }));
+  const base = Object.keys(CH_NAME).filter(k => k === 'gen' ? !!v.chats.all : v.chats[k]).map(k => ({ key: k, label: CH_NAME[k] }));
   const tabs = base.concat(whisperTabs(v));
+  const LISTS = chatLists(v, tabs);
   if (v.phase !== lastChatPhase) {   // 단계가 바뀌면 알맞은 탭으로
     lastChatPhase = v.phase;
     if (v.me && !v.me.alive && v.chats.dead) chatTab = 'dead';
@@ -3637,7 +3931,9 @@ function renderChat() {
     else if (v.phase !== 'night' && !chatTab.startsWith('w:')) chatTab = 'all';
   }
   if (!tabs.some(t => t.key === chatTab)) chatTab = 'all';
-  $('chatTabs').innerHTML = tabs.map(t => `<button class="${t.key === chatTab ? 'sel' : ''}" data-ch="${esc(t.key)}">${t.color != null ? '귓속말: ' + chip(t.label, t.color) : esc(t.label)}</button>`).join('');
+  markSeen(LISTS, chatTab);
+  $('chatTabs').innerHTML = tabs.map(t => { const un = t.key !== chatTab && unread(LISTS, t.key);
+    return `<button class="${t.key === chatTab ? 'sel' : ''} ${un ? 'unread' : ''}" data-ch="${esc(t.key)}" ${un ? 'aria-label="' + esc((t.color != null ? '귓속말 ' : '') + t.label) + ', 안 읽은 메시지 있음"' : ''}>${t.color != null ? '귓속말: ' + chip(t.label, t.color) : esc(t.label)}${un ? '<i class="udot" aria-hidden="true"></i>' : ''}</button>`; }).join('');
   $('chatTabs').querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { chatTab = b.dataset.ch; renderChat(); });
   let list, can;
   if (chatTab.startsWith('w:')) {
@@ -3647,9 +3943,12 @@ function renderChat() {
     can = !!(v.canWhisper && v.me && pOf(id) && pOf(id).alive);
     $('chatHint').innerHTML = pOf(id) ? `${cname(id)}에게만 보이는 귓속말입니다. 낮에만 보낼 수 있습니다.` : '귓속말 기록입니다.';
   } else {
-    list = v.chats[chatTab] || [];
-    can = rights[chatTab] && rights[chatTab].write;
-    $('chatHint').textContent = chatTab === 'anon' ? '여기 쓴 글은 모두의 전체 채팅에 "익명"으로 보입니다.'
+    list = LISTS[chatTab] || [];
+    const wch = chatTab === 'gen' ? 'all' : chatTab;
+    can = rights[wch] && rights[wch].write;
+    $('chatHint').textContent = chatTab === 'all' ? '전체: 일반 대화에 귓속말' + (rights.dead && rights.dead.read ? '과 무덤 대화' : '') + '까지 함께 보입니다. 여기 쓴 글은 일반 대화로 갑니다.'
+      : chatTab === 'gen' ? '일반: 모두가 보는 대화만 보입니다 (귓속말, 무덤 대화 제외).'
+      : chatTab === 'anon' ? '여기 쓴 글은 모두의 전체 채팅에 "익명"으로 보입니다.'
       : chatTab === 'jail' ? '가둔 사람과 갇힌 사람만 봅니다. 가둔 사람은 이름 대신 "간수" 또는 "납치범"으로 보입니다.'
       : chatTab === 'mason' ? '비밀조합원끼리만 봅니다. 밤에 쓸 수 있습니다.'
       : chatTab === 'cult' ? '이교 집단끼리만 봅니다. 밤에 쓸 수 있습니다.'
@@ -3670,7 +3969,7 @@ function renderChat() {
   renderMsgs($('msgs'), shown);
   $('chatIn').disabled = !can; $('chatSend').disabled = !can;
   $('chatIn').placeholder = can ? (chatTab === 'anon' ? '익명으로 마을 전체에 보냅니다' : chatTab.startsWith('w:') ? nameOf(chatTab.slice(2)) + '에게 귓속말' : '메시지')
-    : (v.me && v.me.silenced ? '협박당해 말할 수 없습니다' : v.settings.talk === 'voice' && chatTab === 'all' ? '음성 모드: 말로 대화하세요' : '지금은 쓸 수 없습니다');
+    : (v.me && v.me.silenced ? '협박당해 말할 수 없습니다' : v.settings.talk === 'voice' && (chatTab === 'all' || chatTab === 'gen') ? '음성 모드: 말로 대화하세요' : '지금은 쓸 수 없습니다');
 }
 // 내 채팅은 닉네임 앞에 ▶, 이름은 사람별 색상
 // 대기실에서 이름을 누르면: 그 사람이 가진 칭호 모두 (나중에 업적으로 받는 칭호도 여기에)
@@ -3691,23 +3990,51 @@ function showTitles(pid) {
   });
 }
 /* ── 업적 (로비 메뉴): 분류마다 탭, 달성한 것은 밝게, 못 한 것은 진행도와 보상 ── */
-let achTab = 'role';
-const ACH_TABS = [['role', '직업'], ['group', '분류'], ['faction', '세력'], ['special', '특수']];
+let achTab = 'role', achShow = 'all';   // achShow: all | todo | done
+const ACH_TABS = [['role', '직업'], ['group', '분류'], ['faction', '세력'], ['solo', '단독 승리'], ['special', '특수'], ['title', '칭호']];
+// 칭호: 달성한 업적이나 직업별 10승으로 얻고, 하나를 골라 대기실과 순위표에서 닉네임 앞에 단다 (게임 안에서는 안 보임)
+function titlePanel(a) {
+  const T = a.titles || [], cur = a.title || '', rwc = a.rwc || {}, N = MafiaAccounts.ROLE_TITLE_WINS;
+  const btn = (id, name, sub) => `<li class="achrow ${cur === id ? 'ok' : ''}"><div class="achmain"><b>${esc(name)}</b>${sub ? `<span class="small muted">${esc(sub)}</span>` : ''}</div>
+    <div class="achside">${cur === id ? '<span class="achdone">다는 중</span>' : `<button class="subtle" data-settitle="${esc(id)}">${id ? '달기' : '떼기'}</button>`}</div></li>`;
+  const achT = T.filter(t => !t.role), roleT = T.filter(t => t.role);
+  const prog = R.list.filter(r => (rwc[r.id] || 0) < N && !T.some(t => t.id === 'rt_' + r.id)).sort((x, y) => (rwc[y.id] || 0) - (rwc[x.id] || 0));
+  return `<p class="small muted">칭호는 사지 않고 얻습니다. 달성한 업적은 모두 칭호가 되고, 한 직업으로 ${N}번 이기면 그 직업 칭호가 생깁니다. 고른 칭호는 대기실 채팅과 순위표에서 닉네임 앞에 보이고, 게임 안에서는 보이지 않습니다.</p>
+    <ul class="achlist">${btn('', '칭호 없음', cur ? '' : '지금 칭호를 달지 않았습니다')}</ul>
+    <h3>업적 칭호 <span class="small muted">${achT.length}개</span></h3>${achT.length ? `<ul class="achlist">${achT.map(t => btn(t.id, t.name, (MafiaAccounts.achById(t.id) || {}).desc)).join('')}</ul>` : '<p class="muted small">업적을 달성하면 여기에 생깁니다.</p>'}
+    <h3>직업 칭호 <span class="small muted">${roleT.length}개</span></h3>${roleT.length ? `<ul class="achlist">${roleT.map(t => btn(t.id, t.name, `${R.byId[t.id.slice(3)].name} 직업으로 ${rwc[t.id.slice(3)] || 0}승`)).join('')}</ul>` : ''}
+    <ul class="achlist">${prog.map(r => { const n = rwc[r.id] || 0; return `<li class="achrow ag-${r.faction}"><div class="achmain"><b>${esc(MafiaAccounts.roleTitleName(r.id))}</b><span class="small muted">${esc(r.name)} 직업으로 ${N}번 이기기</span></div><div class="achside"><span class="achprog">${n}/${N}</span></div></li>`; }).join('')}</ul>`;
+}
+async function maybeRefundNotice() {
+  const a = acct.account; if (!a || !a.titleRefund) return;
+  const n = a.titleRefund; const r = await acctCall('ackRefund', {}); if (r.ok) { acct.account = r.account; store.set('acct', acct); if (inHub()) renderHub(); }
+  openModal(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">칭호 환불</h2><button class="x" data-close="1" aria-label="닫기">✕</button></div>
+    <p>칭호는 이제 상점에서 사지 않고 업적으로 얻습니다. 예전에 산 칭호는 칭호란에서 빠졌고, 그 값 <b>${IC.coin}${n}</b>을(를) 돌려드렸습니다.</p>
+    <p class="small muted">업적 창의 칭호 탭에서 달성한 업적이나 직업 칭호를 골라 달 수 있습니다.</p><div class="row" style="justify-content:flex-end"><button class="primary" data-close="1">확인</button></div>`);
+}
 function renderAchPanel(win) {
   const a = acct.account, A = MafiaAccounts.achList(), mine = new Set(a.ach || []), rw = new Set(a.rw || []);
-  const list = A.filter(x => achTab === 'faction' ? x.kind === 'faction' || x.kind === 'all' : x.kind === achTab);
+  const inTab = A.filter(x => achTab === 'faction' ? x.kind === 'faction' || x.kind === 'all' : x.kind === achTab);
+  const list = inTab.filter(x => achShow === 'all' || (achShow === 'done') === mine.has(x.id));
   const FN = { town: '시민', mafia: '마피아', nb: '중립 선', ne: '중립 악', nk: '중립 살인' };
   const row = x => { const ok = mine.has(x.id), n = x.roles ? x.roles.filter(r => rw.has(r)).length : 0, tot = x.roles ? x.roles.length : 0;
     const left = x.roles && !ok && tot > 1 ? `<div class="achleft small">남은 직업: ${x.roles.filter(r => !rw.has(r)).map(r => esc(R.byId[r].name)).join(', ')}</div>` : '';
-    return `<li class="achrow ${ok ? 'ok' : ''}"><div class="achmain"><b>${esc(x.name)}</b><span class="small muted">${esc(x.desc)}</span>${left}</div>
+    return `<li class="achrow ag-${x.group} ${ok ? 'ok' : ''}"><div class="achmain"><b>${esc(x.name)}</b><span class="small muted">${esc(x.desc)}</span>${left}</div>
       <div class="achside">${ok ? '<span class="achdone">달성</span>' : tot > 1 ? `<span class="achprog">${n}/${tot}</span>` : ''}<span class="achrw">${IC.coin}${x.reward}</span></div></li>`; };
   let body;
-  if (achTab === 'role') body = Object.keys(FN).map(f => { const L = list.filter(x => x.group === f); return L.length ? `<h3>${FN[f]}</h3><ul class="achlist">${L.map(row).join('')}</ul>` : ''; }).join('');
-  else body = `<ul class="achlist">${list.map(row).join('')}</ul>`;
+  if (achTab === 'title') body = titlePanel(a);
+  else if (achTab === 'role') body = Object.keys(FN).map(f => { const L = list.filter(x => x.group === f); return L.length ? `<h3>${FN[f]}</h3><ul class="achlist">${L.map(row).join('')}</ul>` : ''; }).join('');
+  else body = list.length ? `<ul class="achlist">${list.map(row).join('')}</ul>` : '';
+  if (achTab !== 'title' && !list.length) body = `<p class="muted">${achShow === 'done' ? '이 분류에서 달성한 업적이 아직 없습니다.' : '이 분류의 업적을 모두 달성했습니다.'}</p>`;
+  const nDone = inTab.filter(x => mine.has(x.id)).length;
+  const filt = achTab === 'title' ? '' : `<div class="ssub achfilt" role="tablist" aria-label="달성 여부">${[['all', '전체', inTab.length], ['todo', '미달성', inTab.length - nDone], ['done', '달성', nDone]].map(([k, n, c]) => `<button role="tab" data-achshow="${k}" aria-selected="${achShow === k}">${n}<span class="ssn">${c}</span></button>`).join('')}</div>`;
   win.innerHTML = `<div class="phead"><h2>업적</h2><span class="small muted">달성 ${A.filter(x => mine.has(x.id)).length}/${A.length}. 6명 이상, 5분 넘게 진행한 판에서만 셉니다.</span></div>
-    <div class="htabs" role="tablist">${ACH_TABS.map(t => `<button role="tab" data-achtab="${t[0]}" aria-selected="${t[0] === achTab}">${t[1]} <span class="small">${A.filter(x => (t[0] === 'faction' ? x.kind === 'faction' || x.kind === 'all' : x.kind === t[0]) && mine.has(x.id)).length}/${A.filter(x => t[0] === 'faction' ? x.kind === 'faction' || x.kind === 'all' : x.kind === t[0]).length}</span></button>`).join('')}</div>
-    <div class="pbody">${body}</div>`;
+    <div class="htabs" role="tablist">${ACH_TABS.map(t => `<button role="tab" data-achtab="${t[0]}" aria-selected="${t[0] === achTab}">${t[1]} ${t[0] === 'title' ? `<span class="small">${(a.titles || []).length}</span>` : `<span class="small">${A.filter(x => (t[0] === 'faction' ? x.kind === 'faction' || x.kind === 'all' : x.kind === t[0]) && mine.has(x.id)).length}/${A.filter(x => t[0] === 'faction' ? x.kind === 'faction' || x.kind === 'all' : x.kind === t[0]).length}</span>`}</button>`).join('')}</div>
+    ${filt}<div class="pbody">${body}</div>`;
   win.querySelectorAll('[data-achtab]').forEach(b => b.onclick = () => { achTab = b.dataset.achtab; renderAchPanel(win); });
+  win.querySelectorAll('[data-achshow]').forEach(b => b.onclick = () => { achShow = b.dataset.achshow; renderAchPanel(win); });
+  win.querySelectorAll('[data-settitle]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await acctCall('setTitle', { id: b.dataset.settitle });
+    if (!r.ok) { b.disabled = false; return showErr(r.error); } acct.account = r.account; renderAchPanel(win); });
 }
 function renderMsgs(el, list) {
   const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 40;
@@ -3720,7 +4047,7 @@ function renderMsgs(el, list) {
     const mine = m.pid && m.pid === myId;
     const lp = V && V.phase === 'lobby' && m.pid && pOf(m.pid);   // 대기실 채팅: 칭호를 이름 앞에, 이름을 누르면 칭호 목록
     const nameHtml = m.color != null ? (m.pid && pOf(m.pid) ? pchip(pOf(m.pid), m.name) : chip(m.name, m.color)) : esc(m.name);
-    return `<div class="m ${m.anon ? 'anon' : ''} ${m.court === 'judge' ? 'judge' : m.court === 'anon' ? 'plain' : ''} ${mine && !m.court ? 'me' : ''}"><b>${mine ? '▶ ' : ''}${lp && lp.title ? `<span class="ptitle pre">${esc(lp.title)}</span>` : ''}${lp ? `<button class="tname" data-titles="${m.pid}">${nameHtml}</button>` : nameHtml}</b>${esc(m.text)}</div>`;
+    return `<div class="m ${m.ctag ? 'tagged ' + m.ctagCls : ''} ${m.anon ? 'anon' : ''} ${m.court === 'judge' ? 'judge' : m.court === 'anon' ? 'plain' : ''} ${mine && !m.court ? 'me' : ''}">${m.ctag ? `<span class="ctag">${esc(m.ctag)}</span>` : ''}<b>${mine ? '▶ ' : ''}${lp && lp.title ? `<span class="ptitle pre">${esc(lp.title)}</span>` : ''}${lp ? `<button class="tname" data-titles="${m.pid}">${nameHtml}</button>` : nameHtml}</b>${esc(m.text)}</div>`;
   }).join('') || '<div class="muted small">메시지가 없습니다</div>';
   if (atBottom) el.scrollTop = el.scrollHeight;
   drawPending(el);
@@ -3729,6 +4056,7 @@ function renderMsgs(el, list) {
 const pendingMsgs = [];
 async function sendChat(ch, input) {
   const t = input.value.trim(); if (!t) return;
+  if (ch === 'gen') ch = 'all';
   const pm = { ch, text: t, lobby: input.id === 'lChatIn' }; pendingMsgs.push(pm); input.value = '';
   drawPending(pm.lobby ? $('lMsgs') : $('msgs'));
   const r = ch.startsWith('w:') ? await act('whisper', { to: ch.slice(2), text: t }) : await act('chat', { ch, text: t });
@@ -3737,7 +4065,7 @@ async function sendChat(ch, input) {
 }
 function drawPending(el) {
   if (!el) return; el.querySelectorAll('.m.pending').forEach(x => x.remove());
-  const L = pendingMsgs.filter(m => el.id === 'lMsgs' ? m.lobby : !m.lobby && m.ch === chatTab); if (!L.length) return;
+  const cur = chatTab === 'gen' ? 'all' : chatTab, L = pendingMsgs.filter(m => el.id === 'lMsgs' ? m.lobby : !m.lobby && m.ch === cur); if (!L.length) return;
   const empty = el.querySelector(':scope > .muted.small'); if (empty) empty.remove();
   L.forEach(m => { const d = document.createElement('div'); d.className = 'm me pending'; d.innerHTML = `<b>▶ 나</b> ${esc(m.text)}`; el.appendChild(d); });
   el.scrollTop = el.scrollHeight;
@@ -3791,7 +4119,7 @@ function fillDemoViewers() {
   sel.value = session && session.pid ? session.pid : (session && session.host ? 'host' : cur);
 }
 if (DEMO) {
-  window.__mafia = { get V() { return V; }, get D() { return Demo; }, poke() { lastVer = 0; poll(); } };   // 점검용
+  window.__mafia = { get V() { return V; }, get D() { return Demo; }, get A() { return acct; }, acctCall: (op, d) => acctCall(op, d), poke() { lastVer = 0; poll(); } };   // 점검용
   $('demoBar').classList.remove('hide'); document.documentElement.style.setProperty('--demoH', $('demoBar').offsetHeight + 'px');
   $('demoViewer').onfocus = fillDemoViewers;
   $('demoViewer').onchange = () => {

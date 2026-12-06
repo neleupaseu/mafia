@@ -47,7 +47,7 @@ var MafiaEngine = (function () {
       nkInNeSlot: true,
       randomExclude: { 'fac:town': [], 'fac:mafia': [], 'neutral': [], 'any': [] }, // 랜덤 슬롯에서 뺄 범주
       slotWeights: {},               // 슬롯 종류마다 직업별 등장 빈도 { slot: { roleId: 0~4 } } (기본 2 = 보통)
-      disabledRoles: [],
+      disabledRoles: ['citizen', 'mafioso', 'scumbag'],   // 각 세력의 기본 직업(시민, 마피아 일원, 인간쓰레기)은 기본으로 무작위에서 뺌
       roleOpts: {},                  // 직업별 세부 설정 { roleId: { key: value } }
       slots: null                    // null이면 인원에 맞춘 기본 슬롯
     };
@@ -190,7 +190,6 @@ var MafiaEngine = (function () {
   /* ── 슬롯 → 직업 배정 ────────────────────── */
   function candidates(slot, s, used, hasMafiaSlot) {
     var all = Roles.list.filter(function (r) {
-      if (s.disabledRoles.indexOf(r.id) >= 0) return false;
       if (r.chatOnly && s.talk !== 'chat') return false;
       if (r.unique && used[r.id]) return false;
       if (r.excludes && r.excludes.some(function (x) { return used[x]; })) return false;
@@ -198,7 +197,7 @@ var MafiaEngine = (function () {
       return true;
     });
     if (Roles.byId[slot]) return all.filter(function (r) { return r.id === slot; });
-    var rnd = all.filter(function (r) { return !r.noRandom && weightOf(s, slot, r.id) > 0; });
+    var rnd = all.filter(function (r) { return !r.noRandom && (s.disabledRoles || []).indexOf(r.id) < 0 && weightOf(s, slot, r.id) > 0; });   // "무작위에서 뺌"은 무작위 슬롯에만
     var m = /^cat:(\w+):(\w+)$/.exec(slot);
     if (m) return rnd.filter(function (r) {
       if (m[1] === 'ne' && r.faction === 'nk') return s.nkInNeSlot && r.cats.indexOf('ne') >= 0;
@@ -228,8 +227,16 @@ var MafiaEngine = (function () {
       var r = Roles.byId[slots[i]] ? c[0] : pickW(c, function (x) { return weightOf(s, slots[i], x.id); }, rng);
       used[r.id] = true; out[i] = r.id;
     });
+    // 비밀조합장은 영입하거나 처치할 사람이 있을 수 있는 판(시민, 회계사, 이교도, 요술사 중 하나가 있음)에만. 무작위로 나왔는데 없으면 그 슬롯을 다시 뽑는다
+    var ML = out.indexOf('masonLeader');
+    if (ML >= 0 && !Roles.byId[slots[ML]] && !out.some(function (x) { return MASON_NEEDS.indexOf(x) >= 0; })) {
+      delete used.masonLeader;
+      var c2 = candidates(slots[ML], s, used, hm).filter(function (r) { return r.id !== 'masonLeader'; });
+      if (c2.length) out[ML] = pickW(c2, function (x) { return weightOf(s, slots[ML], x.id); }, rng).id;
+    }
     return out;
   }
+  var MASON_NEEDS = ['citizen', 'auditor', 'cultist', 'witchDoctor'];
   // 이번 판에 나올 수 있는 모든 직업 (직업 도감용)
   // 이번 판에 나올 수 있는 직업과 최대 몇 명까지 나올 수 있는지
   function possibleRoles(slots, s) {
@@ -271,6 +278,9 @@ var MafiaEngine = (function () {
       delete p.deathCauses; delete p.doused; delete p.charged; delete p.skRested; delete p.lastMM; delete p.wdRest; delete p.lastNymph;
     });
     room.jailPicks = {}; room.lastExecDay = null; room.cultLast = null; room.jesterCurse = null; room.nymph = null;
+    // 이교도 개종 한도: 마피아가 아닌 사람 수의 1/3 - 처음부터 있던 이교 세력 수. 이교 세력이 두 명 죽을 때마다 한 명 더 (요술사의 구원은 한도와 무관)
+    var nonMafia = room.players.filter(function (p) { return roleOf(p).faction !== 'mafia'; }).length, cult0 = room.players.filter(isCult).length;
+    room.cult = { cap: Math.max(1, Math.floor(nonMafia / 3) - cult0), used: 0, dead: 0 };   // 작은 판에서도 최소 한 번은
     room.usedSlots = slots;
     room.log = []; room.marks = []; room.notes = [];
     room.chat = { all: [], mafia: [], anon: [], dead: [], mason: [], jail: [], cult: [] }; room.whispers = {}; room.events = []; room.fx = []; room.morning = null; room.nightDeaths = []; room.court = null; room.groupLynch = null; room.exec = null; room.resolve = null;
@@ -520,7 +530,7 @@ var MafiaEngine = (function () {
    * → 모두 함께 마지막 인사(farewell, 사형수도 말함) → 처형 묘사 팝업 → 직업 공개 팝업 → 5초 뒤 밤(execute)
    * 사형수는 처형 묘사 순간에 죽는다. 그 전까지는 산 사람이라 말할 수 있다.
    */
-  var TALLY_MS = 1600, SENTENCE_MS = 1600, EXEC_DESC_MS = 2600, REVEAL_MS = 2400, AFTER_EXEC_MS = 5000;
+  var TALLY_MS = 1600, SENTENCE_MS = 1600, EXEC_DESC_MS = 4800, REVEAL_MS = 2400, AFTER_EXEC_MS = 5000;
   function condemn(room, pid, cause, now, delay, guilty) {   // cause: lynch 사형대 | deadlock 교착 방지 | group 집단처형
     var t = byPid(room, pid), at = now + (delay || 0), X = Texts.EXEC;
     room.exec = { target: pid, cause: cause, method: null, guilty: guilty || Object.keys(room.votes || {}).filter(function (k) { return room.votes[k] === pid; }) };
@@ -554,7 +564,8 @@ var MafiaEngine = (function () {
     var method = E.cause === 'group' ? 'hang' : (E.method || (execMethods(t).indexOf(t.execDefault) >= 0 ? t.execDefault : 'hang'));
     var M = X.METHODS[method], v = { 이름: tok(t) };
     t.execMethod = method;
-    event(room, 'execdesc', M.name, Texts.fill(M.text, v), now);
+    var b = t.banner || {}, look = {}; ['hat', 'outfit', 'face'].forEach(function (k) { if (typeof b[k] === 'string') look[k] = b[k]; });
+    event(room, 'execdesc', M.name, Texts.fill(M.text, v), now, { method: method, look: look });   // 처형 연출: 방식과 그 사람의 캐릭터 꾸미기
     kill(room, t, E.cause, now);
     announce(room, deathLine(t, true), now, 'death');   // 채팅에는 사인만. 정체와 유언은 팝업과 묘지에서
     var revealAt = now + EXEC_DESC_MS;
@@ -581,11 +592,14 @@ var MafiaEngine = (function () {
     p.alive = false; p.deathDay = room.dayNo; p.deathNight = night ? nightNo(room) : null; p.deathCause = cause;
     p.deathAt = at == null ? now : at;
     room.deaths++; room.cycleDeaths = (room.cycleDeaths || 0) + 1;
+    if (isCult(p) && room.cult) room.cult.dead++;   // 이교 세력이 두 명 죽을 때마다 개종 한도 +1
     var byVote = cause === 'lynch' || cause === 'deadlock' || cause === 'group';
     if (!byVote) room.players.forEach(function (q) {   // 처형자의 목표가 투표가 아닌 이유로 죽으면 어릿광대로(설정)
       if (q.alive && q.role === 'executioner' && q.execTarget === p.id && !q.won && ropt(room, 'executioner', 'toJester')) {
         if (at != null && at > now) (room.pendingJester = room.pendingJester || []).push(q.id);   // 밤 죽음: 아침 공개 때
         else { q.role = 'jester'; note(room, q.id, Texts.RESULT.executioner.toJester, now); }
+      } else if (q.alive && q.role === 'executioner' && q.execTarget === p.id && !q.won) {   // 어릿광대가 되지 않는 설정: 실패한 처형자는 다음 밤 자살
+        q.suicideNight = (room.nights || 0) + 1; note(room, q.id, Texts.RESULT.executioner.failed, now);
       }
     });
     if (byVote && p.role === 'jester' && ropt(room, 'jester', 'curse')) {   // 처형된 어릿광대: 다음 밤 유죄 투표자 중 한 명에게 저주
@@ -627,6 +641,7 @@ var MafiaEngine = (function () {
   function useOne(p, k) { p.uses = p.uses || {}; p.uses[k] = (p.uses[k] || 0) + 1; }
   function rested(room, p, key, cd) { return !(p[key] && nightNo(room) - p[key] <= cd); }   // 쉬는 밤이 끝났는지
   // 지금 밤에 쓸 수 있는 능력: { kind, on, two, label, alt, selfLabel }. on: other 다른 사람 | self 나 | any 아무나 | dead 죽은 사람 | jailed 갇힌 사람
+  function cultLeft(room) { var c = room.cult; return c ? c.cap + Math.floor(c.dead / 2) - c.used : 99; }   // 이교도가 더 개종할 수 있는 수
   function nightSpec(room, p) {
     if (room.phase !== 'night' || !room.night || !p || !p.alive || !p.role) return null;
     if (jailOf(room, p.id)) return null;
@@ -638,21 +653,23 @@ var MafiaEngine = (function () {
         sp.kind = 'mafiaKill';
         if (r === 'godfather' && ropt(room, r, 'recruit') && usesLeft(room, p, 'recruits') > 0) sp.alt = { kind: 'recruit', label: A.recruit.label, on: 'other' };
         return sp;
-      case 'vigilante': if (usesLeft(room, p, 'shots') <= 0) return null; break;
+      case 'vigilante': if (usesLeft(room, p, 'shots') <= 0 || (nightNo(room) === 1 && !ropt(room, 'vigilante', 'firstNight'))) return null; break;   // 첫날 밤에는 총이 없음(기본)
       case 'veteran': if (usesLeft(room, p, 'alerts') <= 0) return null; break;
       case 'citizen': if (!ropt(room, r, 'vest') || (p.uses || {}).vest) return null; break;
       case 'masonLeader': if (usesLeft(room, p, 'recruits') <= 0) return null; break;
       case 'jailor': case 'kidnapper':
         var J = jails(room).filter(function (j) { return j.by === p.id; })[0];
-        if (!J || usesLeft(room, p, 'executions') <= 0) return null; break;
+        if (!J || usesLeft(room, p, 'executions') <= 0 || (nightNo(room) === 1 && !ropt(room, r, 'firstNight'))) return null; break;   // 첫날 밤에는 처형 불가(기본)
       case 'lookout': case 'busDriver': if (ropt(room, r, 'self')) sp.on = 'any'; break;
       case 'janitor': case 'beguiler': case 'auditor': if (usesLeft(room, p, 'uses') <= 0) return null; break;
       case 'disguiser': if ((p.uses || {}).disguise) return null; break;   // 변장은 한 판에 한 번
       case 'agent': if (!rested(room, p, 'lastAgent', ropt(room, 'agent', 'cooldown'))) return null; break;
       case 'survivor': if (usesLeft(room, p, 'vests') <= 0) return null; break;
       case 'amnesiac': if ((p.uses || {}).remember) return null; break;
-      case 'witch': if (ropt(room, r, 'self')) sp.on = 'any'; break;
-      case 'cultist': sp.kind = 'convert'; if (!rested(room, room, 'cultLast', ropt(room, 'cultist', 'cooldown'))) return null; break;
+      case 'witch': if (ropt(room, r, 'self')) sp.on = 'any';
+        if (ropt(room, 'witch', 'curse') && nightNo(room) >= 5 && !(p.uses || {}).curse) sp.alt = { kind: 'curse', label: A.curse.label, on: 'other' };   // 다섯 번째 밤부터 한 번: 저주
+        break;
+      case 'cultist': sp.kind = 'convert'; if (!rested(room, room, 'cultLast', ropt(room, 'cultist', 'cooldown')) || cultLeft(room) <= 0) return null; break;
       case 'witchDoctor': if (usesLeft(room, p, 'saves') <= 0 || (p.wdRest && p.wdRest >= nightNo(room))) return null; break;
       case 'arsonist': sp.on = 'any'; sp.selfLabel = N.self.label; break;
       case 'massMurderer': if (!rested(room, p, 'lastMM', ropt(room, r, 'cooldown'))) return null; if (ropt(room, r, 'self')) sp.on = 'any'; break;
@@ -695,7 +712,7 @@ var MafiaEngine = (function () {
   }
   // 대상을 고른 뒤 나만 보는 문구. [[p:아이디]] 는 화면에서 그 사람 색 이름으로 바뀐다
   function pickText(room, p, ids, sp) {
-    var A = Texts.ABILITY[p.role] || Texts.ABILITY.mafioso, a = (sp && sp.kind === 'recruit') ? A.recruit : (A.night || A.day);
+    var A = Texts.ABILITY[p.role] || Texts.ABILITY.mafioso, a = (sp && sp.kind === 'recruit') ? A.recruit : (sp && sp.kind === 'curse') ? A.curse : (A.night || A.day);
     if (p.role === 'arsonist' && ids[0] === p.id) a = A.night.self;
     var t = (sp && sp.two && ids.length === 1 && a.text1) ? a.text1 : a.text;
     return t.replace(/\{이름1?\}/g, '[[p:' + ids[0] + ']]').replace(/\{이름2\}/g, '[[p:' + (ids[1] || '') + ']]');
@@ -781,6 +798,9 @@ var MafiaEngine = (function () {
       var A = byPid(room, a.targets[0]), B = a.targets[1];
       if (!A || !A.alive || jailedIds[A.id]) return;
       if (A.role === 'amnesiac') { res(id, F(RT.witch.fail, { 이름1: P(A.id) })); return; }   // 기억상실자는 조종되지 않음
+      if (A.role === 'busDriver') {   // 조종당한 버스기사: 그날 밤 능력이 아예 무효 (원작)
+        delete N.actions[A.id]; res(id, F(RT.witch.bus, { 이름1: P(A.id) })); res(A.id, RT.witch.busVictim); a.targets = [A.id]; return;
+      }
       if (A.role === 'veteran' && usesLeft(room, A, 'alerts') > 0) {   // 경계가 남은 퇴역군인: 경계를 서게 되고, 찾아간 마녀는 경계에 걸린다
         N.actions[A.id] = { kind: 'veteran', targets: [A.id], at: (N.actions[A.id] || a).at };
         res(id, F(RT.witch.done, { 이름1: P(A.id), 이름2: P(A.id) })); a.targets = [A.id];
@@ -809,6 +829,12 @@ var MafiaEngine = (function () {
     });
     var killersAll = alive(room).filter(function (q) { return q.role === 'godfather' || q.role === 'mafioso'; });
     var mPick = groupPick(room, killersAll, 'mafiaKill', rng), mTarget = mPick && mPick.target;
+    var gfA = killersAll.filter(function (q) { return q.role === 'godfather' && !jailedIds[q.id] && N.actions[q.id] && N.actions[q.id].kind === 'mafiaKill'; })[0];
+    if (gfA) {   // 대부가 고른 대상이 곧 마피아의 대상. 실행은 마피아 일원이 있으면 그중 한 명이 (원작)
+      mTarget = N.actions[gfA.id].targets[0];
+      var mfs = killersAll.filter(function (q) { return q.role === 'mafioso'; }).map(function (q) { return q.id; });
+      mPick = { target: mTarget, voters: mfs.length ? mfs : [gfA.id] };
+    }
     var cPick = groupPick(room, alive(room).filter(function (q) { return q.role === 'cultist'; }), 'convert', rng), cTarget = cPick && cPick.target;
     // 1. 퇴역군인 경계, 방탄조끼 (막을 수 없음, 방문 아님)
     var alert = {}, vest = {};
@@ -820,8 +846,9 @@ var MafiaEngine = (function () {
     });
     // 갇힌 사람: 자기 능력은 못 쓰고(위에서 뺌) 일반 공격으로는 죽지 않는다(공격 단계). 조사, 치료, 감시 같은 다른 사람의 능력은 그대로 적용
     if (cTarget && jailedIds[cTarget]) cTarget = null;   // 감옥 안에서는 개종되지 않음
-    // 2. 능력 차단(기생, 매춘부)과 3. 버스 기사: 대상 집 번호가 낮은 것부터 함께 처리 (같으면 먼저 고른 것부터)
-    //    먼저 막힌 버스 기사는 자리를 못 바꾸고, 먼저 바뀐 자리로 가는 기생은 바뀐 사람을 막는다
+    // 2. 능력 차단(기생, 매춘부)과 3. 버스 기사 (원작 방식)
+    //    버스의 첫 번째 대상 집은 버스가 먼저 차지한다: 그 집을 노린 차단은 버스가 바꾼 뒤의 사람에게 간다.
+    //    그 밖의 집(버스의 두 번째 대상, 버스기사 자신 등)을 노린 차단은 버스보다 먼저: 버스기사가 막히면 버스는 서지 않는다.
     var blocked = {}, blockedBy = {}, fxBlock = [], pairs = [], fxBus = [];
     function unblockable(q) {
       return (q.role === 'escort' && ropt(room, 'escort', 'unblockable')) || (q.role === 'consort' && ropt(room, 'consort', 'unblockable')) ||
@@ -830,21 +857,27 @@ var MafiaEngine = (function () {
     }
     function moved(x) { pairs.forEach(function (pr) { if (x === pr[0]) x = pr[1]; else if (x === pr[1]) x = pr[0]; }); return x; }
     var seatOf = function (x) { var q = byPid(room, x); return q ? q.seat : 99; };
-    var swOps = Object.keys(acts).filter(function (id) { return BLOCKERS[acts[id].kind] || (acts[id].kind === 'busDriver' && acts[id].targets.length >= 2); }).map(function (id) {
-      var a = acts[id]; return { id: id, bus: a.kind === 'busDriver', seat: a.kind === 'busDriver' ? Math.min(seatOf(a.targets[0]), seatOf(a.targets[1])) : seatOf(a.targets[0]), at: N.actions[id].at };
-    }).sort(function (x, y) { return x.seat - y.seat || x.at - y.at; });
-    swOps.forEach(function (o) {
-      if (blocked[o.id] || !acts[o.id]) return;
-      var a = acts[o.id];
-      if (o.bus) { var tg = a.targets; pairs.push([tg[0], tg[1]]); fxBus.push(tg.filter(function (x, i) { return tg.indexOf(x) === i; }).map(function (x) { return { pid: x, fx: 'transported' }; })); return; }   // 버스마다 따로 연출과 알림 (여러 번 타면 그때마다)
-      a.targets = [moved(a.targets[0])]; a.bussed = true;
+    var busIds = Object.keys(acts).filter(function (id) { return acts[id].kind === 'busDriver' && acts[id].targets.length >= 2; }).sort(function (x, y) { return N.actions[x].at - N.actions[y].at; });
+    var busFirst = {}; busIds.forEach(function (id) { busFirst[acts[id].targets[0]] = true; });
+    var blockIds = Object.keys(acts).filter(function (id) { return BLOCKERS[acts[id].kind]; }).sort(function (x, y) { return seatOf(acts[x].targets[0]) - seatOf(acts[y].targets[0]) || N.actions[x].at - N.actions[y].at; });
+    function applyBlock(id, viaBus) {
+      if (blocked[id] || !acts[id]) return;
+      var a = acts[id];
+      if (viaBus) { a.targets = [moved(a.targets[0])]; a.bussed = true; }
       var t = byPid(room, a.targets[0]);
       if (!t) return;
-      (blockedBy[t.id] = blockedBy[t.id] || []).push(o.id);
+      (blockedBy[t.id] = blockedBy[t.id] || []).push(id);
       if (unblockable(t)) return;
-      crime(room, o.id, 'soliciting'); if (roleOf(t).faction === 'town') crime(room, o.id, 'disturbing');   // 호객행위, 시민을 막았으면 치안을 어지럽힘
+      crime(room, id, 'soliciting'); if (roleOf(t).faction === 'town') crime(room, id, 'disturbing');   // 호객행위, 시민을 막았으면 치안을 어지럽힘
       if (!blocked[t.id]) { blocked[t.id] = true; fxBlock.push({ pid: t.id, fx: 'blocked' }); }
+    }
+    blockIds.forEach(function (id) { if (!busFirst[acts[id].targets[0]]) applyBlock(id, false); });
+    busIds.forEach(function (id) {
+      if (blocked[id] || !acts[id]) return;
+      var tg = acts[id].targets; pairs.push([tg[0], tg[1]]);
+      fxBus.push(tg.filter(function (x, i) { return tg.indexOf(x) === i; }).map(function (x) { return { pid: x, fx: 'transported' }; }));   // 버스마다 따로 연출과 알림 (여러 번 타면 그때마다)
     });
+    blockIds.forEach(function (id) { if (busFirst[acts[id].targets[0]] && !acts[id].bussed) applyBlock(id, true); });
     Object.keys(blocked).forEach(function (id) { if (acts[id]) delete acts[id]; });
     if (fxBlock.length) steps.push({ fx: fxBlock });
     // 여럿이 고른 공격·개종의 실행자: 그 대상을 고른 사람 중 무작위 (갇히거나 막히면 다른 사람)
@@ -886,9 +919,10 @@ var MafiaEngine = (function () {
       Object.keys(acts).forEach(function (x) { var o = acts[x]; if (x !== id && VISITS[o.kind]) o.targets = o.targets.map(function (t) { return t === id ? hide : t; }); });
     });
     // 4. 방문 기록 (조사·감시·검시에 쓰임). 밤에 남의 집에 가면 무단침입
-    var visits = {}, visitOf = {};
+    var visits = {}, visitOf = {}, visitKind = {};
     Object.keys(acts).forEach(function (id) {
       var a = acts[id]; if (!VISITS[a.kind]) return;
+      visitKind[id] = a.kind;
       a.targets.forEach(function (t) {
         if (t === id) return;
         (visits[t] = visits[t] || []).push(id); (visitOf[id] = visitOf[id] || []).push(t);
@@ -921,7 +955,7 @@ var MafiaEngine = (function () {
     alive(room).forEach(function (q) { if (q.guilt) { q.guilt = false; attacks.push({ target: q.id, by: 'vigiSuicide', from: q.id, power: 9 }); } });
     if (room.jesterCurse) {   // 처형된 어릿광대의 저주: 유죄에 투표한 사람 중 한 명
       var cv = room.jesterCurse.voters.map(function (id) { return byPid(room, id); }).filter(function (q) { return q && q.alive; });
-      if (cv.length) attacks.push({ target: pick(cv, rng).id, by: 'jester', from: room.jesterCurse.by, power: 9 });
+      if (cv.length) attacks.push({ target: pick(cv, rng).id, by: 'jester', from: room.jesterCurse.by, power: 9, healable: true });   // 방어로는 못 막지만 의사가 살릴 수 있음 (원작)
       room.jesterCurse = null;
     }
     Object.keys(acts).forEach(function (id) {
@@ -940,7 +974,10 @@ var MafiaEngine = (function () {
     Object.keys(visitOf).forEach(function (v) { visitOf[v].forEach(function (t) { if (charged[v] && charged[t]) { zap[v] = zap[v] || 'chain'; zap[t] = zap[t] || 'chain'; } }); });
     Object.keys(zap).forEach(function (t) { attacks.push({ target: t, by: 'electro', from: zap[t] === 'chain' ? null : zap[t], power: 9 }); });
     Object.keys(alert).forEach(function (v) {
-      (visits[v] || []).forEach(function (x) { attacks.push({ target: x, by: 'veteran', from: v, power: ropt(room, 'veteran', 'ignoreImmune') ? 3 : 2 }); });
+      (visits[v] || []).forEach(function (x) {   // 감시자(집 밖에서 잠복), 관리인, 기억상실자는 경계에 걸리지 않음 (원작)
+        if (['lookout', 'janitor', 'amnesiac'].indexOf(visitKind[x]) >= 0) return;
+        attacks.push({ target: x, by: 'veteran', from: v, power: ropt(room, 'veteran', 'ignoreImmune') ? 2 : 1 });   // 기본 공격, '강력한 공격' 설정이면 강력
+      });
     });
     if (killer) attacks.push({ target: acts[killer.id].targets[0], by: 'mafia', from: killer.id, power: 1 });
     Object.keys(acts).forEach(function (id) {
@@ -953,23 +990,35 @@ var MafiaEngine = (function () {
         var H = a.targets[0], vic = (visits[H] || []).filter(function (x) { return x !== id; });
         if (H !== id && !visitOf[H]) vic.unshift(H);   // 주인이 집에 있었으면 주인도
         res(id, vic.length ? F(RT.massMurderer.killed, { 이름: P(H), 목록: names(vic) }) : F(RT.massMurderer.none, { 이름: P(H) }));
-        vic.forEach(function (x, i) { attacks.push({ target: x, by: mmKey(vic.length), from: id, power: 1, quiet: i > 0 }); });   // 밤 소리는 노린 수, 아침 묘사는 실제로 죽인 수
+        vic.forEach(function (x) { attacks.push({ target: x, by: 'massMurderer', from: id, power: 1, quiet: true, mm: true }); });   // 밤 문구는 아래에서 실제로 죽인 수로 한 번만
       }
       if (a.kind === 'arsonist' && a.targets[0] === id) {   // 방화: 휘발유 뿌린 집을 모두 태운다. 불탄 사람이 찾아간 집에도 번짐(설정)
         var burn = alive(room).filter(function (x) { return x.doused && x.id !== id; }).map(function (x) { return x.id; });
-        if (ropt(room, 'arsonist', 'spread')) burn.slice().forEach(function (b) { (visitOf[b] || []).forEach(function (t) { if (burn.indexOf(t) < 0 && t !== id) burn.push(t); }); });
+        if (ropt(room, 'arsonist', 'spread')) burn.slice().forEach(function (b) { (visitOf[b] || []).forEach(function (t) { if (burn.indexOf(t) < 0) burn.push(t); }); });   // 불탄 사람이 방화범 집을 찾아갔으면 방화범도 탄다 (원작)
         res(id, burn.length ? RT.arsonist.ignite : RT.arsonist.none);
-        burn.forEach(function (b, i) { attacks.push({ target: b, by: 'arsonist', from: id, power: ropt(room, 'arsonist', 'absolute') ? 3 : 1, quiet: i > 0 }); });
+        var strongFire = ropt(room, 'arsonist', 'absolute');   // 강력한 불(기본): 밤 무적을 뚫고 치료도 안 됨
+        burn.forEach(function (b, i) { attacks.push({ target: b, by: 'arsonist', from: id, power: strongFire ? 2 : 1, unhealable: strongFire, quiet: i > 0 }); });
         room.players.forEach(function (x) { delete x.doused; });
         crime(room, id, 'trespass'); crime(room, id, 'destruction'); crime(room, id, 'arson');
       }
     });
+    Object.keys(acts).forEach(function (id) {   // 마녀의 저주: 모든 능력과 효과를 무시하고 죽인다. 범죄도 방문도 남지 않음
+      var a = acts[id], q = byPid(room, id); if (a.kind !== 'curse') return;
+      q.uses = q.uses || {}; q.uses.curse = 1;
+      attacks.push({ target: a.targets[0], by: 'witchCurse', from: id, power: 9 });
+    });
+    // 방화범이 밤에 아무것도 하지 않고 집에 있으면 자기 집에 묻은 휘발유를 걷어 낸다 (원작)
+    alive(room).forEach(function (q) { if (q.role === 'arsonist' && !N.actions[q.id] && !jailedIds[q.id] && q.doused) { delete q.doused; res(q.id, RT.arsonist.cleaned); } });
     // 연쇄 살인마: 막히면 막은 사람을 죽임(설정), 공격을 쉰 밤 기록
     alive(room).forEach(function (q) {
       if (q.role !== 'serialKiller') return;
       if (blocked[q.id] && ropt(room, 'serialKiller', 'killBlockers')) (blockedBy[q.id] || []).forEach(function (b) { attacks.push({ target: b, by: 'serialKiller', from: q.id, power: 1 }); res(q.id, F(RT.serialKiller.blocker, { 이름: P(b) })); });
       if (!acts[q.id] || acts[q.id].kind !== 'serialKiller') q.skRested = true;
     });
+    // 살인 처리 순서 (원작 사망 원인 순서): 퇴역군인 → 간수·납치범 처형 → 감전 → 자경대원 → 마피아 → 연쇄 살인마 → 방화범 → 대량 학살자 → 어릿광대 저주 → 변장자 → 자살 → 마녀의 저주
+    var KILL_ORDER = { veteran: 1, jail: 2, kidnap: 2, electro: 3, vigilante: 4, mafia: 5, serialKiller: 7, arsonist: 9, massMurderer: 11, jester: 12, disguiser: 14, vigiSuicide: 16, witchCurse: 17 };
+    attacks.forEach(function (a, i) { a.i = i; });
+    attacks.sort(function (x, y) { return (KILL_ORDER[x.by] || 10) - (KILL_ORDER[y.by] || 10) || x.i - y.i; });
     var heals = {}, healUsed = {}, guards = {}, usedBg = {};
     Object.keys(acts).forEach(function (id) {
       var a = acts[id];
@@ -977,14 +1026,14 @@ var MafiaEngine = (function () {
       if (a.kind === 'bodyguard') (guards[a.targets[0]] = guards[a.targets[0]] || []).push(id);
     });
     function healsLeft(q) { return healable(room, q) ? (heals[q.id] || []).length - (healUsed[q.id] || 0) : 0; }
-    var disguised = null, wdSaves = [], mmKills = {}, mmVic = {};
+    var disguised = null, wdSaves = [], mmKills = {}, mmVic = {}, mmStep = {}, mmTried = {};
     function die(q, cause, from) {
       if (!q || !q.alive) return false;
       if (cleanBy[q.id]) { q.hideRole = true; q.hideWill = true; q.hideCause = true; }   // 관리인: 직업, 유언, 사인을 숨긴다 (누가 죽였는지 모르게)
       kill(room, q, cause, now, HIDDEN);           // 모두에게는 아침에 발견될 때 공개
       nightDeaths.push({ pid: q.id, by: cause });
       q.deathCauses = [cause];
-      if (from && from !== q.id && ['vigiSuicide', 'jester'].indexOf(cause) < 0) crime(room, from, 'murder');
+      if (from && from !== q.id && ['vigiSuicide', 'jester', 'witchCurse'].indexOf(cause) < 0) crime(room, from, 'murder');
       if (from && busOf[from]) crime(room, busOf[from], 'murder');   // 버스 때문에 바뀐 대상이 죽으면 버스기사에게 살인
       if (hideOf[q.id]) crime(room, hideOf[q.id], 'murder');
       if (cause === 'busDriver' && busOf[q.id]) feat(room, busOf[q.id], 'roadkill');   // 로드킬: 바꾼 자리 때문에 살인직이 자기 공격에
@@ -1001,42 +1050,49 @@ var MafiaEngine = (function () {
     }
     attacks.forEach(function (a) {
       if (a.from && a.from === a.target && busOf[a.from]) a = { target: a.target, by: 'busDriver', from: a.from, power: a.power, quiet: a.quiet };   // 버스 때문에 자기 공격이 자기에게: 버스에 치임
-      var t = byPid(room, a.target), from = a.from && byPid(room, a.from), NT = (t && cleanBy[t.id] ? Texts.NIGHT.cleaned : Texts.NIGHT[a.by]) || Texts.NIGHT.mafia, style = a.by === 'kidnap' ? 'jail' : isMM(a.by) ? 'massMurderer' : a.by;
+      // 밤 문구 (원작): 공격이 들어가면 붉은 문구(비명까지), 방어에 막히면 소리만. 죽었는지는 아침에 발견될 때 안다. 관리인이 치운 시신도 밤 문구는 그대로
+      var t = byPid(room, a.target), from = a.from && byPid(room, a.from), NT = Texts.NIGHT[a.by] || Texts.NIGHT.mafia, style = a.by === 'kidnap' ? 'jail' : isMM(a.by) ? 'massMurderer' : a.by;
+      if (a.mm && from && !mmStep[from.id]) { mmStep[from.id] = { lines: [] }; steps.push(mmStep[from.id]); }
       var line = function (txt) { return a.quiet || !txt ? [] : [{ text: txt, kind: 'sound' }]; };
+      var noise = function () { return a.quiet || !NT.sound ? [] : [{ text: NT.sound, kind: 'noise' }]; };
       if (!t) return;
+      if (a.by === 'disguiser' && (!from || !from.alive || !t.alive)) return;   // 변장은 가장 나중: 그 전에 변장자나 대상이 죽으면 실행되지 않음
+      if (a.by === 'arsonist' && !t.alive) return;   // 먼저 다른 살인에 죽은 사람은 휘발유도 함께 사라져 불이 붙지 않음 (원작)
       if (!t.alive) {
         // 오늘 밤 이미 죽은 사람에게 또 죽을 만한 공격이 들어오면 사인을 겹쳐 적는다 (예: 마피아 총격 + 어릿광대 저주)
         var dd = nightDeaths.filter(function (d) { return d.pid === t.id; })[0];
-        var wouldKill = a.power >= 9 || a.power > Math.max(defenseOf(room, t), vest[t.id] ? 1 : 0, alert[t.id] ? 1 : 0);
-        if (dd && wouldKill && !jailedIds[t.id] && t.deathCauses.indexOf(a.by) < 0) {
+        var wouldKill = a.power >= 9 || a.power > Math.max(defenseOf(room, t), vest[t.id] ? 1 : 0, alert[t.id] ? 2 : 0, jailedIds[t.id] ? 1 : 0);
+        if (dd && wouldKill && t.deathCauses.indexOf(a.by) < 0) {
           t.deathCauses.push(a.by); steps.push({ lines: line(NT.kill) });
-          if (a.from && ['vigiSuicide', 'jester'].indexOf(a.by) < 0) crime(room, a.from, 'murder');
+          if (a.from && ['vigiSuicide', 'jester', 'witchCurse'].indexOf(a.by) < 0) crime(room, a.from, 'murder');
         }
         return;
       }
-      if (a.power >= 9) {   // 감옥 처형, 자살, 저주, 감전: 막을 수 없다
-        steps.push({ lines: line(NT.kill), fx: [{ pid: t.id, fx: a.by === 'vigiSuicide' ? 'suicide' : 'attacked', style: style }] });
+      if (a.power >= 9) {   // 감옥 처형, 자살, 저주, 감전: 방어로 막을 수 없다 (어릿광대로 인한 자살만 의사가 살릴 수 있음)
+        var hl9 = a.healable && healsLeft(t) > 0;
+        steps.push({ lines: line(NT.kill), fx: [{ pid: t.id, fx: a.by === 'vigiSuicide' ? 'suicide' : 'attacked', style: style }].concat(hl9 ? [{ pid: t.id, fx: 'healed' }] : []) });
+        if (hl9) { healOne(t); return; }
         die(t, a.by, a.from); steps.push({ fx: [{ pid: t.id, fx: 'dead' }] });
         return;
       }
-      if (jailedIds[t.id]) { steps.push({ lines: line(NT.sound || NT.kill) }); return; }   // 감옥 안은 안전
-      // 경호원: 공격자와 맞서 싸워 둘 다 죽는다 (퇴역군인의 사격은 못 막음)
-      if (a.by !== 'veteran') {
+      // 경호원: 공격자와 맞서 싸워 둘 다 죽는다. 퇴역군인의 경계 사격도 막는다(퇴역군인은 경계 중 강력한 방어라 보통 살아남음). 방화는 막지 못함
+      if (a.by !== 'arsonist') {
         var bgs = (guards[t.id] || []).filter(function (id) { var b = byPid(room, id); return b.alive && !usedBg[id]; });
         if (bgs.length) {
           var bg = byPid(room, bgs[0]); usedBg[bg.id] = true;
           steps.push({ lines: line(Texts.NIGHT.bodyguard.kill), fx: [{ pid: t.id, fx: 'protected' }] });
           res(bg.id, F(RT.bodyguard.fought, { 이름: P(t.id) }));
-          var bgPow = ropt(room, 'bodyguard', 'ignoreImmune') ? 3 : 2;
-          if (from && from.alive && from.id !== bg.id && bgPow > defenseOf(room, from)) { die(from, 'bodyguard', bg.id); steps.push({ fx: [{ pid: from.id, fx: 'dead' }] }); }
+          var bgPow = ropt(room, 'bodyguard', 'ignoreImmune') ? 2 : 1, fromDef = from ? Math.max(defenseOf(room, from), alert[from.id] ? 2 : 0, vest[from.id] ? 1 : 0) : 0;
+          if (from && from.alive && from.id !== bg.id && bgPow > fromDef) { die(from, 'bodyguard', bg.id); steps.push({ fx: [{ pid: from.id, fx: 'dead' }] }); }
           if (!ropt(room, 'bodyguard', 'unhealable') && healsLeft(bg) > 0) { healOne(bg); steps.push({ fx: [{ pid: bg.id, fx: 'attacked', style: style }, { pid: bg.id, fx: 'healed' }] }); }
           else { steps.push({ fx: [{ pid: bg.id, fx: 'attacked', style: style }] }); die(bg, a.by, a.from); steps.push({ fx: [{ pid: bg.id, fx: 'dead' }] }); }
           return;
         }
       }
-      var baseDef = defenseOf(room, t), def = Math.max(baseDef, vest[t.id] ? 1 : 0, alert[t.id] ? 1 : 0);
+      // 방어 등급: 직업 기본 방어, 방탄조끼 = 기본, 감옥 안 = 기본, 경계 중 퇴역군인 = 강력
+      var baseDef = defenseOf(room, t), def = Math.max(baseDef, vest[t.id] ? 1 : 0, alert[t.id] ? 2 : 0, jailedIds[t.id] ? 1 : 0);
       if (a.power > def) {
-        var hl = healsLeft(t) > 0;
+        var hl = !a.unhealable && healsLeft(t) > 0;
         steps.push({ lines: line(NT.kill), fx: [{ pid: t.id, fx: 'attacked', style: style }].concat(hl ? [{ pid: t.id, fx: 'healed' }] : []) });
         if (hl) {
           var hr = healOne(t);
@@ -1050,8 +1106,12 @@ var MafiaEngine = (function () {
         if (a.by === 'veteran') res(a.from, F(RT.veteran.shot, { 이름: P(t.id) }));
       } else {
         // 밤 무적·방어 등급·방탄조끼·경계: 공격받은 연출을 0.5초 만에 끊고 막아 냈다는 연출로
-        steps.push({ lines: line(NT.sound || NT.kill), fx: [{ pid: t.id, fx: 'attacked', style: style, ms: 500 }, { pid: t.id, fx: vest[t.id] && baseDef < 1 && !alert[t.id] ? 'vest' : 'survived' }] });
+        steps.push({ lines: noise(), fx: [{ pid: t.id, fx: 'attacked', style: style, ms: 500 }, { pid: t.id, fx: vest[t.id] && baseDef < 1 && !alert[t.id] && !jailedIds[t.id] ? 'vest' : 'survived' }] });
+        if (a.by === 'busDriver' && from) res(from.id, RT.busDriver.dodged);   // 버스에 치일 뻔했으나 밤 무적이라 피함
       }
+    });
+    Object.keys(mmStep).forEach(function (id) {   // 대량 학살: 실제로 죽인 수로 한 번만 (죽인 사람이 없으면 소리만)
+      var k = mmKills[id] || 0; mmStep[id].lines = k ? [{ text: Texts.NIGHT[mmKey(k)].kill, kind: 'sound' }] : [{ text: Texts.NIGHT.massMurderer.sound, kind: 'noise' }];
     });
     Object.keys(mmKills).forEach(function (id) { if (mmKills[id] >= 2) crime(room, id, 'destruction'); if (mmKills[id] >= 4) feat(room, id, 'leatherface'); });   // 레더페이스: 한 번에 네 명 이상
     // 대량 학살: 한 번에 죽인 수(1, 2, 3, 4, 5 이상)에 따라 아침 발견 모습과 사인을 더 끔찍하게
@@ -1067,26 +1127,29 @@ var MafiaEngine = (function () {
       if (q.away || q.suicideNight === room.nights) { delete q.suicideNight; die(q, 'suicide', null); }
     });
     // 6. 개종(이교도), 구원(요술사), 영입(비밀조합장, 대부), 회계, 기억
+    var convSounded = false;
     function convert(t, by, ignoreImmune) {
       var into = convertInto(room, t, ignoreImmune); if (!into) return false;
       t.role = into;
-      steps.push({ lines: [{ text: Texts.NIGHT.convert.kill, kind: 'sound' }], fx: [{ pid: t.id, fx: 'converted' }] });
+      steps.push({ fx: [{ pid: t.id, fx: 'converted' }] });   // 개종 성공은 본인과 이교 집단만 안다 (모두에게는 시도할 때의 소리뿐)
       res(t.id, F(RT.cult.me, { 직업: Roles.byId[into].name }));
       return true;
     }
     if (converter) {
       var ct = byPid(room, cTarget);
-      var blockC = ct && ct.alive && ((ropt(room, 'doctor', 'blockConvert') && (heals[ct.id] || []).some(function (h) { return byPid(room, h).role === 'doctor'; })) ||
+      var masonOffer = ct && Object.keys(acts).some(function (id) { return acts[id].kind === 'masonLeader' && acts[id].targets[0] === ct.id && byPid(room, id).alive; });   // 조합장의 영입 제안을 받는 사람은 개종되지 않음 (원작)
+      var blockC = !converter.alive || masonOffer || ct && ct.alive && ((ropt(room, 'doctor', 'blockConvert') && (heals[ct.id] || []).some(function (h) { return byPid(room, h).role === 'doctor'; })) ||
         (ropt(room, 'bodyguard', 'blockConvert') && (guards[ct.id] || []).length));
       if (ct && ct.alive && ropt(room, 'doctor', 'knowConvert')) (heals[ct.id] || []).forEach(function (h) { if (byPid(room, h).role === 'doctor') res(h, F(RT.cult.doctorKnow, { 이름: P(ct.id) })); });
       if (ct) crime(room, converter.id, 'soliciting');
-      if (ct && ct.alive && !blockC && convert(ct, converter.id)) { crime(room, converter.id, 'conspiracy'); room.cultLast = nightNo(room); alive(room).filter(isCult).forEach(function (q) { if (q !== ct) res(q.id, F(RT.cult.converted, { 이름: P(ct.id) })); }); }
+      if (ct && ct.alive && converter.alive) { steps.push({ lines: [{ text: Texts.NIGHT.convert.kill, kind: 'sound' }] }); convSounded = true; }   // 개종하러 간 이교도가 그날 밤 죽으면 시도 자체가 무효   // 개종 시도를 당하면 소리가 난다 (원작: 시도만으로도)
+      if (ct && ct.alive && !blockC && convert(ct, converter.id)) { room.cult.used++; crime(room, converter.id, 'conspiracy'); room.cultLast = nightNo(room); alive(room).filter(isCult).forEach(function (q) { if (q !== ct) res(q.id, F(RT.cult.converted, { 이름: P(ct.id) })); }); }
       else if (ct) res(converter.id, F(RT.cult.fail, { 이름: P(ct.id) }));
     }
     wdSaves.forEach(function (s) {
       var wd = byPid(room, s.wd), t = byPid(room, s.t); if (!t.alive) return;
       useOne(wd, 'saves'); if (ropt(room, 'witchDoctor', 'cooldown')) wd.wdRest = nightNo(room) + 1;
-      var wasCult = isCult(t), conv = convert(t, wd.id, true);
+      var wasCult = isCult(t), conv = wd.alive && convert(t, wd.id, true);   // 그날 밤 요술사가 죽었으면 치료만 (원작)
       if (conv) crime(room, wd.id, 'conspiracy');
       if (!wasCult) {   // 태생의 차이: 구원한 두 사람 중 한 명은 개종되고, 다른 한 명은 개종되지 않음
         room.featN = room.featN || {}; var ok = room.featN['wdok:' + wd.id] = room.featN['wdok:' + wd.id] || [], no = room.featN['wdno:' + wd.id] = room.featN['wdno:' + wd.id] || [];
@@ -1100,7 +1163,8 @@ var MafiaEngine = (function () {
       if (a.kind === 'amnesiac') {   // 기억상실자: 죽은 사람의 직업으로 (설정으로 막은 분류, 이미 있는 유일 직업은 안 됨)
         var nr = roleOf(t), kil = nr.cats.indexOf('killing') >= 0 || nr.faction === 'nk';
         var okA = !(nr.faction === 'town' && !ropt(room, 'amnesiac', 'canTown')) && !(nr.faction === 'mafia' && !ropt(room, 'amnesiac', 'canMafia')) && !(kil && !ropt(room, 'amnesiac', 'canKilling'))
-          && !(nr.unique && alive(room).some(function (q) { return q.role === nr.id; })) && nr.id !== 'amnesiac';
+          && !(nr.unique && alive(room).some(function (q) { return q.role === nr.id; })) && nr.id !== 'amnesiac'
+          && ['godfather', 'mayor', 'marshal', 'crier', 'judge', 'masonLeader', 'witchDoctor'].indexOf(nr.id) < 0;   // 원작: 설정과 무관하게 될 수 없는 직업
         if (!okA || !L.alive) { res(id, F(RT.amnesiac.fail, { 이름: P(t.id), 직업: nr.name })); return; }
         useOne(L, 'remember'); L.role = nr.id;
         res(id, F(RT.amnesiac.done, { 이름: P(t.id), 직업: nr.name }));
@@ -1111,10 +1175,12 @@ var MafiaEngine = (function () {
       if (a.kind === 'masonLeader') {
         crime(room, id, 'soliciting');
         if (t.role === 'citizen') { t.role = 'mason'; useOne(L, 'recruits'); res(id, F(RT.masonLeader.ok, { 이름: P(t.id) })); res(t.id, RT.masonLeader.joined); }
-        else if (isCult(t)) {
-          crime(room, id, 'trespass');
-          steps.push({ lines: [{ text: Texts.NIGHT.masonLeader.kill, kind: 'sound' }], fx: [{ pid: t.id, fx: 'attacked', style: 'masonLeader' }] });
-          die(t, 'masonLeader', id); steps.push({ fx: [{ pid: t.id, fx: 'dead' }] });
+        else if (isCult(t)) {   // 이교 세력 처치: 기본 공격 (밤 무적, 감옥, 치료에 막힘). 시도만 해도 횟수가 준다
+          crime(room, id, 'trespass'); useOne(L, 'recruits');
+          var mDef = Math.max(defenseOf(room, t), vest[t.id] ? 1 : 0, jailedIds[t.id] ? 1 : 0), mHeal = mDef < 1 && healsLeft(t) > 0;
+          steps.push({ lines: [mDef >= 1 ? { text: Texts.NIGHT.masonLeader.sound, kind: 'noise' } : { text: Texts.NIGHT.masonLeader.kill, kind: 'sound' }], fx: [{ pid: t.id, fx: 'attacked', style: 'masonLeader', ms: mDef >= 1 ? 500 : undefined }].concat(mHeal ? [{ pid: t.id, fx: 'healed' }] : mDef >= 1 ? [{ pid: t.id, fx: 'survived' }] : []) });
+          if (mHeal) healOne(t);
+          else if (mDef < 1) { die(t, 'masonLeader', id); steps.push({ fx: [{ pid: t.id, fx: 'dead' }] }); }
           res(id, F(RT.masonLeader.zealot, { 이름: P(t.id) }));
         } else res(id, F(RT.masonLeader.fail, { 이름: P(t.id) }));
       } else if (a.kind === 'recruit') {   // 대부 영입: 성공해야 횟수가 줄어든다
@@ -1126,7 +1192,7 @@ var MafiaEngine = (function () {
       } else if (a.kind === 'auditor') {   // 회계사: 그 세력의 가장 약한 직업으로
         useOne(L, 'uses');
         var tf = roleOf(t).faction, nr2 = tf === 'town' ? 'citizen' : tf === 'mafia' ? 'mafioso' : 'scumbag';
-        if ((tf === 'mafia' && !ropt(room, 'auditor', 'auditMafia')) || (defenseOf(room, t) > 0 && !ropt(room, 'auditor', 'auditImmune')) || t.role === nr2) { res(id, F(RT.auditor.fail, { 이름: P(t.id) })); return; }
+        if (isCult(t) || (tf === 'mafia' && !ropt(room, 'auditor', 'auditMafia')) || (defenseOf(room, t) > 0 && !ropt(room, 'auditor', 'auditImmune')) || t.role === nr2) { res(id, F(RT.auditor.fail, { 이름: P(t.id) })); return; }   // 이교 세력은 설정과 관계없이 회계 불가 (원작)
         t.role = nr2; var an = Roles.byId[nr2].name; crime(room, id, 'corruption');
         res(id, F(RT.auditor.done, { 이름: P(t.id), 직업: an })); res(t.id, F(RT.auditor.me, { 직업: an }));
       }
@@ -1429,17 +1495,17 @@ var MafiaEngine = (function () {
   function checkWin(room, now, dayStart) {
     if (room.result) return true;
     var al = alive(room);
-    if (!al.length) { finish(room, null, '모두 죽어 무승부입니다.', now); return true; }
+    if (!al.length) { finish(room, null, '모두 죽었습니다.', now); return true; }   // 처형된 어릿광대, 목표를 이룬 처형자 등은 그래도 승리 (원작)
     var g = blockingGroups(room), keys = Object.keys(g);
-    if (keys.length <= 1) { finish(room, keys[0] || null, keys[0] ? groupName(keys[0]) + '만 남았습니다.' : '대립하는 세력이 모두 사라졌습니다.', now); return true; }
-    // 1대1: 원작은 낮이 될 때만 판정하지만, 처형 직후에 2명이 남아도 쓸데없이 밤을 보내지 않고 바로 판정
-    if (al.length === 2 && ropt(room, 'citizen', 'winDuel')) {
+    if (keys.length <= 1) { finish(room, keys[0] || null, keys[0] ? groupName(keys[0]) + '만 남았습니다.' : '중립 세력만 남았습니다.', now); return true; }
+    // 1대1 (2명 이하): 원작대로 낮이 될 때만 판정. 처형으로 2명이 남아도 밤을 한 번 더 보낸다
+    if (dayStart && al.length === 2 && ropt(room, 'citizen', 'winDuel')) {
       var cz = al.filter(function (q) { return q.role === 'citizen'; })[0], mf = al.filter(isMafia)[0];
       if (cz && mf) { finish(room, 'town', '시민과 마피아가 1대1로 남아 시민이 이겼습니다.', now); return true; }
     }
     var dg = decided(room);
     if (dg && al.length > 2) { finish(room, dg, groupName(dg) + '이(가) 남은 사람들의 처형 과반을 막을 수 있고, 시민 쪽에 판을 뒤집을 직업이 없어 승부가 났습니다.', now); return true; }
-    if (al.length <= 2) {
+    if (dayStart && al.length <= 2) {
       keys.sort(function (a, b) {
         if (ropt(room, 'serialKiller', 'beatsArson') && a === 'nk:serialKiller' && b === 'nk:arsonist') return -1;
         if (ropt(room, 'serialKiller', 'beatsArson') && b === 'nk:serialKiller' && a === 'nk:arsonist') return 1;
@@ -1466,7 +1532,17 @@ var MafiaEngine = (function () {
       else if (r.faction === 'nb') win = p.role === 'jester' ? !!p.won : p.role === 'executioner' ? (!!p.won && (p.alive || !ropt(room, 'executioner', 'mustSurvive'))) : p.alive;
       if (win) winners.push(p.id);
     });
-    room.result = { group: group, groupName: group ? groupName(group) : '무승부', reason: reason, winners: winners, at: now };
+    // 대립 세력 없이 끝나면(중립만 남았거나 모두 죽음): 원작의 결말 순서로 누구의 승리인지 정한다
+    //   중립 악만: 님프 > 마녀 > 판사 > 회계사 > 인간쓰레기 / 중립 선만 또는 아무도 없음: 처형자 > 어릿광대 > 생존자 > 기억상실자 (승리 조건을 채운 사람)
+    var ending = null;
+    if (!group && winners.length) {
+      var W = winners.map(function (id) { return byPid(room, id); });
+      var neAlive = W.filter(function (q) { return q.alive && roleOf(q).faction === 'ne' && !roleOf(q).cult; }).map(function (q) { return q.role; });
+      ending = ['nymph', 'witch', 'judge', 'auditor', 'scumbag'].filter(function (r) { return neAlive.indexOf(r) >= 0; })[0] || null;
+      if (!ending) { var nbW = W.map(function (q) { return q.role; }); ending = ['executioner', 'jester', 'survivor', 'amnesiac'].filter(function (r) { return nbW.indexOf(r) >= 0; })[0] || null; }
+    }
+    var gName = group ? groupName(group) : ending ? Roles.byId[ending].name : '무승부';
+    room.result = { group: group, ending: ending, groupName: gName, reason: reason, winners: winners, at: now };
     if (room.pending) { // 수동 모드에서 밤에 끝나면 모아 둔 결과를 바로 공개
       var pd = room.pending; room.pending = null;
       pd.log.forEach(function (x) { pushCap(room.log, x, MAX_LOG); });
@@ -1475,7 +1551,7 @@ var MafiaEngine = (function () {
     }
     setPhase(room, 'end', now, null);
     mark(room, '게임 끝', now, 'end');
-    announce(room, '게임 끝! ' + (group ? groupName(group) + ' 승리. ' : '') + reason, now, 'end');
+    announce(room, '게임 끝! ' + (group || ending ? gName + ' 승리. ' : '') + reason, now, 'end');
   }
 
   // 묘지에서 사인에 마우스를 올리면 보이는 설명 (아침 공개 문장과 같은 결)
@@ -1598,7 +1674,7 @@ var MafiaEngine = (function () {
     var day = DAY_PHASES.indexOf(room.phase) >= 0 || room.phase === 'nick', night = room.phase === 'night';
     var rights = { all: { read: true, write: false }, mafia: { read: false, write: false }, mason: { read: false, write: false }, cult: { read: false, write: false }, voice: { read: false, write: false }, jail: { read: false, write: false }, anon: { read: false, write: false }, dead: { read: false, write: false } };
     if (hostView) {
-      rights.mafia.read = chat; rights.mason.read = chat; rights.cult.read = chat; rights.jail.read = chat; rights.anon.read = true; rights.dead.read = true;
+      rights.mafia.read = chat; rights.mason.read = chat; rights.cult.read = chat; rights.jail.read = true; rights.anon.read = true; rights.dead.read = true;
       rights.all.write = !ingame; return rights;
     }
     if (!p) return rights;
@@ -1609,12 +1685,13 @@ var MafiaEngine = (function () {
       else if (room.phase === 'defense') rights.all.write = !!room.trial && room.trial.target === p.id && (!silenced || !!ropt(room, 'blackmailer', 'trialTalk'));
       else rights.all.write = !silenced;
     }
-    if (chat && ingame && (isMafia(p) || (r && r.id === 'spy' && p.alive))) {
+    var spyJailed = r && r.id === 'spy' && night && (myJail(room, p.id) || {}).target === p.id;   // 감옥에 갇힌 정보원은 그날 밤 마피아 대화를 못 들음 (원작)
+    if (chat && ingame && (isMafia(p) || (r && r.id === 'spy' && p.alive && !spyJailed))) {
       rights.mafia.read = true; rights.mafia.write = isMafia(p) && pal && night;
     }
     if (chat && ingame && isMason(p)) { rights.mason.read = true; rights.mason.write = pal && night; }
     var J = myJail(room, p.id);   // 감옥: 가둔 사람과 갇힌 사람만, 그날 밤에만
-    if (chat && night && J && pal) { rights.jail.read = true; rights.jail.write = true; }
+    if (night && J && pal) { rights.jail.read = true; rights.jail.write = true; }   // 음성 모드여도 감옥 대화는 채팅으로 (밤에는 말할 수 없으므로)
     if (ingame && r && r.anonSpeak) { rights.anon.read = true; rights.anon.write = pal && night; }
     if (chat && ingame && isCult(p)) { rights.cult.read = true; rights.cult.write = pal && night; }
     var NY = room.nymph;   // 님프: 현혹한 다음 날, 그 사람 이름으로 전체 채팅
@@ -1956,7 +2033,7 @@ var MafiaEngine = (function () {
       slots: slots,                                   // 원작처럼 이번 판 직업 구성(슬롯)은 모두에게 공개
       slotDone: s.countRoles ? countSlots(room, slots, now, seeAll) : null,   // 초보 모드 직업 카운팅
       possibleRoles: possibleRoles(slots, s),         // 직업 도감: 이번 판에 나올 수 있는 직업
-      result: room.result ? { group: room.result.group, groupName: room.result.groupName, reason: room.result.reason, winners: room.result.winners } : null,
+      result: room.result ? { group: room.result.group, ending: room.result.ending || null, groupName: room.result.groupName, reason: room.result.reason, winners: room.result.winners } : null,
       // 판이 끝나면 모두의 재화 획득량 (계정 없는 손님은 acct: false, 보상 없는 판은 모두 0)
       rewards: room.phase === 'end' && room.settled === room.gameNo ? room.players.map(function (q) { var r = room.rewards && room.rewards[q.id]; return { id: q.id, acct: !!q.acct, total: r ? r.total : 0 }; }) : null
     };
@@ -1992,4 +2069,4 @@ var MafiaEngine = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = MafiaEngine;
 
-;if (typeof window !== 'undefined') (window.MAFIA_BUILDS = window.MAFIA_BUILDS || {})['engine'] = '0b1ed42e';
+;if (typeof window !== 'undefined') (window.MAFIA_BUILDS = window.MAFIA_BUILDS || {})['engine'] = '8c9cc03e';

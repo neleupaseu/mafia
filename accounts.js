@@ -65,20 +65,58 @@ var MafiaAccounts = (function (Roles, Texts) {
   function login(store, id, pw, sha, rand) {
     var acc = store.all().filter(function (a) { return a.id.toLowerCase() === String(id || '').trim().toLowerCase(); })[0];
     if (!acc || pwHash(sha, acc.salt, String(pw || '')) !== acc.pwHash) err('acct_login');
-    var tk = issue(acc, sha, rand); store.put(acc);
+    var tk = issue(acc, sha, rand); migrateTitles(acc); store.put(acc);
     return { token: tk, account: pub(acc, store) };
   }
   function byToken(store, token, sha) {
     if (!token) return null;
     var h = sha('tk:' + token);
-    return store.all().filter(function (a) { return (a.tokens || []).indexOf(h) >= 0; })[0] || null;
+    var a = store.all().filter(function (a) { return (a.tokens || []).indexOf(h) >= 0; })[0] || null;
+    if (a && migrateTitles(a)) store.put(a);
+    return a;
   }
+  /* 칭호: 상점에서 사지 않고, 달성한 업적이나 직업별 10승으로 얻는다. 대기실에서만 닉네임 앞에 보임
+   * acc.title = 업적 id 또는 'rt_직업' (그 직업으로 10번 이긴 칭호). acc.rwc = 직업별 승리 수, acc.titleGrants = 관리자가 준 직업 칭호 */
+  var ROLE_TITLE_WINS = 10;
+  // 예전에 상점에서 팔던 칭호: 산 사람에게 값을 돌려주고 칭호란에서 뺀다
+  var LEGACY_TITLES = { t_rookie: 30, t_liar: 60, t_survivor: 80, t_judge: 120, t_shadow: 200, t_legend: 400, t_night: 50, t_sharp: 90, t_silent: 140, t_reverse: 300, t_roadkill: 300,
+    t_veteran: 300, t_doctor: 300, t_hell: 300, t_leather: 300, t_birth: 300 };
+  function migrateTitles(a) {
+    var own = a.owned || [], back = 0, keep = own.filter(function (x) { if (LEGACY_TITLES[x] != null) { back += LEGACY_TITLES[x]; return false; } return true; });
+    var badTitle = !!a.title && !titleName(a, a.title);
+    if (keep.length === own.length && !badTitle) return false;
+    a.owned = keep; a.coins = (a.coins || 0) + back; if (back) a.titleRefund = (a.titleRefund || 0) + back;
+    if (badTitle) a.title = '';
+    return true;
+  }
+  function roleTitleName(role) { var r = Roles.byId[role]; return r ? (Texts.ROLE_TITLES[role] || r.name) : ''; }
+  function titleEarned(a, id) {
+    if (!id) return false;
+    if (id.indexOf('rt_') === 0) { var role = id.slice(3); return !!Roles.byId[role] && (((a.rwc || {})[role] || 0) >= ROLE_TITLE_WINS || (a.titleGrants || []).indexOf(id) >= 0); }
+    return (a.ach || []).indexOf(id) >= 0 && !!achById(id);
+  }
+  function titleName(a, id) {
+    if (!titleEarned(a, id)) return '';
+    if (id.indexOf('rt_') === 0) return roleTitleName(id.slice(3));
+    var x = achById(id); return x ? x.name : '';
+  }
+  function titleList(a) {
+    var L = (a.ach || []).filter(function (id) { return achById(id); }).map(function (id) { return { id: id, name: achById(id).name }; });
+    Roles.list.forEach(function (r) { var id = 'rt_' + r.id; if (titleEarned(a, id)) L.push({ id: id, name: roleTitleName(r.id), role: true }); });
+    return L;
+  }
+  function setTitle(store, acc, id) {
+    id = id || '';
+    if (id && !titleEarned(acc, id)) err('title_locked');
+    acc.title = id; store.put(acc); return pub(acc, store);
+  }
+  function ackRefund(store, acc) { acc.titleRefund = 0; store.put(acc); return pub(acc, store); }
   function logout(store, token, sha) {
     var acc = byToken(store, token, sha); if (!acc) return;
     var h = sha('tk:' + token); acc.tokens = acc.tokens.filter(function (x) { return x !== h; }); store.put(acc);
   }
   // 남에게 보여도 되는 것만
-  var KINDS = ['title', 'nickFx', 'bg', 'exec', 'hat', 'outfit', 'base', 'scene', 'will', 'pet', 'face'];   // exec: 시간 안에 고르지 않았을 때 쓸 기본 처형 방식
+  var KINDS = ['nickFx', 'bg', 'exec', 'hat', 'outfit', 'base', 'scene', 'will', 'pet', 'face'];   // exec: 시간 안에 고르지 않았을 때 쓸 기본 처형 방식
   // 본인에게만 (아이디 포함)
   // 레벨: 판, 승리, 생존으로 쌓는 경험치 (나중에 따로 저장할 때까지 임시 계산)
   // 경험치 = 판이 끝나서 받은 재화 (미션 보상, 그 밖에 판 밖에서 받은 재화는 빼고). xp 칸이 없던 예전 계정은 판, 승리, 생존으로 한 번 환산
@@ -89,7 +127,7 @@ var MafiaAccounts = (function (Roles, Texts) {
     while (xp >= need) { xp -= need; lv++; need = 60 + (lv - 1) * 40; }
     return { level: lv, xp: xp, xpNext: need };
   }
-  function pub(a, store) { var L = level(a); return { level: L.level, xp: L.xp, xpNext: L.xpNext, hat: a.hat || '', outfit: a.outfit || '', base: a.base || '', scene: a.scene || '', will: a.will || '', pet: a.pet || '', face: a.face || '', ach: (a.ach || []).slice(), rw: (a.rw || []).slice(), id: a.id, nick: a.nick || a.id, nickFree: Math.max(0, FREE_NICK_CHANGES - (+a.nickChanges || 0)), inv: (function (o) { var r = {}; Object.keys(o || {}).forEach(function (k) { var v = Math.max(0, Math.floor(+o[k] || 0)); if (v) r[k] = v; }); return r; })(a.inv), admin: isAdmin(store, a) || undefined, coins: a.coins, games: a.games, wins: a.wins, survived: a.survived, owned: (a.owned || []).slice(), title: a.title || '', nickFx: a.nickFx || '', bg: a.bg || '', exec: a.exec || '' }; }
+  function pub(a, store) { var L = level(a); return { level: L.level, xp: L.xp, xpNext: L.xpNext, hat: a.hat || '', outfit: a.outfit || '', base: a.base || '', scene: a.scene || '', will: a.will || '', pet: a.pet || '', face: a.face || '', ach: (a.ach || []).slice(), rw: (a.rw || []).slice(), rwc: Object.assign({}, a.rwc || {}), titleName: titleName(a, a.title), titles: titleList(a), titleRefund: a.titleRefund || 0, id: a.id, nick: a.nick || a.id, nickFree: Math.max(0, FREE_NICK_CHANGES - (+a.nickChanges || 0)), inv: (function (o) { var r = {}; Object.keys(o || {}).forEach(function (k) { var v = Math.max(0, Math.floor(+o[k] || 0)); if (v) r[k] = v; }); return r; })(a.inv), admin: isAdmin(store, a) || undefined, coins: a.coins, games: a.games, wins: a.wins, survived: a.survived, owned: (a.owned || []).slice(), title: a.title || '', nickFx: a.nickFx || '', bg: a.bg || '', exec: a.exec || '' }; }
   function item(id) { return Texts.SHOP.filter(function (x) { return x.id === id; })[0] || null; }
   function buy(store, acc, itemId) {
     var it = item(itemId); if (!it) err('shop_item');
@@ -110,16 +148,16 @@ var MafiaAccounts = (function (Roles, Texts) {
   }
   function rank(store) {
     return store.all().slice().sort(function (a, b) { return b.coins - a.coins || b.wins - a.wins; }).slice(0, 20)
-      .map(function (a) { return { nick: a.nick || a.id, title: a.title || '', coins: a.coins, games: a.games, wins: a.wins }; });   // 순위표에는 아이디 없이
+      .map(function (a) { return { nick: a.nick || a.id, title: titleName(a, a.title), coins: a.coins, games: a.games, wins: a.wins }; });   // 순위표에는 아이디 없이
   }
   // 게임 안에서 보일 꾸미기 (칭호 이름, 닉네임 효과 이름)
   function look(acc) {
-    var t = item(acc.title), f = item(acc.nickFx), e = item(acc.exec);
+    var f = item(acc.nickFx), e = item(acc.exec);
     var execOwned = (acc.owned || []).map(item).filter(function (x) { return x && x.kind === 'exec'; }).map(function (x) { return x.fx; });
-    var titles = (acc.owned || []).map(item).filter(function (x) { return x && x.kind === 'title'; }).map(function (x) { return x.name; });   // 가진 칭호 모두 (대기실에서 이름을 누르면 보임)
+    var titles = titleList(acc).map(function (x) { return x.name; });   // 가진 칭호 모두 (대기실에서 이름을 누르면 보임)
     var w = item(acc.will);
     var banner = {}; ['hat', 'outfit', 'face', 'pet', 'base', 'scene'].forEach(function (k) { var it = item(acc[k]); if (it && it.fx) banner[k] = it.fx; });   // 사형대에 오르면 모두에게 보일 배너 (테마는 넣지 않음)
-    return { banner: banner, nick: acc.nick || acc.id, willFx: w ? w.fx : '', title: t ? t.name : '', titles: titles, nickFx: f ? f.fx : '', execOwned: execOwned, execDefault: e ? e.fx : 'hang' };
+    return { banner: banner, nick: acc.nick || acc.id, willFx: w ? w.fx : '', title: titleName(acc, acc.title), titles: titles, nickFx: f ? f.fx : '', execOwned: execOwned, execDefault: e ? e.fx : 'hang' };
   }
   // 판이 끝났을 때 보상 계산: 계정이 연결된 참가자만
   // 6명 이상, 5분 이상 진행한 판만. 인원 보너스: 5명 넘는 한 명마다 10% 더 (15명이면 200%)
@@ -209,16 +247,18 @@ var MafiaAccounts = (function (Roles, Texts) {
     });
     L.push({ id: 'all', kind: 'all', group: 'all', name: T.all, desc: Texts.fill(T.allDesc, { 수: all.length }), reward: RW.all, roles: all });
     Texts.ACH_SPECIAL.forEach(function (x) { L.push({ id: x.id, kind: 'special', group: 'special', name: x.name, desc: x.desc, reward: x.reward }); });
+    Texts.ACH_SOLO.forEach(function (x) { var r = Roles.byId[x.role]; if (r) L.push({ id: 'solo_' + x.role, kind: 'solo', group: r.faction, name: x.name, desc: x.desc, reward: x.reward }); });
     return (ACH = L);
   }
   function achById(id) { return achList().filter(function (x) { return x.id === id; })[0] || null; }
   function achCheck(acc, role, won, feats) {
     acc.rw = acc.rw || []; acc.ach = acc.ach || [];
     if (won && role && acc.rw.indexOf(role) < 0) acc.rw.push(role);
+    if (won && role) { acc.rwc = acc.rwc || {}; acc.rwc[role] = (acc.rwc[role] || 0) + 1; }   // 직업별 승리 수 (10승이면 그 직업 칭호)
     var got = [];
     achList().forEach(function (x) {
       if (acc.ach.indexOf(x.id) >= 0) return;
-      var ok = x.kind === 'special' ? (feats || []).indexOf(x.id) >= 0 : x.roles.every(function (r) { return acc.rw.indexOf(r) >= 0; });
+      var ok = x.kind === 'special' || x.kind === 'solo' ? (feats || []).indexOf(x.id) >= 0 : x.roles.every(function (r) { return acc.rw.indexOf(r) >= 0; });
       if (ok) { acc.ach.push(x.id); got.push(x); }
     });
     return got;
@@ -227,7 +267,7 @@ var MafiaAccounts = (function (Roles, Texts) {
   function profile(store, id) {
     var a = byId(store, id); if (!a) err('acct_none');
     var L = level(a);
-    return { nick: a.nick || a.id, level: L.level, title: a.title || '', games: a.games || 0, wins: a.wins || 0, ach: (a.ach || []).slice(), rw: (a.rw || []).slice() };
+    return { nick: a.nick || a.id, level: L.level, title: titleName(a, a.title), games: a.games || 0, wins: a.wins || 0, ach: (a.ach || []).slice(), rw: (a.rw || []).slice() };
   }
 
   /* 관리자: 계정 목록, 자세히 보기, 재화 조정, 업적과 칭호 부여 (업적 보상 재화는 부여하는 순간 들어감) */
@@ -237,9 +277,9 @@ var MafiaAccounts = (function (Roles, Texts) {
   }
   function adminDetail(store, id) {
     var a = byId(store, id); if (!a) err('acct_none');
-    var L = level(a), titles = (a.owned || []).filter(function (x) { var it = item(x); return it && it.kind === 'title'; });
+    var L = level(a), titles = titleList(a);
     return { id: a.id, nick: a.nick || a.id, level: L.level, xp: L.xp, coins: a.coins || 0, games: a.games || 0, wins: a.wins || 0, survived: a.survived || 0,
-      joined: a.joined || '', last: a.last || '', title: a.title || '', titles: titles, ach: (a.ach || []).slice(), rw: (a.rw || []).slice(), owned: (a.owned || []).length, admin: isAdmin(store, a) || false };
+      joined: a.joined || '', last: a.last || '', title: titleName(a, a.title), titles: titles, rwc: Object.assign({}, a.rwc || {}), ach: (a.ach || []).slice(), rw: (a.rw || []).slice(), owned: (a.owned || []).length, admin: isAdmin(store, a) || false };
   }
   function adminCoins(store, id, mode, n) {
     var a = byId(store, id); if (!a) err('acct_none');
@@ -252,7 +292,8 @@ var MafiaAccounts = (function (Roles, Texts) {
     a.ach = a.ach || []; a.owned = a.owned || [];
     var gotCoins = 0, got = [];
     (achIds || []).forEach(function (x) { var d = achById(x); if (d && a.ach.indexOf(x) < 0) { a.ach.push(x); gotCoins += d.reward; got.push(x); } });
-    (titleIds || []).forEach(function (x) { var it = item(x); if (it && it.kind === 'title' && a.owned.indexOf(x) < 0) a.owned.push(x); });
+    a.titleGrants = a.titleGrants || [];
+    (titleIds || []).forEach(function (x) { if (/^rt_/.test(x) && Roles.byId[x.slice(3)] && a.titleGrants.indexOf(x) < 0) a.titleGrants.push(x); });   // 관리자가 직업 칭호를 줌
     a.coins = (a.coins || 0) + gotCoins; store.put(a);
     return { detail: adminDetail(store, id), coins: gotCoins, ach: got };
   }
@@ -274,6 +315,7 @@ var MafiaAccounts = (function (Roles, Texts) {
       acc.coins += r.total; acc.games++; if (r.won) acc.wins++; if (r.alive) acc.survived++; acc.last = dateText;
       misTrack(acc, r.role, r.won, r.alive, now);
       var fs = ((room.feats || {})[r.pid] || []).slice();
+      if (r.won && room.result && !room.result.group && Texts.ACH_SOLO.some(function (x) { return x.role === r.role; })) fs.push('solo_' + r.role);   // 대립 세력 없이 끝난 판에서 이긴 중립 선, 중립 악: 단독 승리
       r.ach = achCheck(acc, r.role, r.won, fs);   // 새로 달성한 업적 (보상 재화는 바로 더함)
       r.ach.forEach(function (x) { acc.coins += x.reward; });
       store.put(acc);
@@ -369,7 +411,7 @@ var MafiaAccounts = (function (Roles, Texts) {
     list.forEach(function (it) { acc.coins -= it.price; if (it.consumable) { acc.inv = acc.inv || {}; acc.inv[it.fx] = (acc.inv[it.fx] || 0) + 1; } else acc.owned = (acc.owned || []).concat(it.id); });
     store.put(acc); return pub(acc, store);
   }
-  return { adminList: adminList, adminDetail: adminDetail, adminCoins: adminCoins, adminGrant: adminGrant, achList: achList, achById: achById, achCheck: achCheck, profile: profile, roulette: roulette, rouletteMult: mult, missions: missions, claimMission: claimMission, rerollMission: rerollMission, misTrack: misTrack, dayKey: dayKey, weekKey: weekKey, buyMany: buyMany, level: level, register: register, login: login, logout: logout, byToken: byToken, pub: pub, changeNick: changeNick, changePw: changePw, isAdmin: isAdmin, buy: buy, equip: equip, rank: rank, look: look, rewards: rewards, eligible: eligible, settle: settle, item: item };
+  return { setTitle: setTitle, ackRefund: ackRefund, titleList: titleList, titleName: titleName, roleTitleName: roleTitleName, ROLE_TITLE_WINS: ROLE_TITLE_WINS, migrateTitles: migrateTitles, adminList: adminList, adminDetail: adminDetail, adminCoins: adminCoins, adminGrant: adminGrant, achList: achList, achById: achById, achCheck: achCheck, profile: profile, roulette: roulette, rouletteMult: mult, missions: missions, claimMission: claimMission, rerollMission: rerollMission, misTrack: misTrack, dayKey: dayKey, weekKey: weekKey, buyMany: buyMany, level: level, register: register, login: login, logout: logout, byToken: byToken, pub: pub, changeNick: changeNick, changePw: changePw, isAdmin: isAdmin, buy: buy, equip: equip, rank: rank, look: look, rewards: rewards, eligible: eligible, settle: settle, item: item };
 })(typeof MafiaRoles !== 'undefined' ? MafiaRoles : require('./roles.js'), typeof MafiaTexts !== 'undefined' ? MafiaTexts : require('./texts.js'));
 
 /* 버그 제보 (서버와 데모가 함께 쓰는 규칙)
@@ -481,4 +523,4 @@ var MafiaMail = (function () {
 MafiaAccounts.Mail = MafiaMail;
 if (typeof module !== 'undefined') module.exports = MafiaAccounts;
 
-;if (typeof window !== 'undefined') (window.MAFIA_BUILDS = window.MAFIA_BUILDS || {})['accounts'] = '0b1ed42e';
+;if (typeof window !== 'undefined') (window.MAFIA_BUILDS = window.MAFIA_BUILDS || {})['accounts'] = '8c9cc03e';
