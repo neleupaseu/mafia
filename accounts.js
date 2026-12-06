@@ -89,6 +89,8 @@ var MafiaAccounts = (function (Roles, Texts) {
     if (badTitle) a.title = '';
     return true;
   }
+  // 업적 칭호 이름: 직업 첫 승리 업적은 그 직업 이름 그대로 (예: "이교도"), 나머지는 업적 이름
+  function achTitle(x) { if (!x) return ''; if (x.kind === 'role') { var r = Roles.byId[x.id.slice(2)]; if (r) return r.name; } return x.name; }
   function roleTitleName(role) { var r = Roles.byId[role]; return r ? (Texts.ROLE_TITLES[role] || r.name) : ''; }
   function titleEarned(a, id) {
     if (!id) return false;
@@ -98,10 +100,10 @@ var MafiaAccounts = (function (Roles, Texts) {
   function titleName(a, id) {
     if (!titleEarned(a, id)) return '';
     if (id.indexOf('rt_') === 0) return roleTitleName(id.slice(3));
-    var x = achById(id); return x ? x.name : '';
+    return achTitle(achById(id));
   }
   function titleList(a) {
-    var L = (a.ach || []).filter(function (id) { return achById(id); }).map(function (id) { return { id: id, name: achById(id).name }; });
+    var L = (a.ach || []).filter(function (id) { return achById(id); }).map(function (id) { return { id: id, name: achTitle(achById(id)) }; });
     Roles.list.forEach(function (r) { var id = 'rt_' + r.id; if (titleEarned(a, id)) L.push({ id: id, name: roleTitleName(r.id), role: true }); });
     return L;
   }
@@ -411,7 +413,7 @@ var MafiaAccounts = (function (Roles, Texts) {
     list.forEach(function (it) { acc.coins -= it.price; if (it.consumable) { acc.inv = acc.inv || {}; acc.inv[it.fx] = (acc.inv[it.fx] || 0) + 1; } else acc.owned = (acc.owned || []).concat(it.id); });
     store.put(acc); return pub(acc, store);
   }
-  return { setTitle: setTitle, ackRefund: ackRefund, titleList: titleList, titleName: titleName, roleTitleName: roleTitleName, ROLE_TITLE_WINS: ROLE_TITLE_WINS, migrateTitles: migrateTitles, adminList: adminList, adminDetail: adminDetail, adminCoins: adminCoins, adminGrant: adminGrant, achList: achList, achById: achById, achCheck: achCheck, profile: profile, roulette: roulette, rouletteMult: mult, missions: missions, claimMission: claimMission, rerollMission: rerollMission, misTrack: misTrack, dayKey: dayKey, weekKey: weekKey, buyMany: buyMany, level: level, register: register, login: login, logout: logout, byToken: byToken, pub: pub, changeNick: changeNick, changePw: changePw, isAdmin: isAdmin, buy: buy, equip: equip, rank: rank, look: look, rewards: rewards, eligible: eligible, settle: settle, item: item };
+  return { achTitle: achTitle, setTitle: setTitle, ackRefund: ackRefund, titleList: titleList, titleName: titleName, roleTitleName: roleTitleName, ROLE_TITLE_WINS: ROLE_TITLE_WINS, migrateTitles: migrateTitles, adminList: adminList, adminDetail: adminDetail, adminCoins: adminCoins, adminGrant: adminGrant, achList: achList, achById: achById, achCheck: achCheck, profile: profile, roulette: roulette, rouletteMult: mult, missions: missions, claimMission: claimMission, rerollMission: rerollMission, misTrack: misTrack, dayKey: dayKey, weekKey: weekKey, buyMany: buyMany, level: level, register: register, login: login, logout: logout, byToken: byToken, pub: pub, changeNick: changeNick, changePw: changePw, isAdmin: isAdmin, buy: buy, equip: equip, rank: rank, look: look, rewards: rewards, eligible: eligible, settle: settle, item: item };
 })(typeof MafiaRoles !== 'undefined' ? MafiaRoles : require('./roles.js'), typeof MafiaTexts !== 'undefined' ? MafiaTexts : require('./texts.js'));
 
 /* 버그 제보 (서버와 데모가 함께 쓰는 규칙)
@@ -523,4 +525,4 @@ var MafiaMail = (function () {
 MafiaAccounts.Mail = MafiaMail;
 if (typeof module !== 'undefined') module.exports = MafiaAccounts;
 
-;if (typeof window !== 'undefined') (window.MAFIA_BUILDS = window.MAFIA_BUILDS || {})['accounts'] = '8c9cc03e';
+;if (typeof window !== 'undefined') (window.MAFIA_BUILDS = window.MAFIA_BUILDS || {})['accounts'] = 'f61f3396';

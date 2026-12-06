@@ -125,11 +125,9 @@
   .rgdiv { display: flex; align-items: center; gap: 10px; margin: 18px 0 10px; font-weight: 800; color: var(--bone); } .rgdiv:first-child { margin-top: 4px; }
   .rgdiv::after { content: ''; flex: 1; height: 1px; background: #4b5163; } .rgdiv small { color: #9aa1b2; font-weight: 500; }
   .rlh { margin: 10px 0 4px; font-weight: 800; font-size: 13px; color: #e5e0d2; } .rlh .small { font-weight: 500; margin-left: 4px; }
-  .optlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-  .optrow { background: rgba(255,255,255,.035); border-radius: 8px; padding: 6px 8px; }
-  .opth { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .opth b { color: #e5e7eb; }
-  .optdef { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 8px; background: #2a3140; color: #e5e7eb; } .optdef.y { background: #1f3a2c; color: #bbf7d0; } .optdef.n { background: #3a2424; color: #fecaca; }
-  .optl { color: #9aa1b2; margin-top: 3px; } .optl.on { color: #e5e7eb; } .optk { display: inline-block; min-width: 38px; font-weight: 700; margin-right: 6px; color: #aab1c0; }
+  .optlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .optrow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.06); } .optrow:last-child { border-bottom: 0; }
+  .optn { color: #d5d8df; } .optv { white-space: nowrap; color: #8b92a3; font-variant-numeric: tabular-nums; } .optv i { font-style: normal; margin: 0 4px; color: #5b6170; } .optd { color: #f3d98b; }
   .rolebox { background: var(--panel2); border-radius: 12px; padding: 12px 14px; } .rolebox h3 { margin: 0 0 4px; } .rolebox p { margin: 0; font-size: 14px; }
   .profh { margin: 14px 0 4px; font-size: 16px; } .achgot { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .achchip { border: 1px solid #b4935a; color: #f5cf9c; border-radius: 999px; padding: 2px 10px; font-size: 13px; cursor: help; } .achchip.special { border-color: #a78bfa; color: #ddd6fe; } .achchip.faction, .achchip.all { border-color: #fbbf24; color: #fde68a; font-weight: 700; }
@@ -188,7 +186,13 @@
   .ssub { display: flex; gap: 0; margin: 0 16px 10px; padding: 3px; border-radius: 999px; background: #0b0d11; border: 1px solid #3a3f4b; align-self: flex-start; flex: none; }
   .ssub button { min-height: 40px; padding: 6px 18px; border: 0; border-radius: 999px; background: transparent; color: #aab1c0; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
   .ssub button[aria-selected="true"] { background: #2a3140; color: #f5f1e6; box-shadow: inset 0 -2px 0 var(--accent); }
-  .achfilt { margin: 4px 0 10px 0; }
+  .tcur { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; margin-bottom: 10px; border-radius: 12px; background: linear-gradient(90deg, #2a2412, #16181d); border: 1px solid #8a6a1c; }
+  .tcur .tnick { margin-left: 8px; font-size: 18px; } .ptitle.tbig { font-size: 15px; padding: 3px 12px; } .ptitle.off { filter: grayscale(1); opacity: .55; }
+  .trow .achmain { gap: 4px; } .trow .ptitle { align-self: flex-start; margin-left: 0; } .trow.cur { box-shadow: inset 0 0 0 2px #e0b54a; }
+  .achfilt { width: fit-content; margin: 0 16px 10px auto; }
+  .htabs button[data-achtab="title"] { margin-left: 10px; position: relative; color: #f3d98b; background: #2a2412; border: 1px solid #8a6a1c; }
+  .htabs button[data-achtab="title"]::before { content: ''; position: absolute; left: -9px; top: 8px; bottom: 8px; width: 1px; background: #4b5163; }
+  .htabs button[data-achtab="title"][aria-selected="true"] { background: #e0b54a; color: #1a1406; border-color: #e0b54a; }
   .ssub .ssn { font-size: 11px; color: #9aa1b2; background: rgba(255,255,255,.07); border-radius: 999px; padding: 1px 7px; }
   .stile { display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 12px; align-items: center; text-align: left; padding: 10px; min-height: 86px;
     background: #1c2028; border: 2px solid #3a3f4b; border-radius: 12px; color: var(--text); font-weight: 400; }
@@ -415,7 +419,7 @@
   .copytoast.show { opacity: .9; transform: translate(-50%, 0); }
   /* 넓은 화면: 긴 칸은 그 칸 안에서만 스크롤 (마우스가 있는 칸만 내려가고 화면 전체는 그대로) */
   @media (min-width: 861px) {
-    #setBody { max-height: calc(100vh - 290px); min-height: 240px; overflow: auto; overscroll-behavior: contain; padding-right: 6px; }
+    #setBody { max-height: calc(100vh - 340px); min-height: 240px; overflow: auto; overscroll-behavior: contain; padding-right: 6px; }
     #lPlayers { max-height: 46vh; overflow: auto; overscroll-behavior: contain; }
     #hubRooms { max-height: 60vh; overflow: auto; overscroll-behavior: contain; }
     .hubpage .shopbody, .shoppage .shopbody { max-height: calc(100vh - 240px); overflow: auto; overscroll-behavior: contain; }
@@ -579,21 +583,79 @@
     details.role summary { cursor: pointer; font-weight: 600; }
     details.role .opts { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 10px; margin-top: 8px; align-items: center; font-size: 14px; }
     .saverow { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+    /* 대기실: 허브와 같은 결(디스플레이 글꼴 제목, 본 색 탭, 알약 모양 고르기와 스위치) */
+    #lobby .lbhead { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; padding: 18px 22px; margin-bottom: 14px; border-radius: 18px;
+      background: linear-gradient(120deg, #1b1f27, #11141a 60%); border: 2px solid var(--bone); box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+    #lobby .lbkick { display: block; color: #9aa1b2; font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+    #lobby .roomtitle { font-family: var(--disp); font-weight: 400; font-size: clamp(28px, 3.4vw, 42px); line-height: 1.05; color: var(--bone); }
+    #lobby .lbmeta { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    #lobby .lbcode { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 999px; background: #0b0d11; border: 1px solid #3a3f4b; color: #aab1c0; font-size: 13px; }
+    #lobby .lbcode .code { font-size: 18px; letter-spacing: .18em; }
+    #lobby .lbpriv { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(200,16,46,.18); border: 1px solid var(--crimson); color: #fecaca; }
+    #lobby .lbacts { display: flex; gap: 8px; flex-wrap: wrap; } #lobby .lbacts button { min-height: 44px; border-radius: 999px; padding: 8px 18px; font-weight: 700; }
+    #lobby .lbleave { background: transparent; color: #fca5a5; border-color: rgba(248,113,113,.5); }
+    #lobby .lbpanel { background: #11141a; border: 1px solid #2a2f3a; border-radius: 16px; padding: 16px 18px; }
+    #lobby .lbpanel > h2 { font-family: var(--disp); font-weight: 400; font-size: 24px; color: var(--bone); margin: 0 0 12px; display: flex; align-items: baseline; gap: 8px; }
+    #lobby .lbcount { font-family: inherit; font-size: 16px; color: #9aa1b2; }
+    #lobby .lprow { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 10px 4px 12px; margin-bottom: 5px; min-height: 44px; border-radius: 10px; background: #171b22; border-left: 4px solid var(--pc); }
+    #lobby .lpname { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; } #lobby .lpseat { width: 22px; color: #8b92a3; font-weight: 700; font-variant-numeric: tabular-nums; }
+    #lobby .lprow [data-manage] { border-radius: 999px; min-height: 36px; padding: 4px 14px; }
+    #lobby .lbtabs { padding: 0 0 12px; } #lobby .lbtabs button { min-height: 40px; }
+    #lobby .lbset #setBody > .small.muted:first-child { margin-bottom: 10px !important; }
+    #lobby #setBody h3:not(.lsech) { font-family: var(--disp); font-weight: 400; font-size: 18px; color: #e5e0d2; margin: 16px 0 8px; }
+    #lobby #setBody label.opt:has(.tgl) { display: inline-flex; align-items: center; gap: 10px; }
+    #lobby .seg { border-radius: 999px; border-color: #3a3f4b; background: #1c2029; padding: 2px; gap: 2px; } #lobby .seg button { border-radius: 999px; background: transparent; border: 0; padding: 5px 9px; color: #cfcab9; }
+    #lobby .seg button.on { background: var(--bone); color: #15171c; } #lobby .seg button.on.zero { background: #4b5163; color: #fff; }
+    #lobby #setBody input:not([type=checkbox]), #lobby #setBody select { border-radius: 10px; background: #1c2029; border-color: #3a3f4b; }
+    #lobby #setBody .row > label.opt.small { margin-right: 6px; }
+    #lobby .seg button + button { border-left: 0; }
+    #lobby .wtable .pct { position: relative; text-align: right; font-size: 13px; color: #cfcab9; font-variant-numeric: tabular-nums; padding-bottom: 6px; }
+    #lobby .wtable .pct::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px; background: #23272f; }
+    #lobby .wtable .pct .bar { position: absolute; left: 0; bottom: 0; height: 3px; border-radius: 2px; background: var(--accent); z-index: 1; max-width: 100%; display: block; }
+    #lobby .lsec { padding: 14px 0; border-top: 1px solid #23272f; } #lobby .lsec:first-child { border-top: 0; padding-top: 2px; }
+    #lobby .lsech { font-family: var(--disp); font-weight: 400; font-size: 18px; color: #e5e0d2; margin: 0 0 10px; } #lobby .lsech small { font-family: 'Noto Sans KR', sans-serif; font-size: 12px; color: #8b92a3; margin-left: 6px; }
+    #lobby .lgrid { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px 14px; align-items: center; margin-bottom: 8px; }
+    #lobby .lgl { font-weight: 700; color: #cfcab9; font-size: 14px; } #lobby .lgc { display: flex; align-items: center; gap: 10px; }
+    #lobby .lgrid input:not(.lnum) { width: 100%; border-radius: 10px; background: #1c2029; border-color: #3a3f4b; }
+    #lobby .lnum { width: 84px; border-radius: 10px; background: #1c2029; border-color: #3a3f4b; text-align: center; }
+    #lobby .lgrid .cseg { background: #1c2029; } #lobby .cseg button:disabled { opacity: 1; } #lobby .cseg button:disabled:not([aria-checked="true"]) { opacity: .55; }
+    #lobby .ltimes { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+    #lobby .ltime { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 10px; background: #171b22; border: 1px solid #23272f; font-size: 12px; color: #aab1c0; font-weight: 700; }
+    #lobby .ltime input { width: 100%; padding: 6px 8px; text-align: center; border-radius: 8px; background: #0f1217; border-color: #2a2f3a; font-variant-numeric: tabular-nums; }
+    #lobby .lsw { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 10px 2px; border-bottom: 1px solid #1d2128; cursor: pointer; min-height: 48px; } #lobby .lsw:last-child { border-bottom: 0; }
+    #lobby .lsw > span { display: flex; flex-direction: column; gap: 2px; } #lobby .lsw b { font-weight: 600; color: #e5e7eb; } #lobby .lsw small { color: #8b92a3; font-size: 12px; }
+    #lobby input.tgl { appearance: none; -webkit-appearance: none; flex: none; width: 48px; height: 28px; border-radius: 999px; background: #2a2f3a; border: 1px solid #3a3f4b; position: relative; cursor: pointer; padding: 0; transition: background .15s, border-color .15s; }
+    #lobby input.tgl::after { content: ''; position: absolute; left: 3px; top: 50%; width: 20px; height: 20px; margin-top: -10px; border-radius: 50%; background: #6b6f7a; transition: left .15s, background .15s; }
+    #lobby input.tgl:checked { background: rgba(200,16,46,.25); border-color: var(--crimson); } #lobby input.tgl:checked::after { left: 23px; background: var(--crimson); }
+    #lobby input.tgl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } #lobby input.tgl:disabled { opacity: .6; cursor: default; }
+    #lobby details.role { background: #171b22; border: 1px solid #23272f; border-radius: 12px; padding: 0; margin-bottom: 8px; }
+    #lobby details.role summary { list-style: none; padding: 12px 14px; display: flex; align-items: center; gap: 8px; min-height: 48px; }
+    #lobby details.role summary::-webkit-details-marker { display: none; }
+    #lobby details.role summary::after { content: '▾'; margin-left: auto; color: #8b92a3; transition: transform .15s; } #lobby details.role[open] summary::after { transform: rotate(180deg); }
+    #lobby details.role[open] { border-color: #3a3f4b; } #lobby details.role > :not(summary) { margin-left: 14px; margin-right: 14px; } #lobby details.role .opts { margin-bottom: 12px; padding-top: 10px; border-top: 1px solid #23272f; }
+    #lobby .slotedit .slotrow { background: #171b22; border-color: #23272f; border-radius: 12px; } #lobby .slotedit select { border-radius: 10px; background: #1c2029; }
+    #lobby .slotadd { border-radius: 12px; min-height: 44px; }
+    #lobby .saverow { padding: 10px 12px; margin-bottom: 8px; border: 1px solid #23272f; border-radius: 12px; background: #171b22; }
+    #lobby #btnStart { width: 100%; min-height: 60px; border-radius: 16px; font-family: var(--disp); font-weight: 400; font-size: 26px; letter-spacing: .02em; box-shadow: 0 12px 30px rgba(0,0,0,.4); }
+    #lobby .lbpanel .msgs { background: #0b0d11; border: 1px solid #1d2128; border-radius: 12px; } #lobby .lbpanel .chatin input { border-radius: 999px; padding-left: 16px; } #lobby .lbpanel .chatin button { border-radius: 999px; }
+    @media (max-width: 640px) { #lobby .lbhead { padding: 14px 16px; } #lobby .lbacts { width: 100%; } #lobby .lbacts button { flex: 1; padding: 8px 10px; } #lobby .lgrid { grid-template-columns: 1fr; gap: 6px; } }
   </style>
   <section id="lobby" class="hide">
-    <div class="panel row" style="justify-content:space-between">
-      <div><div class="roomtitle" id="lName"></div><div class="muted small">방 코드 <b class="code sm" id="lCode"></b> <span id="lPrivate" class="badge hide">비공개</span></div></div>
-      <div class="row"><button id="btnCopy" class="primary">공유 링크 복사</button><button id="lMenu">메뉴</button><button id="btnLeave">나가기</button></div>
-    </div>
+    <header class="lbhead">
+      <div class="lbtitle"><span class="lbkick">대기실</span><div class="roomtitle" id="lName"></div>
+        <div class="lbmeta"><span class="lbcode">방 코드 <b class="code sm" id="lCode"></b></span><span id="lPrivate" class="lbpriv hide">비공개</span></div></div>
+      <div class="lbacts"><button id="btnCopy" class="primary">공유 링크 복사</button><button id="lMenu">메뉴</button><button id="btnLeave" class="lbleave">나가기</button></div>
+    </header>
     <div class="grid2">
       <div>
-        <div class="panel"><h2>참가자 <span id="lCount" class="muted"></span></h2><div id="lPlayers"></div></div>
-        <div class="panel"><h2>대기실 채팅</h2><div class="msgs" id="lMsgs" style="height:220px"></div>
+        <div class="panel lbpanel"><h2>참가자 <span id="lCount" class="lbcount"></span></h2><div id="lPlayers"></div></div>
+        <div class="panel lbpanel"><h2>대기실 채팅</h2><div class="msgs" id="lMsgs" style="height:220px"></div>
           <div class="chatin"><input id="lChatIn" maxlength="200" placeholder="메시지"><button id="lChatSend">보내기</button></div></div>
       </div>
       <div>
-        <div class="panel">
-          <div class="tabs" id="setTabs"></div>
+        <div class="panel lbpanel lbset">
+          <h2>게임 설정</h2>
+          <div class="htabs lbtabs" id="setTabs" role="tablist"></div>
           <div id="setBody"></div>
         </div>
         <button class="primary big" id="btnStart">게임 시작</button>
@@ -1389,17 +1451,17 @@
   <div class="card"><div class="t1" id="revT1"></div><div class="t2" id="revT2"></div><div class="t3" id="revT3"></div></div></div>
 <div id="fx" class="hide"><div class="layer"></div><div class="a1"></div><div class="a2"></div><div class="a3"></div><div class="straps"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="msg"><div id="fxMsg"></div><div class="sub" id="fxSub"></div></div></div>
 
-<script src="roles.js?v=8c9cc03e"></script>
-<script src="texts.js?v=8c9cc03e"></script>
-<script src="engine.js?v=8c9cc03e"></script>
-<script src="accounts.js?v=8c9cc03e"></script>
+<script src="roles.js?v=f61f3396"></script>
+<script src="texts.js?v=f61f3396"></script>
+<script src="engine.js?v=f61f3396"></script>
+<script src="accounts.js?v=f61f3396"></script>
 <script>
 {
 /* ── 연결 설정 ──────────────────────────────────────────
  * API_URL: Apps Script 웹 앱 주소(/exec). 비어 있으면 데모 모드로 열린다.
  */
 const API_URL = 'https://script.google.com/macros/s/AKfycbyjTNQUgf9vGaM809mRjas570_JScm-dPstagggDeR2nQ_5pPhFU7Fe55ZY-XxtDU2V/exec';
-const MAFIA_BUILD = '8c9cc03e';   // 빌드할 때 채워짐. 화면 파일과 서버가 같은 빌드인지 확인
+const MAFIA_BUILD = 'f61f3396';   // 빌드할 때 채워짐. 화면 파일과 서버가 같은 빌드인지 확인
 window.FORCE_DEMO = false;
 const DEMO = window.FORCE_DEMO || !API_URL || new URLSearchParams(location.search).has('demo');
 // 버전 확인: 화면 파일(index.html, roles.js, texts.js, engine.js, accounts.js)과 서버(Code.gs)가 같은 빌드인지.
@@ -2419,16 +2481,11 @@ function fixedTraits(r) {
   if (r.chatOnly) t.push(T.chatOnly);
   return t;
 }
-// 설정 하나: 이름, 기본값, 켜면/끄면(숫자면 기본값일 때와 0일 때) 어떻게 되는지
+// 설정 하나: 이름과 고를 수 있는 값. 기본값은 [ ]로 감싸 강조
 function optRow(r, o) {
-  const T = TX.TRAIT, S = T.OPT[r.id + '.' + o.k] || T.OPT['*.' + o.k] || ['', ''];
-  if (o.t === 'n') {
-    const on = (S[0] || '').replace('{n}', o.def), zero = o.min === 0 && S[1] ? S[1] : '';
-    return `<li class="optrow"><div class="opth"><b>${esc(o.label)}</b><span class="optdef">기본 ${o.def}</span><span class="small muted">${o.min}~${o.max}</span></div>
-      ${on && o.def > 0 ? `<div class="optl on">${esc(on)}</div>` : ''}${zero ? `<div class="optl ${o.def === 0 ? 'on' : ''}"><span class="optk">0이면</span>${esc(zero)}</div>` : ''}</li>`;
-  }
-  return `<li class="optrow"><div class="opth"><b>${esc(o.label)}</b><span class="optdef ${o.def ? 'y' : 'n'}">기본 ${o.def ? '켬' : '끔'}</span></div>
-    ${S[0] ? `<div class="optl ${o.def ? 'on' : ''}"><span class="optk">켜면</span>${esc(S[0])}</div>` : ''}${S[1] ? `<div class="optl ${o.def ? '' : 'on'}"><span class="optk">끄면</span>${esc(S[1])}</div>` : ''}</li>`;
+  const vals = o.t === 'n' ? Array.from({ length: o.max - o.min + 1 }, (_, i) => o.min + i) : [true, false];
+  const show = v => o.t === 'n' ? String(v) : v ? 'O' : 'X';
+  return `<li class="optrow"><span class="optn">${esc(o.label)}</span><span class="optv">${vals.map(v => v === o.def ? `<b class="optd">[ ${show(v)} ]</b>` : `<span>${show(v)}</span>`).join('<i>/</i>')}</span></li>`;
 }
 function renderRolesPanel(win) {
   const F = [['town', '시민'], ['mafia', '마피아'], ['neutral', '중립']];
@@ -2436,8 +2493,8 @@ function renderRolesPanel(win) {
   const inTab = r => rolesFac === 'neutral' ? ['nb', 'ne', 'nk'].includes(r.faction) : r.faction === rolesFac;
   const card = r => { const fx = fixedTraits(r);
     return `<article class="rolebox"><h3 style="color:${rcolR(r.id) || 'inherit'}">${esc(r.name)}</h3><p>${esc(r.desc)}</p>
-      ${fx.length ? `<div class="rlh">고정 특성</div><ul class="traits small">${fx.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
-      ${r.opts.length ? `<div class="rlh">설정에 따라 달라지는 것 <span class="small muted">방장이 직업별 세부 설정에서 바꿈</span></div><ul class="optlist small">${r.opts.map(o => optRow(r, o)).join('')}</ul>` : '<div class="rlh">설정 <span class="small muted">바꿀 수 있는 설정 없음</span></div>'}
+      ${fx.length ? `<div class="rlh">특징</div><ul class="traits small">${fx.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+      ${r.opts.length ? `<div class="rlh">세부 설정 <span class="small muted">세이브 슬롯 세팅에 따라 달라지는 설정</span></div><ul class="optlist small">${r.opts.map(o => optRow(r, o)).join('')}</ul>` : ''}
       <div class="small">${roleWinCrime(r)}</div></article>`; };
   win.innerHTML = `<div class="phead"><h2>직업 목록</h2><div class="shoptabs" role="tablist">${F.map(([k, n]) => `<button role="tab" aria-selected="${rolesFac === k}" data-rf="${k}">${n} <span class="small">${R.list.filter(r => k === 'neutral' ? ['nb', 'ne', 'nk'].includes(r.faction) : r.faction === k).length}</span></button>`).join('')}</div></div>
     <div class="pbody">${ROLE_GROUPS[rolesFac].map(([g]) => { const L = R.list.filter(r => inTab(r) && roleGroupOf(r) === g); return L.length
@@ -3105,10 +3162,10 @@ function renderLobby() {
   const v = V, s = v.settings, host = v.isHost;
   $('lCode').textContent = v.code; $('lName').textContent = v.roomName || ''; $('lPrivate').classList.toggle('hide', !v.private);
   $('lCount').textContent = `${v.players.length}/${s.maxPlayers}`;
-  $('lPlayers').innerHTML = v.players.map(p => `<div class="row" style="justify-content:space-between;padding:4px 0">
-      <span><span class="dot" style="display:inline-block;background:${PCOL[(p.color || 0) % PCOL.length]}"></span> ${p.seat}. ${p.title ? `<span class="ptitle pre">${esc(p.title)}</span>` : ''}<button class="tname" data-titles="${p.id}" title="가진 칭호 보기">${pchip(p)}</button>${v.me && p.id === v.me.id ? ' <span class="badge">나</span>' : ''}${p.id === v.hostPid ? ' <span class="badge host">방장</span>' : ''}</span>
+  $('lPlayers').innerHTML = v.players.map(p => `<div class="lprow" style="--pc:${PCOL[(p.color || 0) % PCOL.length]}">
+      <span class="lpname"><span class="lpseat">${p.seat}</span>${p.title ? `<span class="ptitle pre">${esc(p.title)}</span>` : ''}<button class="tname" data-titles="${p.id}" title="가진 칭호 보기">${pchip(p)}</button>${v.me && p.id === v.me.id ? ' <span class="badge">나</span>' : ''}${p.id === v.hostPid ? ' <span class="badge host">방장</span>' : ''}</span>
       ${host && p.id !== v.hostPid && !(v.me && p.id === v.me.id) ? `<button class="small subtle" data-manage="${p.id}" aria-label="${esc(p.name)} 관리">관리</button>` : ''}</div>`).join('')
-    + (!s.hostPlays ? '<div class="small muted">방장은 사회자로 진행합니다(플레이어 아님).</div>' : '');
+    + (!s.hostPlays ? '<div class="small muted" style="margin-top:8px">방장은 사회자로 진행합니다(플레이어 아님).</div>' : '');
   $('lPlayers').querySelectorAll('[data-manage]').forEach(b => b.onclick = () => {
     const p = pOf(b.dataset.manage); if (!p) return;
     openModal(`<h2 style="margin-top:0">${pchip(p)} 관리</h2>
@@ -3120,7 +3177,7 @@ function renderLobby() {
   });
   renderMsgs($('lMsgs'), (v.chats.all || []).filter(m => !m.mark || m.mark.startsWith('log-')));
   document.querySelectorAll('#lPlayers [data-titles], #lMsgs [data-titles]').forEach(b => b.onclick = () => showTitles(b.dataset.titles));
-  $('setTabs').innerHTML = SET_TABS.map(([k, n]) => `<button class="${setTab === k ? 'sel' : ''}" data-st="${k}">${n}</button>`).join('');
+  $('setTabs').innerHTML = SET_TABS.map(([k, n]) => `<button role="tab" aria-selected="${setTab === k}" data-st="${k}">${n}</button>`).join('');
   $('setTabs').querySelectorAll('[data-st]').forEach(b => b.onclick = () => { setTab = b.dataset.st; renderLobby(); });
   const ae = document.activeElement;
   const focus = ae && ae.closest && ae.closest('#setBody') && (ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || (ae.tagName === 'INPUT' && /text|number/.test(ae.type)));
@@ -3131,20 +3188,22 @@ function renderLobby() {
 }
 function flowHtml(v) {
   const s = v.settings, dis = v.isHost ? '' : 'disabled';
-  return `<div class="small muted" style="margin-bottom:6px">게임 전체 흐름에 관한 설정입니다.</div>
-    <div class="row" style="margin-bottom:8px;gap:12px;align-items:flex-end"><label class="opt col" for="sRoomName" style="flex:1">방 이름<input id="sRoomName" maxlength="24" value="${esc(v.roomName || '')}" ${dis}></label>
-      <label class="opt"><input type="checkbox" id="sPrivate" ${v.private ? 'checked' : ''} ${dis}> 비공개 방</label></div>
-    <div class="row" style="margin-bottom:6px">
-      <label class="opt">진행 <select id="sProgress" ${dis}>${Object.keys(PROG).map(k => `<option value="${k}" ${s.progress === k ? 'selected' : ''}>${PROG[k]}</option>`).join('')}</select></label>
-      <label class="opt">대화 <select id="sTalk" ${dis}>${Object.keys(TALK).map(k => `<option value="${k}" ${s.talk === k ? 'selected' : ''}>${TALK[k]}</option>`).join('')}</select></label>
-      <label class="opt">첫 단계 <select id="sStart" ${dis}><option value="day" ${s.startPhase === 'day' ? 'selected' : ''}>낮</option><option value="night" ${s.startPhase === 'night' ? 'selected' : ''}>밤</option></select></label>
-      <label class="opt">최대 인원 <input id="sMax" type="number" min="3" max="15" value="${s.maxPlayers}" style="width:72px" ${dis}></label>
-    </div>
-    <h3>단계별 시간(초): 대화 방식을 바꾸면 ${TALK[s.talk]} 권장값으로 다시 채워집니다</h3>
-    <div class="row" style="margin-bottom:8px">${TIMES.map(([k, n]) => `<label class="opt small">${n} <input data-time="${k}" type="number" min="3" max="600" value="${s.times[k]}" style="width:70px" ${dis}></label>`).join('')}</div>
-    ${FLAGS.map(([k, n]) => `<label class="opt"><input type="checkbox" data-flag="${k}" ${s[k] ? 'checked' : ''} ${dis}> ${n}</label>`).join('')}
-    <h3>초보 모드</h3>
-    <label class="opt"><input type="checkbox" data-flag="countRoles" ${s.countRoles ? 'checked' : ''} ${dis}> 직업 카운팅 <span class="small muted">(죽은 사람의 직업이 밝혀지면 직업 명단에서 그 슬롯에 줄을 긋고 누구였는지 표시)</span></label>`;
+  const seg = (key, cur, opts) => `<div class="cseg" role="radiogroup">${opts.map(([k, n]) => `<button type="button" role="radio" aria-checked="${cur === k}" data-sseg="${key}" data-v="${k}" ${dis}>${n}</button>`).join('')}</div>`;
+  const sw = (attr, on, label, hint) => `<label class="lsw"><span><b>${label}</b>${hint ? `<small>${hint}</small>` : ''}</span><input type="checkbox" class="tgl" ${attr} ${on ? 'checked' : ''} ${dis}></label>`;
+  return `<section class="lsec"><h3 class="lsech">방</h3>
+      <div class="lgrid"><label class="lgl" for="sRoomName">방 이름</label><input id="sRoomName" maxlength="24" value="${esc(v.roomName || '')}" ${dis}>
+        <label class="lgl" for="sMax">최대 인원</label><div class="lgc"><input id="sMax" type="number" min="3" max="15" value="${s.maxPlayers}" class="lnum" ${dis}><span class="small muted">3~15명</span></div></div>
+      ${sw('id="sPrivate"', v.private, '비공개 방', '방 목록에 보이지 않고 코드나 링크로만 들어옵니다')}</section>
+    <section class="lsec"><h3 class="lsech">진행</h3>
+      <div class="lgrid"><span class="lgl">진행 방식</span>${seg('progress', s.progress, Object.keys(PROG).map(k => [k, PROG[k]]))}
+        <span class="lgl">대화 방식</span>${seg('talk', s.talk, Object.keys(TALK).map(k => [k, TALK[k]]))}
+        <span class="lgl">첫 단계</span>${seg('startPhase', s.startPhase, [['day', '낮'], ['night', '밤']])}</div></section>
+    <section class="lsec"><h3 class="lsech">단계별 시간 <small>초. 대화 방식을 바꾸면 ${TALK[s.talk]} 권장값으로 다시 채워집니다</small></h3>
+      <div class="ltimes">${TIMES.map(([k, n]) => `<label class="ltime"><span>${n}</span><input data-time="${k}" type="number" min="3" max="600" value="${s.times[k]}" ${dis}></label>`).join('')}</div></section>
+    <section class="lsec"><h3 class="lsech">규칙</h3>
+      ${FLAGS.map(([k, n]) => { const i = n.endsWith(')') ? n.lastIndexOf('(') : -1; return sw(`data-flag="${k}"`, s[k], esc(i > 0 ? n.slice(0, i).trim() : n), i > 0 ? esc(n.slice(i + 1, -1)) : ''); }).join('')}</section>
+    <section class="lsec"><h3 class="lsech">초보 모드</h3>
+      ${sw('data-flag="countRoles"', s.countRoles, '직업 카운팅', '죽은 사람의 직업이 밝혀지면 직업 명단에서 그 슬롯에 줄을 긋고 누구였는지 표시')}</section>`;
 }
 function slotsHtml(v) {
   const slots = v.slots || [], s = v.settings;
@@ -3205,7 +3264,7 @@ function rolesHtml(v) {
   const list = R.list.filter(r => !onlyPossible || poss.has(r.id));
   const groups = [['town', '시민'], ['mafia', '마피아'], ['nb', '중립 선'], ['ne', '중립 악'], ['nk', '중립 살인']];
   return `<div class="small muted" style="margin-bottom:6px">직업마다 세부 규칙을 정합니다. 기본값은 원작 기준입니다.</div>
-    <div class="row" style="margin-bottom:8px"><label class="opt"><input type="checkbox" id="onlyPossible" ${onlyPossible ? 'checked' : ''}> 이번 슬롯에 나올 수 있는 직업만</label>
+    <div class="row" style="margin-bottom:8px"><label class="opt"><input type="checkbox" class="tgl" id="onlyPossible" ${onlyPossible ? 'checked' : ''}> 이번 슬롯에 나올 수 있는 직업만</label>
     ${v.isHost ? '<button id="resetOpts" class="small">모두 기본값으로</button>' : ''}</div>`
     + groups.map(([f, fname]) => {
       const rs = list.filter(r => r.faction === f); if (!rs.length) return '';
@@ -3213,9 +3272,9 @@ function rolesHtml(v) {
         <div class="small" style="margin-top:6px">${esc(r.desc)}</div>
         <ul class="traits small">${roleTraits(r, s).map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="small">${roleWinCrime(r)}</div>
         <div class="opts">
-          <span>무작위 슬롯에서 나오지 않게</span><input type="checkbox" data-dis="${r.id}" ${s.disabledRoles.includes(r.id) ? 'checked' : ''} ${dis}>
+          <span>무작위 슬롯에서 나오지 않게</span><input type="checkbox" class="tgl" data-dis="${r.id}" ${s.disabledRoles.includes(r.id) ? 'checked' : ''} ${dis}>
           ${r.opts.map(o => `<span>${esc(o.label)}${o.t === 'n' && o.min === 0 ? ' <span class="muted small">(0 = 무제한)</span>' : ''}</span>` + (o.t === 'b'
-            ? `<input type="checkbox" data-ro="${r.id}" data-k="${o.k}" ${optVal(s, r.id, o) ? 'checked' : ''} ${dis}>`
+            ? `<input type="checkbox" class="tgl" data-ro="${r.id}" data-k="${o.k}" ${optVal(s, r.id, o) ? 'checked' : ''} ${dis}>`
             : `<input type="number" data-ro="${r.id}" data-k="${o.k}" min="${o.min}" max="${o.max}" value="${optVal(s, r.id, o)}" style="width:72px" ${dis}>`)).join('')}
         </div></details>`).join('');
     }).join('');
@@ -3240,9 +3299,9 @@ function catsHtml(v) {
       <span class="small muted">${inSlots ? '지금 슬롯에 ' + inSlots + '개 있음' : '지금 슬롯에는 없음'}</span>
       ${host ? '<button id="wReset" class="small">이 종류 모두 보통으로</button>' : ''}</div>`;
   // 이 슬롯 종류에 걸리는 범주 설정
-  if (wSlot === 'cat:ne:ne' || wSlot === 'neutral') h += `<label class="opt"><input type="checkbox" data-flag="nkInNeSlot" ${s.nkInNeSlot ? 'checked' : ''} ${dis}> 중립 악 슬롯에 중립 살인직 포함</label>`;
+  if (wSlot === 'cat:ne:ne' || wSlot === 'neutral') h += `<label class="opt"><input type="checkbox" class="tgl" data-flag="nkInNeSlot" ${s.nkInNeSlot ? 'checked' : ''} ${dis}> 중립 악 슬롯에 중립 살인직 포함</label>`;
   if (E.RANDOM_EXCLUDE[wSlot]) h += `<div style="margin-top:6px"><div class="small" style="font-weight:700">${RX_NAME[wSlot]}에서 뺄 범주</div><div class="row">`
-    + E.RANDOM_EXCLUDE[wSlot].map(c => `<label class="opt small"><input type="checkbox" data-rx="${wSlot}" data-c="${c}" ${(rx[wSlot] || []).includes(c) ? 'checked' : ''} ${dis}> ${RX_CAT[c]}</label>`).join('')
+    + E.RANDOM_EXCLUDE[wSlot].map(c => `<label class="opt small"><input type="checkbox" class="tgl" data-rx="${wSlot}" data-c="${c}" ${(rx[wSlot] || []).includes(c) ? 'checked' : ''} ${dis}> ${RX_CAT[c]}</label>`).join('')
     + `</div><div class="small muted">한 직업이 여러 범주에 걸치면(예: 경호원 = 방어직+살인직) 하나라도 빠지는 범주면 나오지 않습니다.</div></div>`;
   if (!cands.length) return h + '<div class="muted" style="margin-top:10px">이 슬롯에 나올 수 있는 직업이 없습니다.</div>';
   const fac = { town: '시민', mafia: '마피아', nb: '중립 선', ne: '중립 악', nk: '중립 살인' };
@@ -3317,6 +3376,7 @@ function bindSettings(v) {
   const send = patch => { const a = document.activeElement; if (a && a.tagName !== 'TEXTAREA' && !(a.tagName === 'INPUT' && /text|number/.test(a.type))) a.blur(); return act('settings', patch); }, body = $('setBody');
   const on = (id, f) => { if ($(id)) $(id).onchange = f; };
   on('sProgress', e => send({ progress: e.target.value }));
+  body.querySelectorAll('[data-sseg]').forEach(b => b.onclick = () => { if (b.getAttribute('aria-checked') !== 'true') send({ [b.dataset.sseg]: b.dataset.v }); });
   on('sRoomName', e => send({ roomName: e.target.value }));
   on('sPrivate', e => send({ private: e.target.checked }));
   on('sTalk', e => send({ talk: e.target.value }));
@@ -3990,20 +4050,36 @@ function showTitles(pid) {
   });
 }
 /* ── 업적 (로비 메뉴): 분류마다 탭, 달성한 것은 밝게, 못 한 것은 진행도와 보상 ── */
-let achTab = 'role', achShow = 'all';   // achShow: all | todo | done
+let achTab = 'role', achShow = 'all', titleShow = 'all';   // all | done(달성, 획득) | prog(진행 중) | todo(미달성, 미획득)
+// 업적 하나의 상태: 달성 / 진행 중(여러 직업이 필요한 업적에서 일부를 이김) / 미달성
+const wonRole = (r, mine, rw) => rw.has(r) || mine.has('r_' + r);   // 이겨 본 직업 (첫 승리 업적이 있어도 인정)
+function achState(x, mine, rw) { if (mine.has(x.id)) return 'done'; return x.roles && x.roles.length > 1 && x.roles.some(r => wonRole(r, mine, rw)) ? 'prog' : 'todo'; }
+// 전체, 달성, 진행 중, 미달성 버튼 (오른쪽 정렬)
+function titleFilter(a) { const all = titleEntries(a); return stateFilter('titleshow', titleShow, [['all', '전체'], ['done', '획득'], ['prog', '진행 중'], ['todo', '미획득']], k => all.filter(t => k === 'all' || t.st === k).length, '획득 여부'); }
+function stateFilter(attr, cur, opts, cnt, label) {
+  return `<div class="ssub achfilt" role="tablist" aria-label="${label}">${opts.map(([k, n]) => `<button role="tab" data-${attr}="${k}" aria-selected="${cur === k}">${n}<span class="ssn">${cnt(k)}</span></button>`).join('')}</div>`;
+}
 const ACH_TABS = [['role', '직업'], ['group', '분류'], ['faction', '세력'], ['solo', '단독 승리'], ['special', '특수'], ['title', '칭호']];
 // 칭호: 달성한 업적이나 직업별 10승으로 얻고, 하나를 골라 대기실과 순위표에서 닉네임 앞에 단다 (게임 안에서는 안 보임)
+// 칭호 후보 전부: 업적 칭호 (업적마다 하나) + 직업 칭호 (직업마다 10승). st = done | prog | todo
+function titleEntries(a) {
+  const rwc = a.rwc || {}, N = MafiaAccounts.ROLE_TITLE_WINS, A = MafiaAccounts.achList(), mine = new Set(a.ach || []), rw = new Set(a.rw || []);
+  const owned = new Set((a.titles || []).map(t => t.id));
+  return A.map(x => { const st = achState(x, mine, rw), n = x.roles ? x.roles.filter(r => wonRole(r, mine, rw)).length : 0;
+      return { id: x.id, name: MafiaAccounts.achTitle(x), sub: x.desc, st, prog: st === 'prog' ? `${n}/${x.roles.length}` : '', group: x.group, kind: 'ach' }; })
+    .concat(R.list.map(r => { const n = rwc[r.id] || 0, got = owned.has('rt_' + r.id);
+      return { id: 'rt_' + r.id, name: MafiaAccounts.roleTitleName(r.id), sub: `${r.name} 직업으로 ${N}번 승리`, st: got ? 'done' : n > 0 ? 'prog' : 'todo', prog: got ? '' : `${Math.min(n, N)}/${N}`, group: r.faction, kind: 'role' }; }));
+}
 function titlePanel(a) {
-  const T = a.titles || [], cur = a.title || '', rwc = a.rwc || {}, N = MafiaAccounts.ROLE_TITLE_WINS;
-  const btn = (id, name, sub) => `<li class="achrow ${cur === id ? 'ok' : ''}"><div class="achmain"><b>${esc(name)}</b>${sub ? `<span class="small muted">${esc(sub)}</span>` : ''}</div>
-    <div class="achside">${cur === id ? '<span class="achdone">다는 중</span>' : `<button class="subtle" data-settitle="${esc(id)}">${id ? '달기' : '떼기'}</button>`}</div></li>`;
-  const achT = T.filter(t => !t.role), roleT = T.filter(t => t.role);
-  const prog = R.list.filter(r => (rwc[r.id] || 0) < N && !T.some(t => t.id === 'rt_' + r.id)).sort((x, y) => (rwc[y.id] || 0) - (rwc[x.id] || 0));
-  return `<p class="small muted">칭호는 사지 않고 얻습니다. 달성한 업적은 모두 칭호가 되고, 한 직업으로 ${N}번 이기면 그 직업 칭호가 생깁니다. 고른 칭호는 대기실 채팅과 순위표에서 닉네임 앞에 보이고, 게임 안에서는 보이지 않습니다.</p>
-    <ul class="achlist">${btn('', '칭호 없음', cur ? '' : '지금 칭호를 달지 않았습니다')}</ul>
-    <h3>업적 칭호 <span class="small muted">${achT.length}개</span></h3>${achT.length ? `<ul class="achlist">${achT.map(t => btn(t.id, t.name, (MafiaAccounts.achById(t.id) || {}).desc)).join('')}</ul>` : '<p class="muted small">업적을 달성하면 여기에 생깁니다.</p>'}
-    <h3>직업 칭호 <span class="small muted">${roleT.length}개</span></h3>${roleT.length ? `<ul class="achlist">${roleT.map(t => btn(t.id, t.name, `${R.byId[t.id.slice(3)].name} 직업으로 ${rwc[t.id.slice(3)] || 0}승`)).join('')}</ul>` : ''}
-    <ul class="achlist">${prog.map(r => { const n = rwc[r.id] || 0; return `<li class="achrow ag-${r.faction}"><div class="achmain"><b>${esc(MafiaAccounts.roleTitleName(r.id))}</b><span class="small muted">${esc(r.name)} 직업으로 ${N}번 이기기</span></div><div class="achside"><span class="achprog">${n}/${N}</span></div></li>`; }).join('')}</ul>`;
+  const cur = a.title || '', N = MafiaAccounts.ROLE_TITLE_WINS, all = titleEntries(a);
+  const show = all.filter(t => titleShow === 'all' || t.st === titleShow);
+  const row = t => `<li class="achrow trow ag-${t.group} ${t.st === 'done' ? 'ok' : ''} ${cur === t.id ? 'cur' : ''}"><div class="achmain"><span class="ptitle tbig ${t.st === 'done' ? '' : 'off'}">${esc(t.name)}</span><span class="small muted">${esc(t.sub)}</span></div>
+    <div class="achside">${t.st === 'done' ? (cur === t.id ? '<span class="achdone">다는 중</span>' : `<button class="subtle" data-settitle="${esc(t.id)}">달기</button>`) : t.prog ? `<span class="achprog">${t.prog}</span>` : '<span class="small muted">미획득</span>'}</div></li>`;
+  const sec = (k, h) => { const L = show.filter(t => t.kind === k); return L.length ? `<h3>${h} <span class="small muted">${all.filter(t => t.kind === k && t.st === 'done').length}/${all.filter(t => t.kind === k).length}</span></h3><ul class="achlist">${L.map(row).join('')}</ul>` : ''; };
+  const curName = (a.titles || []).find(t => t.id === cur);
+  return `<div class="tcur"><div><span class="small muted">지금 다는 칭호</span><div>${curName ? `<span class="ptitle tbig">${esc(curName.name)}</span>` : '<span class="muted">없음</span>'}<b class="tnick">${esc(a.nick)}</b></div></div>${cur ? '<button class="subtle" data-settitle="">떼기</button>' : ''}</div>
+    <p class="small muted">칭호는 사지 않고 얻습니다. 달성한 업적은 모두 칭호가 되고(직업 첫 승리 업적은 그 직업 이름), 한 직업으로 ${N}번 이기면 그 직업 칭호가 생깁니다. 고른 칭호는 대기실 채팅과 순위표에서 닉네임 앞에 보이고, 게임 안에서는 보이지 않습니다.</p>
+    ${sec('ach', '업적 칭호') + sec('role', '직업 칭호') || '<p class="muted">해당하는 칭호가 없습니다.</p>'}`;
 }
 async function maybeRefundNotice() {
   const a = acct.account; if (!a || !a.titleRefund) return;
@@ -4015,24 +4091,26 @@ async function maybeRefundNotice() {
 function renderAchPanel(win) {
   const a = acct.account, A = MafiaAccounts.achList(), mine = new Set(a.ach || []), rw = new Set(a.rw || []);
   const inTab = A.filter(x => achTab === 'faction' ? x.kind === 'faction' || x.kind === 'all' : x.kind === achTab);
-  const list = inTab.filter(x => achShow === 'all' || (achShow === 'done') === mine.has(x.id));
+  const stOf = x => achState(x, mine, rw);
+  const list = inTab.filter(x => achShow === 'all' || stOf(x) === achShow);
   const FN = { town: '시민', mafia: '마피아', nb: '중립 선', ne: '중립 악', nk: '중립 살인' };
-  const row = x => { const ok = mine.has(x.id), n = x.roles ? x.roles.filter(r => rw.has(r)).length : 0, tot = x.roles ? x.roles.length : 0;
-    const left = x.roles && !ok && tot > 1 ? `<div class="achleft small">남은 직업: ${x.roles.filter(r => !rw.has(r)).map(r => esc(R.byId[r].name)).join(', ')}</div>` : '';
+  const row = x => { const ok = mine.has(x.id), n = x.roles ? x.roles.filter(r => wonRole(r, mine, rw)).length : 0, tot = x.roles ? x.roles.length : 0;
+    const left = x.roles && !ok && tot > 1 ? `<div class="achleft small">남은 직업: ${x.roles.filter(r => !wonRole(r, mine, rw)).map(r => esc(R.byId[r].name)).join(', ')}</div>` : '';
     return `<li class="achrow ag-${x.group} ${ok ? 'ok' : ''}"><div class="achmain"><b>${esc(x.name)}</b><span class="small muted">${esc(x.desc)}</span>${left}</div>
       <div class="achside">${ok ? '<span class="achdone">달성</span>' : tot > 1 ? `<span class="achprog">${n}/${tot}</span>` : ''}<span class="achrw">${IC.coin}${x.reward}</span></div></li>`; };
   let body;
   if (achTab === 'title') body = titlePanel(a);
   else if (achTab === 'role') body = Object.keys(FN).map(f => { const L = list.filter(x => x.group === f); return L.length ? `<h3>${FN[f]}</h3><ul class="achlist">${L.map(row).join('')}</ul>` : ''; }).join('');
   else body = list.length ? `<ul class="achlist">${list.map(row).join('')}</ul>` : '';
-  if (achTab !== 'title' && !list.length) body = `<p class="muted">${achShow === 'done' ? '이 분류에서 달성한 업적이 아직 없습니다.' : '이 분류의 업적을 모두 달성했습니다.'}</p>`;
-  const nDone = inTab.filter(x => mine.has(x.id)).length;
-  const filt = achTab === 'title' ? '' : `<div class="ssub achfilt" role="tablist" aria-label="달성 여부">${[['all', '전체', inTab.length], ['todo', '미달성', inTab.length - nDone], ['done', '달성', nDone]].map(([k, n, c]) => `<button role="tab" data-achshow="${k}" aria-selected="${achShow === k}">${n}<span class="ssn">${c}</span></button>`).join('')}</div>`;
+  if (achTab !== 'title' && !list.length) body = `<p class="muted">${{ done: '이 분류에서 달성한 업적이 아직 없습니다.', prog: '이 분류에서 진행 중인 업적이 없습니다.', todo: '이 분류에 아직 손대지 않은 업적이 없습니다.' }[achShow] || ''}</p>`;
+  const cnt = k => inTab.filter(x => k === 'all' || stOf(x) === k).length;
+  const filt = achTab === 'title' ? titleFilter(a) : stateFilter('achshow', achShow, [['all', '전체'], ['done', '달성'], ['prog', '진행 중'], ['todo', '미달성']], cnt, '달성 여부');
   win.innerHTML = `<div class="phead"><h2>업적</h2><span class="small muted">달성 ${A.filter(x => mine.has(x.id)).length}/${A.length}. 6명 이상, 5분 넘게 진행한 판에서만 셉니다.</span></div>
     <div class="htabs" role="tablist">${ACH_TABS.map(t => `<button role="tab" data-achtab="${t[0]}" aria-selected="${t[0] === achTab}">${t[1]} ${t[0] === 'title' ? `<span class="small">${(a.titles || []).length}</span>` : `<span class="small">${A.filter(x => (t[0] === 'faction' ? x.kind === 'faction' || x.kind === 'all' : x.kind === t[0]) && mine.has(x.id)).length}/${A.filter(x => t[0] === 'faction' ? x.kind === 'faction' || x.kind === 'all' : x.kind === t[0]).length}</span>`}</button>`).join('')}</div>
     ${filt}<div class="pbody">${body}</div>`;
   win.querySelectorAll('[data-achtab]').forEach(b => b.onclick = () => { achTab = b.dataset.achtab; renderAchPanel(win); });
   win.querySelectorAll('[data-achshow]').forEach(b => b.onclick = () => { achShow = b.dataset.achshow; renderAchPanel(win); });
+  win.querySelectorAll('[data-titleshow]').forEach(b => b.onclick = () => { titleShow = b.dataset.titleshow; renderAchPanel(win); });
   win.querySelectorAll('[data-settitle]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await acctCall('setTitle', { id: b.dataset.settitle });
     if (!r.ok) { b.disabled = false; return showErr(r.error); } acct.account = r.account; renderAchPanel(win); });
 }

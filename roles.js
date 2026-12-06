@@ -15,10 +15,10 @@ var MafiaRoles = (function () {
     // ── 시민 ──
     { id: 'mayor', abbr: '시장', name: '시장', faction: 'town', cats: ['admin'], unique: true, excludes: ['marshal'],
       desc: '낮에 정체를 공개하면 그 뒤로 투표할 때 추가 표를 행사한다.',
-      opts: [n('extraVotes', '등판 후 추가 투표 수', 2, 1, 5), b('healable', '의사 치료 가능', false), b('loseOnConvert', '개종, 회계당하면 투표권 잃음', true)] },
+      opts: [n('extraVotes', '추가 투표 수', 2, 1, 5), b('healable', '등판 후 의사에게 치료 가능 여부', false), b('loseOnConvert', '개종, 회계당하면 투표권 잃음', true)] },
     { id: 'marshal', abbr: '원수', name: '원수', faction: 'town', cats: ['admin'], unique: true, excludes: ['mayor'],
       desc: '낮에 정체를 공개하고 집단처형을 선포한다. 그날은 과반 득표자가 변론 없이 바로 처형되고, 정한 인원까지 투표가 이어진다.',
-      opts: [n('uses', '사용 횟수', 1, 1, 2), n('maxLynch', '하루에 처형 가능 인원', 3, 2, 4), n('extraVotes', '집단처형 날 원수의 추가 투표 수', 0, 0, 3)] },
+      opts: [n('uses', '사용 횟수', 1, 1, 2), n('maxLynch', '하루에 처형 가능 인원', 3, 2, 4), n('extraVotes', '집단처형 날 추가 투표 수', 0, 0, 3)] },
     { id: 'citizen', abbr: '시민', name: '시민', faction: 'town', cats: ['admin'],
       desc: '특별한 능력이 없다. 토론과 투표로 마을을 지킨다.',
       opts: [b('vest', '방탄조끼 1벌', true), b('winDuel', '마피아와 1대1이면 승리', true), b('recruitToMafioso', '영입되면 마피아 일원이 됨', true)] },
@@ -169,4 +169,4 @@ var MafiaRoles = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = MafiaRoles;
 
-;if (typeof window !== 'undefined') (window.MAFIA_BUILDS = window.MAFIA_BUILDS || {})['roles'] = '8c9cc03e';
+;if (typeof window !== 'undefined') (window.MAFIA_BUILDS = window.MAFIA_BUILDS || {})['roles'] = 'f61f3396';
