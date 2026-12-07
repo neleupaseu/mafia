@@ -525,4 +525,5 @@ var MafiaMail = (function () {
 MafiaAccounts.Mail = MafiaMail;
 if (typeof module !== 'undefined') module.exports = MafiaAccounts;
 
-;if (typeof window !== 'undefined') (window.MAFIA_BUILDS = window.MAFIA_BUILDS || {})['accounts'] = 'f61f3396';
+
+;if (typeof window !== 'undefined') (window.MAFIA_BUILDS = window.MAFIA_BUILDS || {})['accounts'] = 'b671ed0d';

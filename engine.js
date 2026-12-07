@@ -2069,4 +2069,5 @@ var MafiaEngine = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = MafiaEngine;
 
-;if (typeof window !== 'undefined') (window.MAFIA_BUILDS = window.MAFIA_BUILDS || {})['engine'] = 'f61f3396';
+
+;if (typeof window !== 'undefined') (window.MAFIA_BUILDS = window.MAFIA_BUILDS || {})['engine'] = 'b671ed0d';

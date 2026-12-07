@@ -30,7 +30,7 @@
   button:hover:not(:disabled) { border-color: var(--accent); }
   button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   button:disabled { opacity: .45; cursor: default; }
-  button.primary { background: var(--accent); color: #1b1606; border-color: var(--accent); font-weight: 700; }
+  button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 700; }
   button.danger { border-color: var(--mafia); color: #ffd6d2; }
   button.big { padding: 14px 18px; font-size: 17px; width: 100%; }
   button.sel { outline: 2px solid var(--accent); }
@@ -142,7 +142,14 @@
   svg .spin { animation: spinr 12s linear infinite; } @keyframes spinr { to { transform: rotate(360deg); } }
   svg .smokeup { animation: smokeup 6s ease-in-out infinite alternate; } @keyframes smokeup { from { transform: translateY(4px); opacity: .7; } to { transform: translateY(-8px); opacity: 1; } }
   svg .smoke { animation: smokeup 3s ease-in-out infinite alternate; }
-  @media (prefers-reduced-motion: reduce) { svg .spin, svg .smokeup, svg .smoke { animation: none; } }
+  /* 등대: 불빛이 등대 둘레를 돈다. 옆을 비출 때 길고, 이쪽을 볼 때 짧아지며 등불이 번쩍, 저쪽을 볼 때 어두워짐 */
+  svg .lhbeam { animation: lhsweep 7s linear infinite; }
+  @keyframes lhsweep { 0% { transform: scaleX(1); opacity: 1; } 8% { transform: scaleX(.86); } 16% { transform: scaleX(.5); opacity: .9; } 25% { transform: scaleX(0); opacity: .6; }
+    34% { transform: scaleX(-.5); opacity: .9; } 42% { transform: scaleX(-.86); } 50% { transform: scaleX(-1); opacity: 1; } 58% { transform: scaleX(-.86); } 66% { transform: scaleX(-.5); opacity: .5; }
+    75% { transform: scaleX(0); opacity: .15; } 84% { transform: scaleX(.5); opacity: .5; } 92% { transform: scaleX(.86); } 100% { transform: scaleX(1); opacity: 1; } }
+  svg .lhglow { opacity: .1; animation: lhflash 7s linear infinite; }
+  @keyframes lhflash { 0%, 15%, 35%, 100% { opacity: .1; } 25% { opacity: .95; } 70%, 80% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { svg .spin, svg .smokeup, svg .smoke, svg .lhbeam, svg .lhglow { animation: none; } }
   .stile.locked .ic { filter: grayscale(.7) brightness(.7); } .lockd { display: inline-flex; align-items: center; gap: 3px; color: #a1a1aa; } .lockd svg, .lockmsg svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 3px; } .lockmsg { color: #f5cf9c !important; }
   .endach { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; margin: 6px 0; } .endach b { color: #f5cf9c; margin-right: 4px; }
   .aatable { overflow: auto; max-height: 60vh; border: 1px solid var(--line); border-radius: 10px; } .aatable table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -365,7 +372,7 @@
   .tbL { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; } .tbR { display: flex; gap: 12px; align-items: center; justify-content: flex-end; }
   .tbC { text-align: center; } .tbT { text-align: right; }
   .phase { font-size: 22px; font-weight: 800; line-height: 1.25; } .phsub { font-size: 14px; color: #c3c8d4; }
-  .phase.ph-vote, .phase.ph-day { color: var(--accent); } .phase.ph-night, .phase.ph-dawn { color: #c4c3fa; } .phase.ph-morning { color: #f2a65a; }
+  .phase.ph-vote, .phase.ph-day { color: var(--accent); } .phase.ph-night, .phase.ph-dawn { color: var(--neutral-t); } .phase.ph-morning { color: #f2a65a; }
   #hNextTop { height: 44px; }
   #hNextTop.subtle, .subtle { background: transparent; border: 1px solid var(--line); color: var(--muted); font-weight: 600; }
   #hNextTop.subtle { height: 36px; }
@@ -392,7 +399,7 @@
   .playbtn:hover:not(:disabled) { border-color: #fff; } .playbtn:not(.on) { background: #2a0c12; border-color: #c8102e; }
   .playbtn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   .hubnav { display: flex; gap: 8px; flex-wrap: wrap; } .hubnav button { flex: 1; min-width: 80px; min-height: 44px; }
-  .hubnav button.on { background: var(--accent); color: #1b1606; border-color: var(--accent); font-weight: 800; }
+  .hubnav button.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 800; }
   @media (max-width: 700px) { .hubtop { grid-template-columns: minmax(0, 1fr); } .playbtn { min-height: 80px; } .playbtn .pb-t { font-size: 24px; } }
   .playgrid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); gap: 14px; align-items: start; }
   .playgrid > .panel, .playside > .panel { margin: 0; } .playside { display: flex; flex-direction: column; gap: 14px; }
@@ -404,7 +411,7 @@
   .room .preset { border: 1px solid rgba(224,181,74,.5); color: var(--accent); border-radius: 4px; padding: 0 6px; } .room .preset.custom { border-color: var(--line); color: #c3c8d4; }
   .room .rcount { font-size: 14px; color: var(--muted); } .room .rcount b { font-size: 18px; color: var(--text); }
   .room .rst { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 8px; border: 1px solid var(--line); }
-  .room .rst.ok { color: #8be0b0; border-color: var(--town); } .room .rst.warn { color: #f5cf9c; border-color: var(--warn); } .room .rst.busy { color: var(--muted); }
+  .room .rst.ok { color: var(--town-t); border-color: var(--town); } .room .rst.warn { color: #f5cf9c; border-color: var(--warn); } .room .rst.busy { color: var(--muted); }
   .room .rbtns { display: flex; gap: 6px; }
   @media (max-width: 560px) { .room { grid-template-columns: minmax(0, 1fr) auto; } .room .rst { justify-self: start; } .room .rbtns { justify-content: flex-end; } }
   .roomtitle { font-size: 22px; font-weight: 800; } .code.sm { font-size: 16px; letter-spacing: 3px; }
@@ -426,6 +433,12 @@
     #roleCard, #grave, .poss .ricons { overscroll-behavior: contain; }
   }
   .mcard.pagebox, .mcard.shopbox { overscroll-behavior: contain; }
+  .cattag { font-family: 'Noto Sans KR', sans-serif; font-size: 13px; font-weight: 700; color: #b8bfcc; letter-spacing: 0; margin-left: 6px; white-space: nowrap; }
+  .rolename .cattag { font-size: 15px; }
+  .mcard.svbox { width: min(760px, 96vw); display: flex; flex-direction: column; } #svEdit { display: flex; flex-direction: column; min-height: 0; }
+  #svEdit .setbody { max-height: calc(100vh - 260px); min-height: 200px; overflow: auto; overscroll-behavior: contain; padding-right: 6px; }
+  #svEdit .svacts { justify-content: flex-end; gap: 8px; margin-top: 12px; } #svEdit .svacts button { min-height: 44px; padding: 8px 20px; }
+  #svEdit #svTabs { margin-bottom: 8px; flex-wrap: wrap; }
   .copybox { width: 100%; min-height: 80px; box-sizing: border-box; }
   .ptitle.pre { font-size: inherit; line-height: 1.25; margin-left: 0; margin-right: 6px; padding: 0 6px; }
   .suicidebox { padding: 8px 12px; } .suicidebox .row { gap: 8px; align-items: center; } .suicidebox button { padding: 4px 10px; min-height: 32px; font-size: 13px; }
@@ -433,14 +446,14 @@
   .msgs .sys.log-skipvote, .msgs .sys.log-verdict { font-weight: 600; }
   #btnStart.danger { background: rgba(226,100,90,.15); }
   .msgs .vg { color: #f87171; } .msgs .vi { color: #4ade80; }
-  .teambox h2 { margin-bottom: 6px; } .teambox.mafia h2 { color: #f5a39b; } .teambox.nk h2 { color: #c4c3fa; } .teambox.town h2 { color: #8be0b0; }
+  .teambox h2 { margin-bottom: 6px; } .teambox.mafia h2 { color: var(--mafia-t); } .teambox.nk h2 { color: var(--neutral-t); } .teambox.town h2 { color: var(--town-t); }
   .teambox .slotlist { display: block; } .teambox li { display: flex; gap: 6px; align-items: center; }
   .teambox .tsep { color: var(--muted); } .teambox .tn { font-weight: 700; font-size: 14px; } .teambox .tmark { font-size: 12px; color: var(--muted); }
   .teambox li.done .nm, .teambox li.done .tn { text-decoration: line-through; color: #7c8293 !important; } .teambox li.done .tn .nchip { color: #7c8293 !important; }
   .iconbtn { width: 40px; height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; flex: none; }
   .hubrow { justify-content: space-between; gap: 10px; } .hubme { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; } .hubnick { font-size: 20px; }
   .hubbar .coins { font-size: 20px; font-weight: 800; color: var(--accent); }
-  .hubnav { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; } .hubnav button.on { background: var(--accent); color: #1b1606; border-color: var(--accent); font-weight: 800; }
+  .hubnav { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; } .hubnav button.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 800; }
   .hubnav #hbOut { margin-left: auto; }
   .pagehead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; } .pagehead h2 { margin: 0; }
   .hubpage .shoppage .mcard, .shoppage .shophead { } .shoppage .x { display: none; }
@@ -479,13 +492,13 @@
 <div id="bg"><i class="stars"></i><i class="sun"></i><i class="cloud c1"></i><i class="cloud c2"></i><i class="gallows"></i><i class="noose"></i></div>
 <div id="demoBar" class="demo-bar hide"><div class="wrap">
   <b>데모</b>
-  <span class="small muted">보는 사람</span><select id="demoViewer"></select>
+  <span class="small muted">보는 사람</span><select id="demoViewer" aria-label="보는 사람"></select>
   <button id="demoBots">봇들 행동시키기</button>
   <button id="demoNext">다음 단계(사회자)</button>
   <button id="demoReset">처음부터</button>
   <button id="demoCoins" title="데모에서만 있는 시험용 버튼">재화 +500 (시험용)</button>
   <button id="demoAdmin" title="데모에서만 있는 시험용 버튼">관리자 되기 (시험용)</button>
-  <span class="small muted">연출</span><select id="demoFx"></select><button id="demoFxGo">보기</button>
+  <span class="small muted">연출</span><select id="demoFx" aria-label="연출 고르기"></select><button id="demoFxGo">보기</button>
 </div></div>
 <div id="topbar" class="topbar hide"><div class="wrap tb">
   <div class="tbL"><button class="small subtle" id="gLeave">나가기</button><button class="small subtle" id="gMenu">메뉴</button><span class="small muted" id="roomInfo"></span><span id="deadlockBadge" class="badge warn hide">교착 방지</span><span id="courtBadge" class="badge hide" style="background:#7c3aed;color:#fff">부패한 재판</span><span id="lynchBadge" class="badge town hide"></span></div>
@@ -549,7 +562,7 @@
     <div class="grid2">
       <div class="panel">
         <h2>방 만들기</h2>
-        <div class="row" style="margin-bottom:8px"><input id="hName" placeholder="내 이름" maxlength="12" style="flex:1"></div>
+        <div class="row" style="margin-bottom:8px"><input id="homeName" aria-label="내 이름" placeholder="내 이름" maxlength="12" style="flex:1"></div>
         <label class="opt">진행 방식
           <select id="hProgress"><option value="auto">완전 자동</option><option value="semi">부분 자동</option><option value="manual">수동(사회자 진행)</option></select></label>
         <label class="opt">대화 방식
@@ -602,40 +615,40 @@
     #lobby .lprow [data-manage] { border-radius: 999px; min-height: 36px; padding: 4px 14px; }
     #lobby .lbtabs { padding: 0 0 12px; } #lobby .lbtabs button { min-height: 40px; }
     #lobby .lbset #setBody > .small.muted:first-child { margin-bottom: 10px !important; }
-    #lobby #setBody h3:not(.lsech) { font-family: var(--disp); font-weight: 400; font-size: 18px; color: #e5e0d2; margin: 16px 0 8px; }
-    #lobby #setBody label.opt:has(.tgl) { display: inline-flex; align-items: center; gap: 10px; }
-    #lobby .seg { border-radius: 999px; border-color: #3a3f4b; background: #1c2029; padding: 2px; gap: 2px; } #lobby .seg button { border-radius: 999px; background: transparent; border: 0; padding: 5px 9px; color: #cfcab9; }
-    #lobby .seg button.on { background: var(--bone); color: #15171c; } #lobby .seg button.on.zero { background: #4b5163; color: #fff; }
-    #lobby #setBody input:not([type=checkbox]), #lobby #setBody select { border-radius: 10px; background: #1c2029; border-color: #3a3f4b; }
-    #lobby #setBody .row > label.opt.small { margin-right: 6px; }
-    #lobby .seg button + button { border-left: 0; }
-    #lobby .wtable .pct { position: relative; text-align: right; font-size: 13px; color: #cfcab9; font-variant-numeric: tabular-nums; padding-bottom: 6px; }
-    #lobby .wtable .pct::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px; background: #23272f; }
-    #lobby .wtable .pct .bar { position: absolute; left: 0; bottom: 0; height: 3px; border-radius: 2px; background: var(--accent); z-index: 1; max-width: 100%; display: block; }
-    #lobby .lsec { padding: 14px 0; border-top: 1px solid #23272f; } #lobby .lsec:first-child { border-top: 0; padding-top: 2px; }
-    #lobby .lsech { font-family: var(--disp); font-weight: 400; font-size: 18px; color: #e5e0d2; margin: 0 0 10px; } #lobby .lsech small { font-family: 'Noto Sans KR', sans-serif; font-size: 12px; color: #8b92a3; margin-left: 6px; }
-    #lobby .lgrid { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px 14px; align-items: center; margin-bottom: 8px; }
-    #lobby .lgl { font-weight: 700; color: #cfcab9; font-size: 14px; } #lobby .lgc { display: flex; align-items: center; gap: 10px; }
-    #lobby .lgrid input:not(.lnum) { width: 100%; border-radius: 10px; background: #1c2029; border-color: #3a3f4b; }
-    #lobby .lnum { width: 84px; border-radius: 10px; background: #1c2029; border-color: #3a3f4b; text-align: center; }
-    #lobby .lgrid .cseg { background: #1c2029; } #lobby .cseg button:disabled { opacity: 1; } #lobby .cseg button:disabled:not([aria-checked="true"]) { opacity: .55; }
-    #lobby .ltimes { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
-    #lobby .ltime { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 10px; background: #171b22; border: 1px solid #23272f; font-size: 12px; color: #aab1c0; font-weight: 700; }
-    #lobby .ltime input { width: 100%; padding: 6px 8px; text-align: center; border-radius: 8px; background: #0f1217; border-color: #2a2f3a; font-variant-numeric: tabular-nums; }
-    #lobby .lsw { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 10px 2px; border-bottom: 1px solid #1d2128; cursor: pointer; min-height: 48px; } #lobby .lsw:last-child { border-bottom: 0; }
-    #lobby .lsw > span { display: flex; flex-direction: column; gap: 2px; } #lobby .lsw b { font-weight: 600; color: #e5e7eb; } #lobby .lsw small { color: #8b92a3; font-size: 12px; }
-    #lobby input.tgl { appearance: none; -webkit-appearance: none; flex: none; width: 48px; height: 28px; border-radius: 999px; background: #2a2f3a; border: 1px solid #3a3f4b; position: relative; cursor: pointer; padding: 0; transition: background .15s, border-color .15s; }
-    #lobby input.tgl::after { content: ''; position: absolute; left: 3px; top: 50%; width: 20px; height: 20px; margin-top: -10px; border-radius: 50%; background: #6b6f7a; transition: left .15s, background .15s; }
-    #lobby input.tgl:checked { background: rgba(200,16,46,.25); border-color: var(--crimson); } #lobby input.tgl:checked::after { left: 23px; background: var(--crimson); }
-    #lobby input.tgl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } #lobby input.tgl:disabled { opacity: .6; cursor: default; }
-    #lobby details.role { background: #171b22; border: 1px solid #23272f; border-radius: 12px; padding: 0; margin-bottom: 8px; }
-    #lobby details.role summary { list-style: none; padding: 12px 14px; display: flex; align-items: center; gap: 8px; min-height: 48px; }
-    #lobby details.role summary::-webkit-details-marker { display: none; }
-    #lobby details.role summary::after { content: '▾'; margin-left: auto; color: #8b92a3; transition: transform .15s; } #lobby details.role[open] summary::after { transform: rotate(180deg); }
-    #lobby details.role[open] { border-color: #3a3f4b; } #lobby details.role > :not(summary) { margin-left: 14px; margin-right: 14px; } #lobby details.role .opts { margin-bottom: 12px; padding-top: 10px; border-top: 1px solid #23272f; }
-    #lobby .slotedit .slotrow { background: #171b22; border-color: #23272f; border-radius: 12px; } #lobby .slotedit select { border-radius: 10px; background: #1c2029; }
-    #lobby .slotadd { border-radius: 12px; min-height: 44px; }
-    #lobby .saverow { padding: 10px 12px; margin-bottom: 8px; border: 1px solid #23272f; border-radius: 12px; background: #171b22; }
+    :is(#lobby #setBody, #svEdit .setbody) h3:not(.lsech) { font-family: var(--disp); font-weight: 400; font-size: 18px; color: #e5e0d2; margin: 16px 0 8px; }
+    :is(#lobby #setBody, #svEdit .setbody) label.opt:has(.tgl) { display: inline-flex; align-items: center; gap: 10px; }
+    :is(#lobby, #svEdit) .seg { border-radius: 999px; border-color: #3a3f4b; background: #1c2029; padding: 2px; gap: 2px; } :is(#lobby, #svEdit) .seg button { border-radius: 999px; background: transparent; border: 0; padding: 5px 9px; color: #cfcab9; }
+    :is(#lobby, #svEdit) .seg button.on { background: var(--bone); color: #15171c; } :is(#lobby, #svEdit) .seg button.on.zero { background: #4b5163; color: #fff; }
+    :is(#lobby #setBody, #svEdit .setbody) input:not([type=checkbox]), :is(#lobby #setBody, #svEdit .setbody) select { border-radius: 10px; background: #1c2029; border-color: #3a3f4b; }
+    :is(#lobby #setBody, #svEdit .setbody) .row > label.opt.small { margin-right: 6px; }
+    :is(#lobby, #svEdit) .seg button + button { border-left: 0; }
+    :is(#lobby, #svEdit) .wtable .pct { position: relative; text-align: right; font-size: 13px; color: #cfcab9; font-variant-numeric: tabular-nums; padding-bottom: 6px; }
+    :is(#lobby, #svEdit) .wtable .pct::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px; background: #23272f; }
+    :is(#lobby, #svEdit) .wtable .pct .bar { position: absolute; left: 0; bottom: 0; height: 3px; border-radius: 2px; background: var(--accent); z-index: 1; max-width: 100%; display: block; }
+    :is(#lobby, #svEdit) .lsec { padding: 14px 0; border-top: 1px solid #23272f; } :is(#lobby, #svEdit) .lsec:first-child { border-top: 0; padding-top: 2px; }
+    :is(#lobby, #svEdit) .lsech { font-family: var(--disp); font-weight: 400; font-size: 18px; color: #e5e0d2; margin: 0 0 10px; } :is(#lobby, #svEdit) .lsech small { font-family: 'Noto Sans KR', sans-serif; font-size: 12px; color: #8b92a3; margin-left: 6px; }
+    :is(#lobby, #svEdit) .lgrid { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px 14px; align-items: center; margin-bottom: 8px; }
+    :is(#lobby, #svEdit) .lgl { font-weight: 700; color: #cfcab9; font-size: 14px; } :is(#lobby, #svEdit) .lgc { display: flex; align-items: center; gap: 10px; }
+    :is(#lobby, #svEdit) .lgrid input:not(.lnum) { width: 100%; border-radius: 10px; background: #1c2029; border-color: #3a3f4b; }
+    :is(#lobby, #svEdit) .lnum { width: 84px; border-radius: 10px; background: #1c2029; border-color: #3a3f4b; text-align: center; }
+    :is(#lobby, #svEdit) .lgrid .cseg { background: #1c2029; } :is(#lobby, #svEdit) .cseg button:disabled { opacity: 1; } :is(#lobby, #svEdit) .cseg button:disabled:not([aria-checked="true"]) { opacity: .55; }
+    :is(#lobby, #svEdit) .ltimes { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+    :is(#lobby, #svEdit) .ltime { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 10px; background: #171b22; border: 1px solid #23272f; font-size: 12px; color: #aab1c0; font-weight: 700; }
+    :is(#lobby, #svEdit) .ltime input { width: 100%; padding: 6px 8px; text-align: center; border-radius: 8px; background: #0f1217; border-color: #2a2f3a; font-variant-numeric: tabular-nums; }
+    :is(#lobby, #svEdit) .lsw { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 10px 2px; border-bottom: 1px solid #1d2128; cursor: pointer; min-height: 48px; } :is(#lobby, #svEdit) .lsw:last-child { border-bottom: 0; }
+    :is(#lobby, #svEdit) .lsw > span { display: flex; flex-direction: column; gap: 2px; } :is(#lobby, #svEdit) .lsw b { font-weight: 600; color: #e5e7eb; } :is(#lobby, #svEdit) .lsw small { color: #8b92a3; font-size: 12px; }
+    :is(#lobby, #svEdit) input.tgl { appearance: none; -webkit-appearance: none; flex: none; width: 48px; height: 28px; border-radius: 999px; background: #2a2f3a; border: 1px solid #3a3f4b; position: relative; cursor: pointer; padding: 0; transition: background .15s, border-color .15s; }
+    :is(#lobby, #svEdit) input.tgl::after { content: ''; position: absolute; left: 3px; top: 50%; width: 20px; height: 20px; margin-top: -10px; border-radius: 50%; background: #6b6f7a; transition: left .15s, background .15s; }
+    :is(#lobby, #svEdit) input.tgl:checked { background: rgba(200,16,46,.25); border-color: var(--crimson); } :is(#lobby, #svEdit) input.tgl:checked::after { left: 23px; background: var(--crimson); }
+    :is(#lobby, #svEdit) input.tgl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } :is(#lobby, #svEdit) input.tgl:disabled { opacity: .6; cursor: default; }
+    :is(#lobby, #svEdit) details.role { background: #171b22; border: 1px solid #23272f; border-radius: 12px; padding: 0; margin-bottom: 8px; }
+    :is(#lobby, #svEdit) details.role summary { list-style: none; padding: 12px 14px; display: flex; align-items: center; gap: 8px; min-height: 48px; }
+    :is(#lobby, #svEdit) details.role summary::-webkit-details-marker { display: none; }
+    :is(#lobby, #svEdit) details.role summary::after { content: '▾'; margin-left: auto; color: #8b92a3; transition: transform .15s; } :is(#lobby, #svEdit) details.role[open] summary::after { transform: rotate(180deg); }
+    :is(#lobby, #svEdit) details.role[open] { border-color: #3a3f4b; } :is(#lobby, #svEdit) details.role > :not(summary) { margin-left: 14px; margin-right: 14px; } :is(#lobby, #svEdit) details.role .opts { margin-bottom: 12px; padding-top: 10px; border-top: 1px solid #23272f; }
+    :is(#lobby, #svEdit) .slotedit .slotrow { background: #171b22; border-color: #23272f; border-radius: 12px; } :is(#lobby, #svEdit) .slotedit select { border-radius: 10px; background: #1c2029; }
+    :is(#lobby, #svEdit) .slotadd { border-radius: 12px; min-height: 44px; }
+    :is(#lobby, #svEdit) .saverow { padding: 10px 12px; margin-bottom: 8px; border: 1px solid #23272f; border-radius: 12px; background: #171b22; }
     #lobby #btnStart { width: 100%; min-height: 60px; border-radius: 16px; font-family: var(--disp); font-weight: 400; font-size: 26px; letter-spacing: .02em; box-shadow: 0 12px 30px rgba(0,0,0,.4); }
     #lobby .lbpanel .msgs { background: #0b0d11; border: 1px solid #1d2128; border-radius: 12px; } #lobby .lbpanel .chatin input { border-radius: 999px; padding-left: 16px; } #lobby .lbpanel .chatin button { border-radius: 999px; }
     @media (max-width: 640px) { #lobby .lbhead { padding: 14px 16px; } #lobby .lbacts { width: 100%; } #lobby .lbacts button { flex: 1; padding: 8px 10px; } #lobby .lgrid { grid-template-columns: 1fr; gap: 6px; } }
@@ -687,10 +700,10 @@
     .slotlist .bar { width: 4px; height: 16px; border-radius: 2px; flex: none; background: var(--line); }
     .slotlist .no { width: 16px; font-size: 12px; color: var(--muted); text-align: right; flex: none; }
     .slotlist .nm { font-size: 14px; font-weight: 700; }
-    .slotlist .town .bar { background: var(--town); } .slotlist .town .nm { color: #8be0b0; }
-    .slotlist .mafia .bar { background: var(--mafia); } .slotlist .mafia .nm { color: #f5a39b; }
+    .slotlist .town .bar { background: var(--town); } .slotlist .town .nm { color: var(--town-t); }
+    .slotlist .mafia .bar { background: var(--mafia); } .slotlist .mafia .nm { color: var(--mafia-t); }
     .slotlist .nb .bar, .slotlist .ne .bar, .slotlist .nk .bar, .slotlist .neutral .bar, .slotlist .any .bar { background: var(--neutral); }
-    .slotlist .nb .nm, .slotlist .ne .nm, .slotlist .nk .nm, .slotlist .neutral .nm, .slotlist .any .nm { color: #c4c3fa; }
+    .slotlist .nb .nm, .slotlist .ne .nm, .slotlist .nk .nm, .slotlist .neutral .nm, .slotlist .any .nm { color: var(--neutral-t); }
     .slotlist li.done .nm { color: #7c8293; text-decoration: line-through; } .slotlist .by { margin-left: auto; font-size: 12px; color: var(--muted); }
     .poss .fold { width: 100%; min-height: 44px; border: 0; background: transparent; display: flex; justify-content: space-between; align-items: center; padding: 0; color: #c3c8d4; }
     .poss .ricons { margin-top: 8px; }
@@ -712,7 +725,7 @@
     .scene .s-cap { position: absolute; left: 12px; top: 8px; font-size: 12px; color: rgba(255,255,255,.85); background: rgba(0,0,0,.35); padding: 2px 8px; border-radius: 6px; }
     .chatpanel { display: flex; flex-direction: column; flex: 1; }
     .cfilt { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 6px 0 8px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
-    .cfilt button { height: 32px; padding: 0 12px; border-radius: 16px; font-size: 13px; } .cfilt button.on { background: var(--accent); color: #1b1606; border-color: var(--accent); font-weight: 700; }
+    .cfilt button { height: 32px; padding: 0 12px; border-radius: 16px; font-size: 13px; } .cfilt button.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 700; }
     .cfilt select { height: 32px; padding: 0 8px; font-size: 13px; } .cfilt .sep { width: 1px; height: 20px; background: var(--line); }
     .plist .prow { display: flex; align-items: center; gap: 8px; min-height: var(--rowH, 48px); height: var(--rowH, auto); padding: 0 6px; border-bottom: 1px solid #262a33; user-select: none; }
     .plist .prow .me { width: 12px; flex: none; font-size: 11px; color: var(--accent); text-align: center; margin-right: -4px; }   /* 내 줄 표시: 모든 줄에 같은 폭이라 번호가 위아래로 맞음 */
@@ -723,13 +736,13 @@
     .plist .prow.dead::after { content: ''; position: absolute; inset: 0; background: rgba(8,9,12,.6); pointer-events: none; }
     .plist .prow.dead .nchip { filter: grayscale(1) brightness(.85); }
     .plist .prow.dead .deadtag { position: relative; z-index: 1; font-size: 12px; color: #b9bfcc; border: 1px solid #4b5163; border-radius: 10px; padding: 0 8px; flex: none; } .plist .prow.sel { background: rgba(224,181,74,.08); box-shadow: inset 3px 0 0 var(--accent); }
-    .plist .vc { background: var(--accent); color: #1b1606; border-radius: 999px; padding: 0 8px; font-weight: 800; font-size: 12px; line-height: 22px; flex: none; }
+    .plist .vc { background: var(--accent); color: var(--on-accent); border-radius: 999px; padding: 0 8px; font-weight: 800; font-size: 12px; line-height: 22px; flex: none; }
     .plist .pbtns { display: flex; gap: 6px; flex: none; }
     .plist .pbtns button { height: min(40px, calc(var(--rowH, 48px) - 6px)); min-width: 40px; padding: 0 10px; font-size: 14px; border-radius: 10px; }
     .plist .pbtns button.wh { color: var(--muted); padding: 0; width: min(40px, calc(var(--rowH, 48px) - 6px)); display: inline-flex; align-items: center; justify-content: center; }
-    .plist .pbtns button.on { background: var(--accent); color: #1b1606; border-color: var(--accent); font-weight: 800; }
+    .plist .pbtns button.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 800; }
     .votebar { display: flex; gap: 8px; padding-top: 10px; } .votebar button { flex: 1; height: 44px; }
-    .votebar button.on { background: var(--accent); color: #1b1606; border-color: var(--accent); font-weight: 800; }
+    .votebar button.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 800; }
     .grave { display: flex; gap: 6px; align-items: center; min-height: 44px; border-bottom: 1px solid #262a33; font-size: 14px; }
     .grave .gl { flex: 1; min-width: 0; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 4px 0; }   /* 유언 아이콘은 늘 오른쪽 끝 */
     .grave .quill { flex: none; }
@@ -787,7 +800,7 @@
     .rolename { font-size: 24px; font-weight: 800; line-height: 1.2; }
     .roledesc { margin-top: 10px; font-size: 15px; font-weight: 700; line-height: 1.55; }
     .roleline { margin-top: 6px; font-size: 14px; line-height: 1.5; color: #dfe2ea; } .roleline b { color: var(--muted); margin-right: 6px; }
-    .roleline.win { color: #8be0b0; } .rolecard.mafia .roleline.win { color: #f5a39b; } .rolecard.nb .roleline.win, .rolecard.ne .roleline.win, .rolecard.nk .roleline.win { color: #c4c3fa; }
+    .roleline.win { color: var(--town-t); } .rolecard.mafia .roleline.win { color: var(--mafia-t); } .rolecard.nb .roleline.win, .rolecard.ne .roleline.win, .rolecard.nk .roleline.win { color: var(--neutral-t); }
     .wintip { position: relative; border: 1px solid currentColor; border-radius: 3px; padding: 0 6px; cursor: help; }
     .wintip .tip { display: none; position: absolute; left: 0; top: calc(100% + 6px); z-index: 8; width: 280px; max-width: 80vw; background: #0f1014; border: 1px solid #4b5163; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.6; color: var(--text); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
     .wintip:hover .tip, .wintip:focus .tip { display: block; }
@@ -795,7 +808,7 @@
     .traits { margin: 4px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.55; color: #dfe2ea; } .traits li { margin: 2px 0; }
     .roleopts { margin-top: 8px; font-size: 12px; color: #8a90a0; line-height: 1.5; }
     .pill { display: inline-block; font-size: 12px; padding: 1px 10px; border-radius: 12px; border: 1px solid #4b5163; color: #c3c8d4; margin-right: 4px; }
-    .pill.town { border-color: var(--town); color: #8be0b0; } .pill.mafia { border-color: var(--mafia); color: #f5a39b; } .pill.nb, .pill.ne, .pill.nk { border-color: var(--neutral); color: #c4c3fa; }
+    .pill.town { border-color: var(--town); color: var(--town-t); } .pill.mafia { border-color: var(--mafia); color: var(--mafia-t); } .pill.nb, .pill.ne, .pill.nk { border-color: var(--neutral); color: var(--neutral-t); }
     .banner { padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; font-weight: 600; }
     .banner.warn { background: rgba(232,155,60,.15); border: 1px solid var(--warn); }
     .banner.dead { background: rgba(107,112,128,.2); border: 1px solid var(--dead); }
@@ -804,7 +817,7 @@
     .pbtn { text-align: left; padding: 10px; border-radius: 10px; position: relative; min-height: 54px; white-space: normal; }
     .pbtn .nm { font-weight: 700; } .pbtn .sub { font-size: 12px; color: var(--muted); }
     .pbtn.dead { opacity: .45; }
-    .pbtn .cnt { position: absolute; right: 8px; top: 8px; background: var(--accent); color: #1b1606; border-radius: 999px; padding: 0 8px; font-weight: 800; font-size: 13px; }
+    .pbtn .cnt { position: absolute; right: 8px; top: 8px; background: var(--accent); color: var(--on-accent); border-radius: 999px; padding: 0 8px; font-weight: 800; font-size: 13px; }
     #colChat .panel { display: flex; flex-direction: column; }
     .msgs { overflow: auto; background: var(--panel2); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
     #msgs { height: calc(100vh - 380px); min-height: 360px; }
@@ -855,7 +868,7 @@
     .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
     .seg button { border: 0; border-radius: 0; padding: 4px 7px; font-size: 12px; background: var(--panel2); }
     .seg button + button { border-left: 1px solid var(--line); }
-    .seg button.on { background: var(--accent); color: #1b1606; font-weight: 800; }
+    .seg button.on { background: var(--accent); color: var(--on-accent); font-weight: 800; }
     .seg button.on.zero { background: var(--dead); color: #fff; }
     .pct { font-size: 12px; text-align: right; } .pct .bar { height: 4px; background: var(--accent); border-radius: 2px; margin-top: 2px; }
   </style>
@@ -873,7 +886,7 @@
         <div class="panel mt mt-role suicidebox hide" id="suicidePanel"></div>
       </aside>
       <main id="colChat">
-        <div class="scene mt mt-chat" id="scene" aria-label="장면"><div class="sc-art" id="sceneArt"></div><div class="s-time" id="sTimeBox"><div class="timer" id="sTimer"></div><div class="small" id="sTimerSub"></div></div></div>
+        <div class="scene mt mt-chat" id="scene" role="img" aria-label="장면"><div class="sc-art" id="sceneArt"></div><div class="s-time" id="sTimeBox"><div class="timer" id="sTimer"></div><div class="small" id="sTimerSub"></div></div></div>
         <div class="panel chatpanel mt mt-chat">
           <div class="tabs" id="chatTabs"></div>
           <div class="cfilt" id="chatFilt"></div>
@@ -904,7 +917,7 @@
     <p class="muted" style="margin:4px 0 14px">이번 게임에서 쓸 닉네임을 정하세요. 글자를 눌러 고른 뒤 아래 색을 누르면 그 글자 색이 바뀝니다.</p>
     <div id="nickBody"></div>
   </div>
-  <div class="arrivals" id="arrivals" aria-live="polite"></div>
+  <div class="arrivals" id="arrivals" role="log" tabindex="0" aria-label="입장 알림" aria-live="polite"></div>
 </div>
 <div id="confirmBox" class="confirmbox hide"></div>
 <div id="copyToast" class="copytoast" role="status" aria-live="polite">복사되었습니다</div>
@@ -1268,6 +1281,19 @@
   #bgfx { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .6; }
   .bgfx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
   .bgfx i { position: absolute; display: block; font-style: normal; }
+  /* 무작위 입자 (bgDrops, bgStars): 세로 전체를 차지하는 얇은 기둥 하나가 입자 하나. 기둥째 움직여 % 계산이 화면 높이를 따름 */
+  .bgfx i.fl, .bgfx i.em, .bgfx i.dr { left: var(--x); top: 0; height: 100%; width: var(--s); opacity: var(--o); will-change: transform; }
+  .bgfx i.fl { background: radial-gradient(circle at 50% 50%, #fff 0 45%, transparent 70%) 0 0 / var(--s) var(--s) no-repeat; animation: pfall var(--d) linear var(--dl) infinite; filter: blur(.3px); }
+  .bgfx i.em { background: radial-gradient(circle, #fde68a 0 30%, #fb923c 55%, transparent 72%) 0 0 / var(--s) var(--s) no-repeat; animation: prise var(--d) ease-in var(--dl) infinite, pflick var(--sw) ease-in-out var(--dl) infinite alternate; }
+  .bgfx i.dr { width: 1.5px; background: linear-gradient(rgba(190,210,240,0), rgba(200,220,245,1)) 0 0 / 1.5px var(--s) no-repeat; animation: pfall var(--d) linear var(--dl) infinite; }
+  @keyframes pfall { 0% { transform: translate(0, calc(var(--s) * -3)); } 30% { transform: translate(calc(var(--dx) * .45), 30%); } 60% { transform: translate(calc(var(--dx) * .2), 60%); } 100% { transform: translate(var(--dx), 100%); } }
+  @keyframes prise { 0% { transform: translate(0, 100%); opacity: 0; } 8% { opacity: var(--o); } 45% { transform: translate(calc(var(--dx) * .6), 55%); } 80% { opacity: var(--o); } 100% { transform: translate(var(--dx), -4%); opacity: 0; } }
+  @keyframes pflick { from { filter: brightness(1); } to { filter: brightness(1.6); } }
+  .bg-rain .rl { inset: -15% -25%; transform: rotate(12deg); }
+  .bgfx i.sf { inset: 0; }
+  .bgfx i.st, #bg .stars i.st { position: absolute; display: block; width: var(--s); height: var(--s); border-radius: 50%; background: var(--c); box-shadow: 0 0 calc(var(--s) * 2) var(--c); opacity: var(--o); animation: ptw var(--d) ease-in-out var(--dl) infinite alternate; }
+  @keyframes ptw { from { opacity: calc(var(--o) * .25); } to { opacity: var(--o); } }
+  @media (prefers-reduced-motion: reduce) { .bgfx i.fl, .bgfx i.em, .bgfx i.dr, .bgfx i.st, #bg .stars i.st { animation: none !important; } }
   /* 비 내리는 골목 */
   /* 추가 테마 */
   .bg-snow { background: linear-gradient(#0b1220, #1c2a40 70%, #33465f); }
@@ -1408,9 +1434,7 @@
   #bg .cloud::before { content: ''; position: absolute; left: 60px; top: -44px; width: 150px; height: 120px; border-radius: 50%; background: inherit; }
   #bg .c1 { top: 16%; left: -340px; } #bg .c2 { top: 34%; left: -340px; animation-delay: -35s; transform: scale(.7); }
   #bg.night .cloud { background: rgba(148,163,184,.18); }
-  #bg .stars { display: none; inset: 0; background: radial-gradient(1.5px 1.5px at 10% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 60%, #fff, transparent), radial-gradient(2px 2px at 55% 15%, #fff, transparent),
-      radial-gradient(1px 1px at 70% 45%, #fff, transparent), radial-gradient(1.5px 1.5px at 85% 25%, #fff, transparent), radial-gradient(1px 1px at 20% 80%, #fff, transparent), radial-gradient(1.5px 1.5px at 92% 70%, #fff, transparent), radial-gradient(1px 1px at 45% 35%, #fff, transparent);
-    background-size: 600px 400px; animation: twinkle 4s ease-in-out infinite alternate, starmove 120s linear infinite; }
+  #bg .stars { display: none; inset: 0 0 25% 0; }   /* 밤하늘 별: bgStars로 무작위 자리에 하나씩 */
   #bg.night .stars { display: block; }
   /* 투표: 교수형 사형대 */
   #bg .gallows { display: none; right: 6%; bottom: 0; width: 300px; height: 70%; }
@@ -1444,6 +1468,41 @@
   .guide-role .head b { font-size: 16px; }
   .guide-role ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
 </style>
+<style id="uiPolish">
+  /* ── 12/7 화면 다듬기 (디자인 점검 결과) ──
+     토큰: 세력 글자색과 금색 버튼 위 글자색을 한곳에서. 터치: 휴대폰에서 누르는 것은 44px 이상. */
+  :root { --hit: 44px; --town-t: #8be0b0; --mafia-t: #f5a39b; --neutral-t: #c4c3fa; --on-accent: #1b1606; }
+  /* 참가자 줄의 능력·투표·귓속말 버튼: 줄이 낮아져도 40px 아래로 줄지 않음 */
+  .plist .pbtns button { height: max(40px, calc(var(--rowH, 48px) - 4px)); min-width: var(--hit); }
+  .plist .pbtns button.wh { width: max(40px, calc(var(--rowH, 48px) - 4px)); }
+  .plist .pbtns button.on { box-shadow: 0 0 0 2px rgba(224,181,74,.35); }
+  .hic { flex: none; }
+  @media (max-width: 700px) { .hic { width: var(--hit); height: var(--hit); } }
+  @media (pointer: coarse) {
+    .cfilt button, .cfilt select { height: 40px; }
+    #hNextTop, #lobby .lprow [data-manage], .bugcorner { min-height: var(--hit); }
+    .palette button { width: 40px; height: 40px; }
+    .tname { min-height: 40px; }
+    #chatTabs button { min-height: 40px; }
+  }
+  /* 모바일 아래 탭: 글자 조금 크게, 고른 탭은 금색 */
+  @media (max-width: 860px) {
+    .mtabs button { font-size: 13px; }
+    .mtabs button.on { color: var(--accent); }
+    #phaseSub { line-height: 1.45; }
+  }
+  /* PC: 투표·밤 능력을 고를 때는 참가자(누르는 곳)를 오른쪽 맨 위로. 직업 카드는 그 아래 */
+  @media (min-width: 861px) {
+    #game.acting #colRight > #playersPanel { order: -1; }
+    #game.acting #colRight > #playersPanel h2 { color: var(--accent); }
+  }
+  #phaseSub .you { color: var(--accent); }
+  @media (max-width: 640px) { #lobby .lbacts #btnCopy { flex: 1 0 100%; } }   /* 폰: '공유 링크 복사'가 잘리지 않게 한 줄 전체 */
+  /* 움직임 줄이기 설정을 켠 기기: 장식 애니메이션을 멈춤 */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  }
+</style>
 <div id="pop" class="pop hide"><div class="bg wallbg"><div class="wall"><i></i><i></i><i></i><i></i><i></i></div></div>
   <div class="bg gavelbg"><div class="block"></div><div class="ring"></div><div class="gavel"></div></div><div class="card"><div id="popA"></div><div class="t" id="popT"></div><div class="w" id="popW"></div><div class="s" id="popS"></div><div class="list" id="popL"></div></div></div>
 <div id="tip" class="hide"></div>
@@ -1451,17 +1510,17 @@
   <div class="card"><div class="t1" id="revT1"></div><div class="t2" id="revT2"></div><div class="t3" id="revT3"></div></div></div>
 <div id="fx" class="hide"><div class="layer"></div><div class="a1"></div><div class="a2"></div><div class="a3"></div><div class="straps"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="msg"><div id="fxMsg"></div><div class="sub" id="fxSub"></div></div></div>
 
-<script src="roles.js?v=f61f3396"></script>
-<script src="texts.js?v=f61f3396"></script>
-<script src="engine.js?v=f61f3396"></script>
-<script src="accounts.js?v=f61f3396"></script>
+<script src="roles.js?v=b671ed0d"></script>
+<script src="texts.js?v=b671ed0d"></script>
+<script src="engine.js?v=b671ed0d"></script>
+<script src="accounts.js?v=b671ed0d"></script>
 <script>
 {
 /* ── 연결 설정 ──────────────────────────────────────────
  * API_URL: Apps Script 웹 앱 주소(/exec). 비어 있으면 데모 모드로 열린다.
  */
 const API_URL = 'https://script.google.com/macros/s/AKfycbyjTNQUgf9vGaM809mRjas570_JScm-dPstagggDeR2nQ_5pPhFU7Fe55ZY-XxtDU2V/exec';
-const MAFIA_BUILD = 'f61f3396';   // 빌드할 때 채워짐. 화면 파일과 서버가 같은 빌드인지 확인
+const MAFIA_BUILD = 'b671ed0d';   // 빌드할 때 채워짐. 화면 파일과 서버가 같은 빌드인지 확인
 window.FORCE_DEMO = false;
 const DEMO = window.FORCE_DEMO || !API_URL || new URLSearchParams(location.search).has('demo');
 // 버전 확인: 화면 파일(index.html, roles.js, texts.js, engine.js, accounts.js)과 서버(Code.gs)가 같은 빌드인지.
@@ -1583,7 +1642,7 @@ const Demo = (() => {
       const now = Date.now();
       if (ACCT_OPS.includes(op)) return acctOp(op, d);
       if (op === 'rooms') {   // 데모: 지금 방(공개면) + 모양을 보여 주는 예시 방 둘 (들어갈 수 없음)
-        const ex = [{ code: 'EX01', name: '초보 환영 방', host: '달빛', players: 6, max: 10, preset: '원작 기본 8/3/3/1', phase: 'lobby', at: now, example: true },
+        const ex = [{ code: 'EX01', name: '초보 환영 방', host: '달빛', players: 6, max: 10, preset: '기본 8/3/3/1', phase: 'lobby', at: now, example: true },
           { code: 'EX02', name: '고수만', host: '중절모', players: 15, max: 15, preset: '커스텀', phase: 'playing', at: now, example: true }];
         return { ok: true, rooms: (room && !room.private && room.phase !== 'end' ? [E.summary(room, now)] : []).concat(ex) };
       }
@@ -1662,7 +1721,7 @@ const ERR = {
   rl_alive: '러시안 룰렛은 죽은 뒤 무덤에서만 할 수 있습니다', rl_guest: '러시안 룰렛은 계정으로 로그인해야 할 수 있습니다', rl_phase: '지금은 러시안 룰렛을 할 수 없습니다',
   rl_bet: '판돈이 범위를 벗어났습니다', rl_busy: '이미 진행 중인 판이 있습니다', rl_none: '진행 중인 판이 없습니다', rl_do: '잘못된 요청입니다',
   acct_auth: '다시 로그인해 주세요', acct_in_room: '이 계정은 이미 이 방에 들어와 있습니다', shop_coins: '재화가 모자랍니다', shop_owned: '이미 가진 아이템입니다', shop_item: '없는 아이템입니다',
-  will_locked: '판정 중이라 유언을 고칠 수 없습니다', empty: '내용을 입력하세요', busy: '서버가 바빠요. 다시 눌러 주세요'
+  will_locked: '판정 중이라 유언을 고칠 수 없습니다', empty: '내용을 입력하세요', busy: '서버가 바쁩니다. 잠시 뒤 다시 눌러 주세요'
 };
 function showErr(code) {
   const c = String(code);
@@ -1879,8 +1938,8 @@ function baseArt(kind) {
   if (kind === 'mansion') return `<path d="M20 120 L210 60 L400 120 Z" fill="${R}" ${st}/><rect x="30" y="118" width="360" height="154" fill="${F}" ${st}/>`
     + [60, 110, 160, 240, 290, 340].map(x => win(x, 140) + win(x, 200)).join('') + `<rect x="194" y="210" width="32" height="62" fill="${R}" ${st}/><rect x="300" y="70" width="18" height="40" fill="${F}" ${st}/>`;
   if (kind === 'light') return `<path d="M176 272 L192 70 L228 70 L244 272 Z" fill="#e8e2d3" ${st}/><path d="M182 200 L238 200 L240 230 L180 230 Z M188 120 L232 120 L234 150 L186 150 Z" fill="#c8102e"/>`
-    + `<rect x="184" y="40" width="52" height="32" fill="${F}" ${st}/><circle cx="210" cy="56" r="10" fill="${W}"/><path d="M180 34 L210 14 L240 34 Z" fill="${R}" ${st}/>`
-    + `<path d="M236 50 L420 20 L420 90 Z" fill="${W}" opacity=".18"/><rect x="40" y="220" width="110" height="52" fill="${F}" ${st}/><path d="M30 222 L95 186 L160 222 Z" fill="${R}" ${st}/>${win(80, 238)}`;
+    + `<rect x="184" y="40" width="52" height="32" fill="${F}" ${st}/><circle cx="210" cy="56" r="10" fill="${W}"/><circle class="lhglow" cx="210" cy="56" r="20" fill="#fff4c2"/><path d="M180 34 L210 14 L240 34 Z" fill="${R}" ${st}/>`
+    + `<g class="lhbeam" style="transform-origin:210px 56px"><path d="M210 52 L460 4 L460 108 L210 60 Z" fill="#ffe9a3" opacity=".16"/><path d="M210 54 L460 34 L460 78 L210 58 Z" fill="#fff4c2" opacity=".22"/></g><rect x="40" y="220" width="110" height="52" fill="${F}" ${st}/><path d="M30 222 L95 186 L160 222 Z" fill="${R}" ${st}/>${win(80, 238)}`;
   if (kind === 'clock') return `<rect x="150" y="70" width="120" height="202" fill="${F}" ${st}/><path d="M140 72 L210 10 L280 72 Z" fill="${R}" ${st}/>`
     + `<circle cx="210" cy="118" r="30" fill="#e8e2d3" ${st}/><path d="M210 118 L210 98 M210 118 L224 126" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>${win(194, 170, 32, 34)}`
     + `<rect x="30" y="190" width="110" height="82" fill="${F}" ${st}/><rect x="280" y="200" width="110" height="72" fill="${F}" ${st}/>${win(60, 214)}${win(310, 222)}`;
@@ -2319,7 +2378,7 @@ let startOpen = true;
 /* ── 상점과 창고: 위에 장면 배너(미리 보기), 가운데 물건, 아래 탭 ── */
 const STORE_TABS = [['char', '캐릭터', ['hat', 'face', 'outfit']], ['pet', '펫', ['pet']], ['base', '거점', ['base']], ['scene', '배경', ['scene']], ['theme', '테마', ['bg']], ['nick', '닉네임', ['nickFx']], ['exec', '사형', ['exec']], ['will', '유언', ['will']], ['etc', '기타', ['etc']]];
 const NONE = { face: ['얼굴 소품 없음', '맨얼굴'], pet: ['펫 없음', '혼자 다님'], hat: ['모자 없음', '기본'], outfit: ['기본 옷', '기본'], base: ['오두막', '기본 거점'], scene: ['풍경 없음', '하늘과 땅만'], bg: ['무지색', '기본 테마'], title: ['칭호 없음', ''], nickFx: ['효과 없음', ''], exec: ['교수형', '기본 처형 방식'], will: ['기본 유언', '꾸미지 않은 유언 창'] };
-const STORE_HINT = { face: '캐릭터 얼굴에 쓰는 소품입니다. 장면 가운데의 내 캐릭터와 로비 캐릭터에 보입니다.', pet: '로비에서 캐릭터 오른쪽에 있고, 게임 장면 그림에도 함께 나옵니다.', char: '모자, 얼굴 소품, 옷을 고르면 장면 가운데의 내 캐릭터와 로비 캐릭터가 바뀝니다.', base: '장면 왼쪽과 로비 뒤의 내 건물이 바뀝니다.', scene: '장면 뒤쪽 먼 풍경이 바뀝니다.', theme: '게임 화면 맨 뒤에 깔리는 효과입니다. 고르면 지금 화면 뒤에서 미리 볼 수 있습니다. 내 화면에서만 보입니다.', nick: '닉네임 효과는 게임 안 내 이름 글자에 붙습니다. 칭호는 상점에서 팔지 않고, 업적 창의 칭호 탭에서 달성한 업적이나 직업 칭호를 골라 답니다.', exec: '사형대에서 처형이 확정되면 고를 수 있습니다. 처형 직후 모두에게 이 묘사가 나옵니다.', will: '내가 죽었을 때 모두에게 뜨는 유언 창의 테두리, 바탕, 글꼴이 바뀝니다.', etc: '여러 번 쓰는 물건입니다.' };
+const STORE_HINT = { face: '캐릭터 얼굴에 쓰는 소품입니다. 장면 가운데의 내 캐릭터와 로비 캐릭터에 보입니다.', pet: '로비에서 캐릭터 오른쪽에 있고, 게임 장면 그림에도 함께 나옵니다.', char: '모자, 얼굴 소품, 옷을 고르면 장면 가운데의 내 캐릭터와 로비 캐릭터가 바뀝니다.', base: '장면 왼쪽과 로비 뒤의 내 건물이 바뀝니다.', scene: '장면 뒤쪽 먼 풍경이 바뀝니다.', theme: '게임 화면 맨 뒤에 깔리는 효과입니다. 고르면 지금 화면 뒤에서 미리 볼 수 있습니다. 내 화면에서만 보입니다.', nick: '닉네임 효과는 게임 안 내 이름 글자에 붙습니다. 칭호는 상점에서 팔지 않고, 업적 창의 칭호 탭에서 달성한 업적이나 직업 칭호를 골라 착용합니다.', exec: '사형대에서 처형이 확정되면 고를 수 있습니다. 처형 직후 모두에게 이 묘사가 나옵니다.', will: '내가 죽었을 때 모두에게 뜨는 유언 창의 테두리, 바탕, 글꼴이 바뀝니다.', etc: '여러 번 쓰는 물건입니다.' };
 let storeTab = 'char', storeSel = { shop: null, ware: null }, charPart = 'hat';
 const CHAR_PARTS = [['hat', '모자'], ['face', '얼굴'], ['outfit', '옷']];   // 캐릭터 탭 안의 부위 탭
 let tryOn = {}, lastTap = { key: '', t: 0 };   // 상점에서 입어 본 것: 종류 → 아이템 id (종류마다 하나)
@@ -2381,11 +2440,11 @@ function renderStore(mode, win, modal) {
       <div class="tbtns"><button id="stClear" ${tried.length ? '' : 'disabled'}>일괄 삭제</button><button class="primary" id="stBuyAll" ${buyable.length ? '' : 'disabled'} ${sum > a.coins ? 'title="재화가 모자랍니다"' : ''}>일괄 구매${buyable.length ? ` <span class="tsum">${IC.coin}${sum}</span>` : ''}</button></div>`;
   }
   else if (!sel) bar = `<span class="shint">${STORE_HINT[storeTab]}</span>`;
-  else bar = `<div class="sinfo"><b>${esc(nm(sel))}</b><span>${esc(ds(sel))}</span></div>${sel.it && sel.it.consumable ? (sel.it.fx === 'nickTicket' ? '<button id="stNick">닉네임 바꾸러 가기</button>' : '') : equipped(sel) ? '<span class="sstate">쓰는 중</span>' : ''}`;
+  else bar = `<div class="sinfo"><b>${esc(nm(sel))}</b><span>${esc(ds(sel))}</span></div>${sel.it && sel.it.consumable ? (sel.it.fx === 'nickTicket' ? '<button id="stNick">닉네임 바꾸러 가기</button>' : '') : equipped(sel) ? '<span class="sstate">착용 중</span>' : ''}`;
   const count = t => shop ? TX.SHOP.filter(it => t[2].includes(it.kind)).length : TX.SHOP.filter(it => t[2].includes(it.kind) && has(it)).length;
   const tile = x => { const k = kindOf(x), it = x.it, key = keyOf(x), on = shop ? !!it && tryOn[it.kind] === it.id : sel && keyOf(sel) === key, eq = !shop && equipped(x);
     const foot = shop ? (it.consumable ? `${it.price}${inv[it.fx] ? ` <small>${inv[it.fx]}개 보유</small>` : ''}` : a.owned.includes(it.id) ? '<span class="have">보유 중</span>' : lockedFor(a, it) ? `<span class="lockd">${IC.lock}${it.price}</span>` : `${IC.coin}${it.price}`)
-      : it && it.consumable ? `${inv[it.fx]}개` : eq ? '<span class="have">쓰는 중</span>' : '';
+      : it && it.consumable ? `${inv[it.fx]}개` : eq ? '<span class="have">착용 중</span>' : '';
     const lk = shop && it && !a.owned.includes(it.id) && lockedFor(a, it);
     return `<button class="stile ${on ? 'sel' : ''} ${eq ? 'eq' : ''} ${lk ? 'locked' : ''}" data-key="${esc(key)}" aria-pressed="${!!on}" ${lk ? `data-tip="${esc(reqTip(it))}" aria-label="${esc(it.name + ', ' + reqTip(it))}"` : ''}><span class="ic">${tileIcon(k, it ? it.fx : '', it ? it.name : '', a)}</span><span class="nm">${esc(nm(x))}</span><span class="ft">${foot}</span></button>`; };
   // 상점: 재화로 바로 사는 상품 먼저, 업적으로 해금하는 상품은 구분선 아래에
@@ -2460,13 +2519,59 @@ function themePreview(fx) {
 function renderSavesPanel(win) {
   const saves = BUILTIN_SAVES.concat(store.get('saves') || []);
   win.innerHTML = `<div class="phead"><h2>세이브 슬롯</h2><span class="small muted">불러오기는 방장이 방의 세이브 슬롯 탭에서 합니다</span></div><div class="pbody">
+    <div class="row" style="margin-bottom:10px;gap:8px"><button class="primary" id="svNew">+ 새 세이브 슬롯 만들기</button><span class="small muted">기본 설정에서 시작해 진행, 슬롯, 직업별 세부 설정을 정하고 저장합니다</span></div>
     <div class="sharebox"><label class="sr-only" for="svCode">받은 공유 링크</label><input id="svCode" placeholder="받은 공유 링크 붙여 넣기"><button id="svImport">가져오기</button></div>
     ${saves.map((x, i) => `<div class="saverow"><span>${esc(x.name)}${x.builtin ? ' <span class="badge">기본 제공</span>' : ''}<br><span class="small muted">${(x.data.slots || []).length ? x.data.slots.length + '명 슬롯' : '인원 맞춤 슬롯'}</span></span>
-      <span class="row" style="gap:6px"><button data-svlink="${i}" class="iconbtn" aria-label="링크 복사" title="링크 복사">${SHARE_ICON}</button>${x.builtin ? '' : `<button data-svdel="${i}" class="small">삭제</button>`}</span></div>`).join('')}</div>`;
+      <span class="row" style="gap:6px;flex-wrap:wrap">${x.builtin ? `<button data-svcopy="${i}" class="small" title="이 설정을 복사해 새 세이브 슬롯으로 고칩니다">복사해서 만들기</button>` : `<button data-svedit="${i}" class="small">수정</button>`}<button data-svlink="${i}" class="iconbtn" aria-label="링크 복사" title="링크 복사">${SHARE_ICON}</button>${x.builtin ? '' : `<button data-svdel="${i}" class="small">삭제</button>`}</span></div>`).join('')}</div>`;
   win.querySelectorAll('[data-svlink]').forEach(b => b.onclick = async () => copyText(location.origin + location.pathname + '#save=' + encodeURIComponent(await saveToCode(saves[+b.dataset.svlink]))));
   win.querySelectorAll('[data-svdel]').forEach(b => b.onclick = async () => { const x = saves[+b.dataset.svdel]; if (!(await askConfirm('세이브 슬롯 삭제', `"${esc(x.name)}"을(를) 지울까요?`, '삭제', true))) return; const l = store.get('saves') || []; l.splice(+b.dataset.svdel - BUILTIN_SAVES.length, 1); store.set('saves', l); fillPanel('saves', win); });
+  win.querySelectorAll('[data-svedit]').forEach(b => b.onclick = () => openSaveEditor(saves[+b.dataset.svedit], +b.dataset.svedit - BUILTIN_SAVES.length, win));
+  win.querySelectorAll('[data-svcopy]').forEach(b => b.onclick = () => openSaveEditor(saves[+b.dataset.svcopy], -1, win));
+  $('svNew').onclick = () => openSaveEditor(null, -1, win);
   $('svImport').onclick = async () => { const x = await importSave($('svCode').value); if (x) { fillPanel('saves', win); toast('"' + x.name + '"을(를) 가져왔습니다'); } };
 }
+/* 세이브 슬롯 편집기: 방 없이 이 기기에서 바로 만들고 고친다. 엔진의 방 설정 규칙을 그대로 쓰려고 빈 연습 방(사람 없음)에 설정을 넣어 두고,
+ * 대기실 설정 화면(게임 진행, 직업 슬롯, 범주별 등장, 직업별 세부 설정)을 같은 모양으로 그린다. 저장하면 SAVE_KEYS만 세이브 슬롯에 담는다 */
+const SV_TABS = [['flow', '게임 진행'], ['slots', '직업 슬롯'], ['cats', '범주별 등장'], ['roles', '직업별 세부 설정']];
+let svEd = null;
+const SV_ACTOR = { pid: null, host: true };
+function openSaveEditor(src, idx, win) {
+  const now = Date.now(), room = E.newRoom('SAVE', '', now, { talk: (src && src.data.talk) || 'chat', hostPlays: false });
+  if (src) { try { E.act(room, SV_ACTOR, 'settings', Object.assign({ resetRoleOpts: true }, src.data), now); } catch (e) {} }
+  svEd = { idx, win, room, tab: 'flow', dirty: false, name: src ? (idx < 0 ? src.name + ' (사본)' : src.name) : '' };
+  openModal(`<div id="svEdit"><h2 style="margin:0 0 10px">${idx >= 0 ? '세이브 슬롯 수정' : '새 세이브 슬롯'}</h2>
+      <div class="row" style="gap:8px;margin-bottom:10px"><label class="sr-only" for="svName">세이브 슬롯 이름</label><input id="svName" maxlength="30" placeholder="세이브 슬롯 이름" value="${esc(svEd.name)}" style="flex:1;min-width:0"></div>
+      <div class="shoptabs lbtabs" role="tablist" id="svTabs"></div>
+      <div class="setbody" id="svBody"></div>
+      <div class="row svacts"><button data-close="1">취소</button><button class="primary" id="svSave">${idx >= 0 ? '수정 내용 저장' : '저장'}</button></div></div>`, 'pagebox svbox');
+  modalGuard = () => svEd && svEd.dirty ? askConfirm('저장하지 않고 닫을까요?', '고친 내용은 사라집니다.', '닫기', true) : Promise.resolve(true);
+  $('svName').oninput = () => { svEd.dirty = true; };
+  $('svSave').onclick = () => {
+    const ed = svEd, name = $('svName').value.trim() || ('세이브 ' + new Date().toLocaleString('ko-KR'));
+    const data = {}; SAVE_KEYS.forEach(k => { const val = ed.room.settings[k]; data[k] = val && typeof val === 'object' ? JSON.parse(JSON.stringify(val)) : val; });
+    const list = store.get('saves') || [];
+    if (ed.idx >= 0 && list[ed.idx]) list[ed.idx] = { name, data }; else list.push({ name, data });
+    store.set('saves', list); svEd = null; closeModal(); toast('세이브 슬롯 "' + name + '"을(를) 저장했습니다');
+    if (ed.win && ed.win.isConnected) fillPanel('saves', ed.win);
+  };
+  drawSaveEditor();
+}
+function drawSaveEditor() {
+  const ed = svEd, body = $('svBody'); if (!ed || !body) return;
+  $('svTabs').innerHTML = SV_TABS.map(([k, n]) => `<button role="tab" aria-selected="${ed.tab === k}" data-svt="${k}">${n}</button>`).join('');
+  $('svTabs').querySelectorAll('[data-svt]').forEach(b => b.onclick = () => { ed.tab = b.dataset.svt; body.scrollTop = 0; drawSaveEditor(); });
+  const v = E.view(ed.room, SV_ACTOR, Date.now()); v.editor = true;
+  if (!ed.room.settings.slots) { v.slots = E.defaultSlots(ed.room.settings.maxPlayers); v.possibleRoles = E.possibleRoles(v.slots, v.settings); }
+  const top = body.scrollTop;
+  body.innerHTML = { flow: flowHtml, slots: slotsHtml, cats: catsHtml, roles: rolesHtml }[ed.tab](v);
+  bindSettings(v, { body, rerender: drawSaveEditor, curSlots: () => v.slots, send: patch => {
+    try { E.act(ed.room, SV_ACTOR, 'settings', patch, Date.now()); ed.dirty = true; } catch (e) { showErr(e.message || 'bad'); }
+    const a = document.activeElement; if (a && body.contains(a) && a.tagName === 'INPUT' && /text|number/.test(a.type)) return;   // 글 입력 중이면 다시 그리지 않음
+    drawSaveEditor();
+  } });
+  body.scrollTop = top;
+}
+
 /* ── 직업 목록: 시민, 마피아, 중립 탭. 탭 안에서 세부 분류마다 구분선. 고정 특성과 설정에 따라 달라지는 것(기본값)을 나눠 보여 준다 ── */
 let rolesFac = 'town';
 const ROLE_GROUPS = { town: [['admin'], ['invest'], ['protect'], ['killing'], ['power']], mafia: [['killing'], ['support'], ['deception']], neutral: [['nb'], ['ne'], ['nk']] };
@@ -2492,7 +2597,7 @@ function renderRolesPanel(win) {
   if (!ROLE_GROUPS[rolesFac]) rolesFac = 'town';
   const inTab = r => rolesFac === 'neutral' ? ['nb', 'ne', 'nk'].includes(r.faction) : r.faction === rolesFac;
   const card = r => { const fx = fixedTraits(r);
-    return `<article class="rolebox"><h3 style="color:${rcolR(r.id) || 'inherit'}">${esc(r.name)}</h3><p>${esc(r.desc)}</p>
+    return `<article class="rolebox"><h3><span style="color:${rcolR(r.id) || 'inherit'}">${esc(r.name)}</span>${catTags(r)}</h3><p>${esc(r.desc)}</p>
       ${fx.length ? `<div class="rlh">특징</div><ul class="traits small">${fx.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
       ${r.opts.length ? `<div class="rlh">세부 설정 <span class="small muted">세이브 슬롯 세팅에 따라 달라지는 설정</span></div><ul class="optlist small">${r.opts.map(o => optRow(r, o)).join('')}</ul>` : ''}
       <div class="small">${roleWinCrime(r)}</div></article>`; };
@@ -2533,7 +2638,7 @@ const HELP = [
       <li><b>잠입자</b> 숨은 잠입자를 찾아온 사람은 모두 숨겨 준 사람에게 갑니다.</li>
       <li><b>방문 기록</b> 누가 누구 집에 갔는지 정해집니다. 형사, 감시자, 요원, 검시관이 이 기록을 봅니다.</li>
       <li><b>표시하는 능력</b> 조작, 협박, 청소(관리인), 현혹(님프), 괴롭히기(어릿광대), 휘발유, 대전이 처리됩니다.</li>
-      <li><b>살인</b> 원작의 사망 원인 순서대로 처리합니다: 퇴역군인의 경계 사격 → 간수, 납치범의 처형 → 감전 → 자경대원 → 마피아 → 연쇄 살인마 → 방화범 → 대량 학살자 → 어릿광대로 인한 자살 → 변장자 → 탈주와 자살 → 마녀의 저주. 경호원의 총격전과 버스에 치인 죽음은 그 살인이 일어나는 때에 함께 나옵니다. 변장자는 가장 나중이라, 그 전에 변장자나 대상이 죽으면 변장이 일어나지 않습니다.</li>
+      <li><b>살인</b> 정해진 사망 원인 순서대로 처리합니다: 퇴역군인의 경계 사격 → 간수, 납치범의 처형 → 감전 → 자경대원 → 마피아 → 연쇄 살인마 → 방화범 → 대량 학살자 → 어릿광대로 인한 자살 → 변장자 → 탈주와 자살 → 마녀의 저주. 경호원의 총격전과 버스에 치인 죽음은 그 살인이 일어나는 때에 함께 나옵니다. 변장자는 가장 나중이라, 그 전에 변장자나 대상이 죽으면 변장이 일어나지 않습니다.</li>
       <li><b>바꾸는 능력</b> 이교도 개종, 요술사 구원, 비밀조합장의 영입과 처단, 대부의 영입, 회계사의 회계, 기억상실자의 기억이 처리됩니다.</li>
       <li><b>조사</b> 보안관, 탐정, 조언자, 형사, 감시자, 요원, 검시관, 정보원이 결과를 받습니다. 그날 밤 일어난 일이 모두 반영된 뒤라서, 그날 밤 저지른 살인도 범죄 목록에 보입니다.</li>
       <li><b>변장</b> 변장자가 그날 죽인 사람과 모습을 바꿉니다.</li>
@@ -2592,7 +2697,7 @@ const HELP = [
       <dt>마녀가 버스기사를 조종하면?</dt><dd>그날 밤 버스는 아무도 태우지 못합니다. 버스기사는 지배 마법을 느꼈다는 알림을 받습니다.</dd>
       <dt>갇힌 사람을 마피아가 노리면?</dt><dd>갇힌 사람은 기본 방어라 마피아 공격으로는 죽지 않습니다. 강력한 불이나 간수의 처형에는 죽습니다.</dd>
       <dt>버스기사가 [A, B]를 골랐고, 기생이 A를 막으면?</dt><dd>A는 버스의 첫 번째 집이라 버스가 먼저입니다. 기생은 A 자리로 옮겨 온 B를 막습니다. 반대로 기생이 B나 버스기사를 막으면 기생이 먼저라, 버스기사가 막히면 버스가 서지 않습니다.</dd>
-      <dt>한 사람이 같은 밤에 두 번 공격받았는데 의사가 한 명뿐이면?</dt><dd>의사는 공격 하나만 막으므로 죽습니다. 사인은 원작의 살인 순서대로 적힙니다(예: 자경대원, 마피아).</dd>
+      <dt>한 사람이 같은 밤에 두 번 공격받았는데 의사가 한 명뿐이면?</dt><dd>의사는 공격 하나만 막으므로 죽습니다. 사인은 살인 처리 순서대로 적힙니다(예: 자경대원, 마피아).</dd>
       <dt>자경대원이 변장자를 쏜 밤, 변장자가 다른 사람을 노렸다면?</dt><dd>변장은 살인 중 가장 나중이라, 변장자가 먼저 죽으면 변장 살인은 일어나지 않습니다.</dd>
       <dt>오늘 밤 사람을 죽인 마피아를 탐정이 조사하면?</dt><dd>조사는 살인이 끝난 뒤에 처리되므로 그날 밤의 살인이 범죄 목록에 나옵니다.</dd>
       <dt>조작자가 시민을 조작하면?</dt><dd>그날 밤 보안관에게만 수상하게 나옵니다. 탐정이 보는 범죄는 다음 날 이후에도 남습니다.</dd>
@@ -2603,9 +2708,9 @@ const HELP = [
       <dt>자경대원이 시민을 쏘면?</dt><dd>기본 설정에서는 다음 밤 죄책감에 자살합니다.</dd>
       <dt>처형자의 목표가 밤에 죽으면?</dt><dd>기본 설정에서 처형자는 어릿광대가 됩니다. 이 설정을 끄면 "실패자"가 되어 다음 밤 자살합니다.</dd>
       <dt>마녀의 저주는?</dt><dd>다섯 번째 밤부터 한 번 쓸 수 있습니다. 모든 능력과 효과를 무시하고 죽이며, 범죄도 방문 기록도 남지 않습니다.</dd>
-      <dt>두 명만 남으면?</dt><dd>원작처럼 낮이 될 때 판정합니다. 처형으로 두 명이 남으면 밤을 한 번 더 보냅니다. 낮이 되면 방화범, 연쇄 살인마, 대량 학살자, 감전마, 마피아, 이교, 중립 악, 시민, 중립 선 순서에서 앞선 쪽이 이깁니다. 직업이 "시민"인 사람은 설정에 따라 마피아와 1대1이면 이기고, 연쇄 살인마는 설정에 따라 방화범을 이깁니다.</dd>
+      <dt>두 명만 남으면?</dt><dd>낮이 될 때 판정합니다. 처형으로 두 명이 남으면 밤을 한 번 더 보냅니다. 낮이 되면 방화범, 연쇄 살인마, 대량 학살자, 감전마, 마피아, 이교, 중립 악, 시민, 중립 선 순서에서 앞선 쪽이 이깁니다. 직업이 "시민"인 사람은 설정에 따라 마피아와 1대1이면 이기고, 연쇄 살인마는 설정에 따라 방화범을 이깁니다.</dd>
       <dt>방화범이 불을 지르면?</dt><dd>휘발유를 뿌려 둔 사람이 모두 탑니다(강력한 불, 치료 불가). 불탄 사람이 찾아간 집에도 번지고, 그 집이 방화범 집이면 방화범도 탑니다. 휘발유 묻은 사람이 먼저 다른 살인에 죽었다면 그 휘발유는 사라져 불이 붙지 않습니다. 방화범이 밤에 아무것도 하지 않으면 자기 집의 휘발유를 걷어 냅니다.</dd>
-      <dt>아직 사람이 여럿인데 게임이 끝났어요.</dt><dd>원작에는 없는, 이 게임의 빠른 종료 규칙입니다. 시민과 한 세력만 남았고, 나머지가 모두 힘을 합쳐도 처형 과반을 채울 수 없으며, 시민 쪽에 판을 뒤집을 직업이 없으면 승부가 난 것으로 보고 바로 끝냅니다. 판을 뒤집을 직업은 시장, 총알이 남은 자경대원, 경계가 남은 퇴역군인, 처형이 남은 간수, 경호원, 버스기사, 영입이 남은 비밀조합장, 기억상실자입니다.</dd>
+      <dt>아직 사람이 여럿인데 게임이 끝났어요.</dt><dd>이 게임의 빠른 종료 규칙입니다. 시민과 한 세력만 남았고, 나머지가 모두 힘을 합쳐도 처형 과반을 채울 수 없으며, 시민 쪽에 판을 뒤집을 직업이 없으면 승부가 난 것으로 보고 바로 끝냅니다. 판을 뒤집을 직업은 시장, 총알이 남은 자경대원, 경계가 남은 퇴역군인, 처형이 남은 간수, 경호원, 버스기사, 영입이 남은 비밀조합장, 기억상실자입니다.</dd>
       <dt>중립만 남거나 모두 죽으면?</dt><dd>중립 악만 남으면 님프, 마녀, 판사, 회계사, 인간쓰레기 순으로 앞선 직업의 결말로 끝나고 남은 중립 악이 함께 이깁니다. 중립 선만 남거나 아무도 남지 않으면 처형자, 어릿광대, 생존자, 기억상실자 중 승리 조건을 채운 사람 순으로 결말이 정해집니다. 이긴 사람이 없으면 무승부입니다. 이렇게 대립 세력 없이 끝난 판에서 이긴 중립 선, 중립 악은 직업마다 "단독 승리" 업적을 받습니다.</dd>
       <dt>밤에 나온 문구로 무엇을 알 수 있나요?</dt><dd>공격이 방어(밤 무적, 방탄조끼, 감옥, 경계)에 막히면 회색 "소리" 문구만 나옵니다. 공격이 들어가면 붉은 문구가 나오고, 의사가 살렸다면 아침에 아무도 발견되지 않습니다. 죽었는지는 아침에 발견될 때 압니다. 이교도의 개종은 시도만 해도 "신비로운 힘" 문구가 나오고, 성공했는지는 나오지 않습니다.</dd>
       <dt>시민, 마피아 일원, 인간쓰레기가 안 나와요.</dt><dd>각 세력의 기본 직업이라 기본 설정에서는 무작위 슬롯에 나오지 않습니다. 방 설정의 직업 목록에서 켜거나, 슬롯에 직접 넣으면 나옵니다.</dd>
@@ -2645,7 +2750,7 @@ const HELP = [
     <p>상점에서 캐릭터, 거점, 배경, 테마, 닉네임 꾸미기, 유언장, 펫을 사고 창고에서 바꿔 씁니다. 상점에서 입어 보기로 미리 볼 수 있습니다.</p>
     <p>잠긴 상품은 정해진 업적을 달성해야 살 수 있습니다. 마우스를 올리면 필요한 업적과 달성 조건이 보입니다. 중립 선, 중립 악 직업으로 단독 승리를 하면 그 직업 전용 상품이 열립니다.</p>
     <h3>칭호</h3>
-    <p>칭호는 상점에서 사지 않고 얻습니다. 달성한 업적은 모두 칭호가 되고, 한 직업으로 10번 이기면 그 직업 칭호(예: 백의의 수호자)가 생깁니다. 업적 창의 칭호 탭에서 하나를 골라 달면 대기실 채팅과 순위표에서 닉네임 앞에 보입니다. 게임 안에서는 보이지 않습니다.</p>
+    <p>칭호는 상점에서 사지 않고 얻습니다. 달성한 업적은 모두 칭호가 되고, 한 직업으로 10번 이기면 그 직업 칭호(예: 백의의 수호자)가 생깁니다. 업적 창의 칭호 탭에서 하나를 골라 착용하면 대기실 채팅과 순위표에서 닉네임 앞에 보입니다. 게임 안에서는 보이지 않습니다.</p>
     <h3>매너</h3>
     <p>승리 목적에 반하는 플레이와 고의적인 방해 행위는 제재 대상입니다. 죽은 뒤 살아 있는 사람에게 정보를 알려 주는 행위도 금지입니다.</p>
     <h3>문제가 생기면</h3><p><button id="hpBug">버그 제보</button></p>`]
@@ -2982,21 +3087,50 @@ const TXB = MafiaAccounts.Bugs;
 applyPrefs();
 // 배경: 산 배경 중 쓰고 있는 것. 없으면 무지색. 시간의 흐름은 게임 안의 낮, 저녁, 밤 하늘(#bg)
 const BG_MARKUP = {
-  rain: '<i class="lamp"></i><i class="r2"></i><i class="r1"></i>',
+  rain: () => '<i class="lamp"></i><i class="rl">' + bgDrops('rain', 170) + '</i>',
   fog: '<i class="light"></i><i class="f1"></i><i class="f2"></i>',
   search: '<i class="b1"></i><i class="b2"></i>',
   moon: '<i class="moon"></i><i class="c1"></i><i class="c2"></i>',
   cards: '<i class="k k1">♠</i><i class="k k2 red">♥</i><i class="k k3">♣</i><i class="k k4 red">♦</i><i class="k k5">♠</i>',
   time: '<i class="orb"></i>',
-  space: '<i class="s1"></i><i class="s2"></i><i class="gal"></i><i class="sun"></i>',
-  snow: '<i class="n1"></i><i class="n2"></i><i class="n3"></i>',
-  ember: '<i class="glow"></i><i class="e1"></i><i class="e2"></i>',
-  aurora: '<i class="a1"></i><i class="a2"></i><i class="stars"></i>',
+  space: () => '<i class="sf">' + bgStars('space', 220) + '</i><i class="gal"></i><i class="sun"></i>',
+  snow: () => bgDrops('snow', 160),
+  ember: () => '<i class="glow"></i>' + bgDrops('ember', 80),
+  aurora: () => '<i class="a1"></i><i class="a2"></i><i class="sf">' + bgStars('aurora', 140, 70) + '</i>',
   sea: '<i class="moon"></i><i class="path"></i><i class="w1"></i><i class="w2"></i>',
   eye: '<i class="eyeball"><i class="iris"></i></i>',
-  hell: '<i class="sky"></i><i class="f1"></i><i class="f2"></i><i class="e1"></i>'
+  hell: () => '<i class="sky"></i><i class="f1"></i><i class="f2"></i>' + bgDrops('hell', 85)
 };
-function bgHtml(fx) { return fx ? `<div class="bgfx bg-${fx}" aria-hidden="true">${BG_MARKUP[fx] || ''}</div>` : ''; }
+// 배경 입자(눈, 비, 불씨, 별): 하나하나 자리, 크기, 속도, 시작 시점, 흔들림을 무작위로 정해 격자처럼 보이지 않게.
+// 테마마다 씨앗이 고정이라 다시 그려도 모양이 튀지 않는다
+function bgRng(seed) { let h = 2166136261; for (const ch of String(seed)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const BG_DROP = {   // 크기(px), 떨어지는/오르는 시간(초), 좌우 흔들림(%), 투명도
+  snow:  { cls: 'fl', size: [2, 5.5], dur: [9, 24], drift: [-14, 14], op: [.35, .95] },
+  rain:  { cls: 'dr', size: [14, 36], dur: [.5, 1.1], drift: [0, 0], op: [.22, .6] },
+  ember: { cls: 'em', size: [1.4, 3.6], dur: [6, 15], drift: [-18, 18], op: [.4, 1] },
+  hell:  { cls: 'em', size: [1.4, 4], dur: [4.5, 11], drift: [-20, 20], op: [.45, 1] }
+};
+function bgDrops(kind, n) {
+  const c = BG_DROP[kind], r = bgRng('drop:' + kind), rnd = ([a, b]) => a + (b - a) * r(), f = x => Math.round(x * 100) / 100;
+  let h = '';
+  for (let i = 0; i < n; i++) {
+    const z = r(), s = c.size[0] + (c.size[1] - c.size[0]) * z * z;   // 작은 것이 많고 큰 것은 드물게 (원근)
+    const d = c.dur[1] - (c.dur[1] - c.dur[0]) * (kind === 'rain' ? r() : z) * (kind === 'rain' ? 1 : .8) - (kind === 'rain' ? 0 : r() * (c.dur[1] - c.dur[0]) * .2);   // 큰(가까운) 눈송이·불씨일수록 빠르게
+    h += `<i class="${c.cls}" style="--x:${f(r() * 104 - 2)}%;--s:${f(s)}px;--d:${f(d)}s;--dl:${f(-r() * d)}s;--dx:${f(rnd(c.drift))}vw;--sw:${f(1.5 + r() * 3)}s;--o:${f(rnd(c.op))}"></i>`;
+  }
+  return h;
+}
+function bgStars(seed, n, maxTop = 100) {
+  const r = bgRng('star:' + seed), f = x => Math.round(x * 100) / 100, tint = ['#fff', '#fff', '#fff', '#dbeafe', '#fde68a', '#fecdd3'];
+  let h = '';
+  for (let i = 0; i < n; i++) {
+    const z = r(), s = .8 + z * z * z * 2.4;   // 대부분 작은 별, 가끔 밝은 별
+    h += `<i class="st" style="left:${f(r() * 100)}%;top:${f(Math.pow(r(), 1.3) * maxTop)}%;--s:${f(s)}px;--c:${tint[Math.floor(r() * tint.length)]};--d:${f(2 + r() * 5)}s;--dl:${f(-r() * 7)}s;--o:${f(.35 + r() * .65)}"></i>`;
+  }
+  return h;
+}
+function bgHtml(fx) { const m = BG_MARKUP[fx]; return fx ? `<div class="bgfx bg-${fx}" aria-hidden="true">${typeof m === 'function' ? m() : m || ''}</div>` : ''; }
+{ const sk = document.querySelector('#bg .stars'); if (sk) sk.innerHTML = bgStars('sky', 150); }
 function myBg() { const it = acct && acct.account.bg && (TX.SHOP || []).find(x => x.id === acct.account.bg); return it ? it.fx : ''; }
 function applyBg() {
   const fx = myBg(), el = $('bgfx'), inGame = document.body.classList.contains('ingame');
@@ -3018,7 +3152,7 @@ refreshAcct();
 
 /* ── 첫 화면 ── */
 $('btnCreate').onclick = async () => {
-  const r = await call('create', { name: $('hName').value, roomName: $('hRoomName').value, private: $('hPrivate').checked, progress: $('hProgress').value, talk: $('hTalk').value, hostPlays: $('hPlays').checked, acct: acctToken() });
+  const r = await call('create', { name: $('homeName').value, roomName: $('hRoomName').value, private: $('hPrivate').checked, progress: $('hProgress').value, talk: $('hTalk').value, hostPlays: $('hPlays').checked, acct: acctToken() });
   if (!r.ok) return showErr(r.error);
   session = { room: r.room, token: r.token || null, pid: r.pid || null, host: r.host };
   if (DEMO) { Demo.seed(); fillDemoViewers(); } else store.set('session', session);
@@ -3155,7 +3289,7 @@ const FLAGS = [['nicknames', '이번 판 전용 닉네임 사용'], ['revealRole
   ['deadlockRule', '교착 방지 규칙'], ['firstDayVote', '첫날(1일차 낮)에도 투표 (끄면 1일차 낮이 끝나면 바로 밤)'], ['whisperNotice', '귓속말하면 모두에게 알림("A가 B에게 귓속말을 했습니다")']];
 const SET_TABS = [['flow', '게임 진행'], ['slots', '직업 슬롯'], ['cats', '범주별 등장'], ['roles', '직업별 세부 설정'], ['saves', '세이브 슬롯']];
 const SAVE_KEYS = ['countRoles', 'talk', 'progress', 'startPhase', 'maxPlayers', 'times', 'nicknames', 'revealRoleOnDeath', 'anonymousVote', 'deadSeeRoles', 'deadlockRule', 'firstDayVote', 'whisperNotice', 'nkInNeSlot', 'randomExclude', 'slotWeights', 'disabledRoles', 'roleOpts', 'slots'];
-const BUILTIN_SAVES = [{ name: '원작 기본 8/3/3/1 FULL (15명)', data: { slots: E.defaultSlots(15), roleOpts: {}, disabledRoles: E.defaultSettings('chat').disabledRoles }, builtin: true }];
+const BUILTIN_SAVES = [{ name: '기본 8/3/3/1 FULL (15명)', data: { slots: E.defaultSlots(15), roleOpts: {}, disabledRoles: E.defaultSettings('chat').disabledRoles }, builtin: true }];
 
 let slotDrag = null, setBodyTab = null;
 function renderLobby() {
@@ -3191,9 +3325,9 @@ function flowHtml(v) {
   const seg = (key, cur, opts) => `<div class="cseg" role="radiogroup">${opts.map(([k, n]) => `<button type="button" role="radio" aria-checked="${cur === k}" data-sseg="${key}" data-v="${k}" ${dis}>${n}</button>`).join('')}</div>`;
   const sw = (attr, on, label, hint) => `<label class="lsw"><span><b>${label}</b>${hint ? `<small>${hint}</small>` : ''}</span><input type="checkbox" class="tgl" ${attr} ${on ? 'checked' : ''} ${dis}></label>`;
   return `<section class="lsec"><h3 class="lsech">방</h3>
-      <div class="lgrid"><label class="lgl" for="sRoomName">방 이름</label><input id="sRoomName" maxlength="24" value="${esc(v.roomName || '')}" ${dis}>
+      <div class="lgrid">${v.editor ? '' : `<label class="lgl" for="sRoomName">방 이름</label><input id="sRoomName" maxlength="24" value="${esc(v.roomName || '')}" ${dis}>`}
         <label class="lgl" for="sMax">최대 인원</label><div class="lgc"><input id="sMax" type="number" min="3" max="15" value="${s.maxPlayers}" class="lnum" ${dis}><span class="small muted">3~15명</span></div></div>
-      ${sw('id="sPrivate"', v.private, '비공개 방', '방 목록에 보이지 않고 코드나 링크로만 들어옵니다')}</section>
+      ${v.editor ? '' : sw('id="sPrivate"', v.private, '비공개 방', '방 목록에 보이지 않고 코드나 링크로만 들어옵니다')}</section>
     <section class="lsec"><h3 class="lsech">진행</h3>
       <div class="lgrid"><span class="lgl">진행 방식</span>${seg('progress', s.progress, Object.keys(PROG).map(k => [k, PROG[k]]))}
         <span class="lgl">대화 방식</span>${seg('talk', s.talk, Object.keys(TALK).map(k => [k, TALK[k]]))}
@@ -3208,17 +3342,17 @@ function flowHtml(v) {
 function slotsHtml(v) {
   const slots = v.slots || [], s = v.settings;
   if (!v.isHost) return `<div class="small muted" style="margin-bottom:8px">이번 판 직업 구성</div>` + slots.map((sl, i) => `<div>${i + 1}. ${esc(R.slotLabel(sl))} ${slotMark(slotNote(sl, s))}</div>`).join('') + `<h3>등장 가능 직업</h3><div class="ricons">${roleIcons(v.possibleRoles || [], true)}</div>`;
-  const n = v.players.length, diff = slots.length !== n;
+  const n = v.players.length, diff = !v.editor && slots.length !== n;
   return `<div class="small muted" style="margin-bottom:6px">시작하면 슬롯마다 직업을 뽑아 무작위로 나눠 줍니다. 슬롯을 꾹 누르거나 ⠿를 끌어 순서를 바꿀 수 있습니다.</div>
-    <div class="slotcount ${diff ? 'warn' : ''}">슬롯 ${slots.length}개 / 지금 인원 ${n}명${diff ? '. 시작하려면 슬롯 수와 인원이 같아야 합니다' : ''}</div>
+    <div class="slotcount ${diff ? 'warn' : ''}">${v.editor ? `슬롯 ${slots.length}개${s.slots ? '' : ` (인원 맞춤: 방에서 불러오면 그때 인원에 맞게 채워집니다. 지금은 최대 인원 ${s.maxPlayers}명 기준으로 보여 줍니다)`}` : `슬롯 ${slots.length}개 / 지금 인원 ${n}명${diff ? '. 시작하려면 슬롯 수와 인원이 같아야 합니다' : ''}`}</div>
     <ol class="slotedit" id="slotEdit">${slots.map((sl, i) => `<li class="slotrow" data-i="${i}"><span class="grip" tabindex="0" role="button" aria-label="${i + 1}번 슬롯 순서 바꾸기, 위아래 화살표" title="끌어서 순서 바꾸기">⠿</span><span class="no">${i + 1}</span>
       <select data-slot="${i}" aria-label="${i + 1}번 슬롯">${SLOT_OPTIONS}</select><button class="iconbtn rm" data-rm="${i}" aria-label="${i + 1}번 슬롯 빼기" title="슬롯 빼기" ${slots.length <= 1 ? 'disabled' : ''}>−</button></li>`).join('')}</ol>
     <button class="slotadd" id="slotAdd" ${slots.length >= 15 ? 'disabled' : ''}>+ 슬롯 추가</button>
-    <div class="row" style="margin-top:10px"><button id="slotDefault">인원에 맞는 기본 슬롯</button><span class="small muted">${s.slots ? '직접 정한 슬롯' : '기본 슬롯(15명은 원작 8/3/3/1)'}</span></div>`
+    <div class="row" style="margin-top:10px"><button id="slotDefault">${v.editor ? '인원 맞춤 슬롯으로' : '인원에 맞는 기본 슬롯'}</button><span class="small muted">${s.slots ? '직접 정한 슬롯' : '기본 슬롯(15명은 8/3/3/1)'}</span></div>`
     + `<h3>등장 가능 직업 <span class="small muted">(×숫자는 이번 판 최대 인원)</span></h3><div class="ricons">${roleIcons(v.possibleRoles || [], true)}</div>`;
 }
 // 슬롯 순서 바꾸기: 손잡이는 바로, 줄은 꾹(0.35초) 누르면 집어 든다. 놓으면 새 순서로
-function bindSlotDrag(list, done) {
+function bindSlotDrag(list, done, redraw) {
   // 줄을 DOM 안에서 옮기면 포인터 잡기가 풀리므로, 끄는 동안의 움직임은 문서 전체에서 받는다
   const rows = () => [...list.children];
   let timer = null, startY = 0, cand = null, li = null;
@@ -3235,7 +3369,7 @@ function bindSlotDrag(list, done) {
     if (!li) return;
     li.classList.remove('drag'); list.classList.remove('dragging'); li = null; slotDrag = null;
     const order = rows().map(r => +r.dataset.i);
-    if (ok && order.some((x, k) => x !== k)) done(order); else renderLobby();
+    if (ok && order.some((x, k) => x !== k)) done(order); else (redraw || renderLobby)();
   };
   const up = () => stop(true), cancel = () => stop(false);
   const begin = row => { li = row; slotDrag = row; row.classList.add('drag'); list.classList.add('dragging'); };
@@ -3263,12 +3397,12 @@ function rolesHtml(v) {
   const s = v.settings, dis = v.isHost ? '' : 'disabled', poss = new Set((v.possibleRoles || []).map(x => x.id));
   const list = R.list.filter(r => !onlyPossible || poss.has(r.id));
   const groups = [['town', '시민'], ['mafia', '마피아'], ['nb', '중립 선'], ['ne', '중립 악'], ['nk', '중립 살인']];
-  return `<div class="small muted" style="margin-bottom:6px">직업마다 세부 규칙을 정합니다. 기본값은 원작 기준입니다.</div>
+  return `<div class="small muted" style="margin-bottom:6px">직업마다 세부 규칙을 정합니다.</div>
     <div class="row" style="margin-bottom:8px"><label class="opt"><input type="checkbox" class="tgl" id="onlyPossible" ${onlyPossible ? 'checked' : ''}> 이번 슬롯에 나올 수 있는 직업만</label>
     ${v.isHost ? '<button id="resetOpts" class="small">모두 기본값으로</button>' : ''}</div>`
     + groups.map(([f, fname]) => {
       const rs = list.filter(r => r.faction === f); if (!rs.length) return '';
-      return `<h3>${fname}</h3>` + rs.map(r => `<details class="role"><summary><span ${rcol(r.id) ? `style="color:${rcolR(r.id)}"` : ''}>${esc(r.name)}</span> ${s.disabledRoles.includes(r.id) ? '<span class="badge warn">무작위에서 뺌</span>' : ''}</summary>
+      return `<h3>${fname}</h3>` + rs.map(r => `<details class="role"><summary><span ${rcol(r.id) ? `style="color:${rcolR(r.id)}"` : ''}>${esc(r.name)}</span>${catTags(r, true)} ${s.disabledRoles.includes(r.id) ? '<span class="badge warn">무작위에서 뺌</span>' : ''}</summary>
         <div class="small" style="margin-top:6px">${esc(r.desc)}</div>
         <ul class="traits small">${roleTraits(r, s).map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="small">${roleWinCrime(r)}</div>
         <div class="opts">
@@ -3307,7 +3441,7 @@ function catsHtml(v) {
   const fac = { town: '시민', mafia: '마피아', nb: '중립 선', ne: '중립 악', nk: '중립 살인' };
   h += `<div class="wtable">` + cands.map(r => {
     const l = lv(r.id), pct = tot ? Math.round(E.WEIGHT[l] / tot * 1000) / 10 : 0;
-    return `<span><span class="badge ${r.faction}">${fac[r.faction]}</span> <span ${rcol(r.id) ? `style="color:${rcolR(r.id)}"` : ''}>${esc(r.name)}</span>${r.unique ? ' <span class="small muted">(1명)</span>' : ''}</span>
+    return `<span><span class="badge ${r.faction}">${fac[r.faction]}</span> <span ${rcol(r.id) ? `style="color:${rcolR(r.id)}"` : ''}>${esc(r.name)}</span>${catTags(r, true)}${r.unique ? ' <span class="small muted">(1명)</span>' : ''}</span>
       <span class="seg">${W_LABEL.map((n, i) => `<button data-w="${r.id}" data-l="${i}" class="${i === l ? 'on' + (i === 0 ? ' zero' : '') : ''}" ${dis}>${n}</button>`).join('')}</span>
       <span class="pct">${l ? pct + '%' : '—'}<div class="bar" style="width:${pct}%"></div></span>`;
   }).join('') + `</div>`;
@@ -3320,7 +3454,7 @@ function savesHtml(v) {
     <div class="row" style="margin-bottom:8px"><label class="sr-only" for="saveName">세이브 슬롯 이름</label><input id="saveName" placeholder="세이브 슬롯 이름" maxlength="30" style="flex:1"><button id="saveBtn" class="primary">지금 설정 저장</button></div>
     <div class="sharebox"><label class="sr-only" for="saveCode">공유 코드</label><input id="saveCode" placeholder="받은 공유 링크 붙여 넣기"><button id="saveImport">가져오기</button></div>`
     + saves.map((x, i) => `<div class="saverow"><span>${esc(x.name)}${x.builtin ? ' <span class="badge">기본 제공</span>' : ''}<br><span class="small muted">${(x.data.slots || []).length ? x.data.slots.length + '명 슬롯' : '인원 맞춤 슬롯'}</span></span>
-      <span class="row" style="flex-wrap:wrap;gap:6px"><button data-load="${i}" ${host ? '' : 'disabled'}>불러오기</button><button data-link="${i}" class="iconbtn" aria-label="링크 복사" title="링크 복사">${SHARE_ICON}</button>${x.builtin ? '' : `<button data-del="${i}" class="small">삭제</button>`}</span></div>`).join('');
+      <span class="row" style="flex-wrap:wrap;gap:6px"><button data-load="${i}" ${host ? '' : 'disabled'}>불러오기</button>${x.builtin ? '' : `<button data-over="${i}" class="small" title="이 세이브 슬롯을 지금 방 설정으로 바꿉니다">덮어쓰기</button>`}<button data-link="${i}" class="iconbtn" aria-label="링크 복사" title="링크 복사">${SHARE_ICON}</button>${x.builtin ? '' : `<button data-del="${i}" class="small">삭제</button>`}</span></div>`).join('');
 }
 // 세이브 공유 코드: 이름과 설정을 JSON → 압축(가능하면) → base64url. "M1." 압축, "M0." 그대로
 const b64u = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -3358,22 +3492,28 @@ function toast(msg) { ['homeErr', 'hubErr', 'lobbyErr', 'gameErr'].forEach(id =>
   history.replaceState(null, '', location.pathname + location.search);
   if (x) toast('세이브 슬롯 "' + x.name + '"을(를) 가져왔습니다. 대기실의 세이브 슬롯 탭에서 불러올 수 있습니다.');
 })();
-function bindSettings(v) {
+function bindSettings(v, ctx) {
+  // ctx: 대기실이면 생략(방 설정을 서버로). 세이브 슬롯 편집기는 자기 칸과 자기 저장 함수를 넘긴다
+  ctx = ctx || { body: $('setBody'), send: null, rerender: renderLobby, curSlots: () => V.slots };
+  const q = id => ctx.body.querySelector('#' + id);
   // 세이브 슬롯: 저장, 공유, 가져오기, 삭제는 누구나 (불러오기만 방장)
   const allSaves = () => BUILTIN_SAVES.concat(store.get('saves') || []);
-  if ($('saveBtn')) $('saveBtn').onclick = () => {
-    const name = $('saveName').value.trim() || ('세이브 ' + new Date().toLocaleString('ko-KR'));
+  if (q('saveBtn')) q('saveBtn').onclick = () => {
+    const name = q('saveName').value.trim() || ('세이브 ' + new Date().toLocaleString('ko-KR'));
     const data = {}; SAVE_KEYS.forEach(k => data[k] = v.settings[k]);
-    const list = store.get('saves') || []; list.push({ name, data }); store.set('saves', list); $('saveName').value = ''; document.activeElement.blur(); renderLobby();
+    const list = store.get('saves') || []; list.push({ name, data }); store.set('saves', list); q('saveName').value = ''; document.activeElement.blur(); ctx.rerender();
   };
   const all = () => BUILTIN_SAVES.concat(store.get('saves') || []);
-  $('setBody').querySelectorAll('[data-link]').forEach(b => b.onclick = async () => copyText(location.origin + location.pathname + '#save=' + encodeURIComponent(await saveToCode(allSaves()[+b.dataset.link])), '공유 링크를 복사했습니다'));
-  if ($('saveImport')) $('saveImport').onclick = async () => { const x = await importSave($('saveCode').value); if (x) { toast('"' + x.name + '"을(를) 가져왔습니다'); renderLobby(); } };
-  $('setBody').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const list = store.get('saves') || []; list.splice(+b.dataset.del - BUILTIN_SAVES.length, 1); store.set('saves', list); document.activeElement.blur(); renderLobby(); });
-  if ($('wSlot')) $('wSlot').onchange = e => { wSlot = e.target.value; e.target.blur(); renderLobby(); };
-  if (!v.isHost) { if ($('onlyPossible')) $('onlyPossible').onchange = e => { onlyPossible = e.target.checked; e.target.blur(); renderLobby(); }; return; }
+  ctx.body.querySelectorAll('[data-link]').forEach(b => b.onclick = async () => copyText(location.origin + location.pathname + '#save=' + encodeURIComponent(await saveToCode(allSaves()[+b.dataset.link])), '공유 링크를 복사했습니다'));
+  if (q('saveImport')) q('saveImport').onclick = async () => { const x = await importSave(q('saveCode').value); if (x) { toast('"' + x.name + '"을(를) 가져왔습니다'); ctx.rerender(); } };
+  ctx.body.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const list = store.get('saves') || []; list.splice(+b.dataset.del - BUILTIN_SAVES.length, 1); store.set('saves', list); document.activeElement.blur(); ctx.rerender(); });
+  ctx.body.querySelectorAll('[data-over]').forEach(b => b.onclick = async () => { const k = +b.dataset.over - BUILTIN_SAVES.length, list = store.get('saves') || [], x = list[k]; if (!x) return;
+    if (!(await askConfirm('세이브 슬롯 덮어쓰기', `"${esc(x.name)}"을(를) 지금 방 설정으로 바꿀까요?`, '덮어쓰기'))) return;
+    const data = {}; SAVE_KEYS.forEach(k2 => data[k2] = v.settings[k2]); list[k] = { name: x.name, data }; store.set('saves', list); toast('"' + x.name + '"을(를) 지금 설정으로 바꿨습니다'); ctx.rerender(); });
+  if (q('wSlot')) q('wSlot').onchange = e => { wSlot = e.target.value; e.target.blur(); ctx.rerender(); };
+  if (!v.isHost) { if (q('onlyPossible')) q('onlyPossible').onchange = e => { onlyPossible = e.target.checked; e.target.blur(); ctx.rerender(); }; return; }
   // 버튼·선택 상자는 누른 뒤 초점을 풀어야 화면이 새로 그려진다(글 입력 중일 때만 다시 그리기를 미룸)
-  const send = patch => { const a = document.activeElement; if (a && a.tagName !== 'TEXTAREA' && !(a.tagName === 'INPUT' && /text|number/.test(a.type))) a.blur(); return act('settings', patch); }, body = $('setBody');
+  const send = patch => { const a = document.activeElement; if (a && a.tagName !== 'TEXTAREA' && !(a.tagName === 'INPUT' && /text|number/.test(a.type))) a.blur(); return ctx.send ? ctx.send(patch) : act('settings', patch); }, body = ctx.body;
   const on = (id, f) => { if ($(id)) $(id).onchange = f; };
   on('sProgress', e => send({ progress: e.target.value }));
   body.querySelectorAll('[data-sseg]').forEach(b => b.onclick = () => { if (b.getAttribute('aria-checked') !== 'true') send({ [b.dataset.sseg]: b.dataset.v }); });
@@ -3385,15 +3525,15 @@ function bindSettings(v) {
   body.querySelectorAll('[data-time]').forEach(i => i.onchange = () => send({ times: { [i.dataset.time]: +i.value } }));
   body.querySelectorAll('[data-flag]').forEach(i => i.onchange = () => send({ [i.dataset.flag]: i.checked }));
   const slots = v.slots || [];
-  body.querySelectorAll('[data-slot]').forEach(sel => { sel.value = slots[+sel.dataset.slot]; sel.onchange = () => { const next = (V.slots || slots).slice(); next[+sel.dataset.slot] = sel.value; send({ slots: next }); }; });
-  body.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const next = (V.slots || slots).slice(); next.splice(+b.dataset.rm, 1); if (next.length) send({ slots: next }); });
-  if ($('slotAdd')) $('slotAdd').onclick = () => { const next = (V.slots || slots).slice(); if (next.length < 15) { next.push('any'); send({ slots: next }); } };
-  if ($('slotEdit')) bindSlotDrag($('slotEdit'), order => { const cur = (V.slots || slots).slice(); send({ slots: order.map(i => cur[i]) }); });
-  if ($('slotDefault')) $('slotDefault').onclick = () => send({ slots: null });
-  on('onlyPossible', e => { onlyPossible = e.target.checked; e.target.blur(); renderLobby(); });
-  if ($('resetOpts')) $('resetOpts').onclick = () => send({ resetRoleOpts: true, disabledRoles: E.defaultSettings('chat').disabledRoles });
+  body.querySelectorAll('[data-slot]').forEach(sel => { sel.value = slots[+sel.dataset.slot]; sel.onchange = () => { const next = (ctx.curSlots() || slots).slice(); next[+sel.dataset.slot] = sel.value; send({ slots: next }); }; });
+  body.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const next = (ctx.curSlots() || slots).slice(); next.splice(+b.dataset.rm, 1); if (next.length) send({ slots: next }); });
+  if (q('slotAdd')) q('slotAdd').onclick = () => { const next = (ctx.curSlots() || slots).slice(); if (next.length < 15) { next.push('any'); send({ slots: next }); } };
+  if (q('slotEdit')) bindSlotDrag(q('slotEdit'), order => { const cur = (ctx.curSlots() || slots).slice(); send({ slots: order.map(i => cur[i]) }); }, ctx.rerender);
+  if (q('slotDefault')) q('slotDefault').onclick = () => send({ slots: null });
+  on('onlyPossible', e => { onlyPossible = e.target.checked; e.target.blur(); ctx.rerender(); });
+  if (q('resetOpts')) q('resetOpts').onclick = () => send({ resetRoleOpts: true, disabledRoles: E.defaultSettings('chat').disabledRoles });
   body.querySelectorAll('[data-w]').forEach(b => b.onclick = () => send({ slotWeights: { [wSlot]: { [b.dataset.w]: +b.dataset.l } } }));
-  if ($('wReset')) $('wReset').onclick = () => { const w = {}; Object.keys((v.settings.slotWeights || {})[wSlot] || {}).forEach(id => w[id] = 2); send({ slotWeights: { [wSlot]: w } }); };
+  if (q('wReset')) q('wReset').onclick = () => { const w = {}; Object.keys((v.settings.slotWeights || {})[wSlot] || {}).forEach(id => w[id] = 2); send({ slotWeights: { [wSlot]: w } }); };
   body.querySelectorAll('[data-ro]').forEach(i => i.onchange = () => send({ roleOpts: { [i.dataset.ro]: { [i.dataset.k]: i.type === 'checkbox' ? i.checked : +i.value } } }));
   body.querySelectorAll('[data-rx]').forEach(i => i.onchange = () => {
     const k = i.dataset.rx, cur = new Set((v.settings.randomExclude || {})[k] || []);
@@ -3421,7 +3561,7 @@ function lum(hex) { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >>
 const readCache = {};
 function readable(hex) {
   if (readCache[hex]) return readCache[hex];
-  const bgL = lum('#1d2027'); let c = hex, k = 0;
+  const bgL = lum('#252933'); let c = hex, k = 0;   // 가장 밝은 바탕(채팅 칸)에서도 4.5:1
   while ((lum(c) + .05) / (bgL + .05) < 4.5 && k < 1) { k += .05; c = blend('#ffffff', hex, k); }
   return (readCache[hex] = c);
 }
@@ -3470,7 +3610,13 @@ function phaseText(v) {
     case 'lastwords': return [d + '일차 저녁 (처형 방식)', who(v.exec && v.exec.target) + '이 처형 방식을 고르고 있습니다.', 'vote'];
     case 'farewell': return [d + '일차 저녁 (마지막 인사)', who(v.exec && v.exec.target) + '과 마지막으로 이야기할 시간입니다.', 'vote'];
     case 'execute': return [d + '일차 저녁 (처형)', '처형이 끝났습니다. 곧 밤이 됩니다.', 'vote'];
-    case 'night': return [n + '일차 밤', me && me.act ? '능력을 사용할 대상을 고르십시오.' : '밤이 깊었습니다. 아침을 기다리십시오.', 'night'];
+    case 'night': {   // 내 능력이 있으면: 무엇을 누를지, 고른 뒤엔 고른 대상과 바꿀 수 있다는 것
+      const A = me && me.act; if (!A) return [n + '일차 밤', '밤이 깊었습니다. 아침을 기다리십시오.', 'night'];
+      const pk = (me.myPicks || []).filter(Boolean);
+      const sub = pk.length ? '고른 대상: ' + pk.map(id => isMe(id) ? '<b class="you">나</b>' : cname(id) + '님').join(', ') + '. 밤이 끝나기 전까지 바꿀 수 있습니다.'
+        : A.two ? '참가자 줄의 버튼으로 두 사람을 고르십시오.' : '참가자 줄의 [' + esc(A.label || '능력') + '] 버튼으로 대상을 고르십시오.';
+      return [n + '일차 밤', sub, 'night'];
+    }
     case 'dawn': return [(d + 1) + '일차 새벽', '판정 중입니다. 사회자가 공개하면 밤사이 일이 들려옵니다.', 'dawn'];
     case 'resolve': return [(d + 1) + '일차 새벽', '밤사이 들려온 소리에 귀를 기울이십시오.', 'dawn'];
     case 'morning': return [d + '일차 아침', '밤사이 죽은 이들이 밝혀집니다.', 'morning'];
@@ -3492,7 +3638,7 @@ function plainText(t) { return String(t || '').replace(/\[\[p:([^\]]*)\]\](님)?
 const BG = { morning: 'morning', day: 'day', nick: 'day', vote: 'vote', defense: 'vote', judgment: 'vote', sentence: 'vote', lastwords: 'vote', farewell: 'vote', execute: 'vote', night: 'night', dawn: 'dawn', resolve: 'dawn' };
 let mobTab = 'todo', possOpen = false;
 // 두 명을 고르는 직업의 버튼 이름: [왼쪽, 오른쪽, 왼쪽 설명, 오른쪽 설명]
-const TWO_LABEL = { witch: ['조종', '대상', '직접 찾아가 조종할 사람', '조종당한 사람이 능력을 쓸 대상'], busDriver: ['태우기', '바꿀 자리', '먼저 태울 사람(이 집이 먼저 바뀜)', '그 사람과 자리를 바꿀 사람'] };
+const TWO_LABEL = { electro: ['감전 1', '감전 2', '전기를 흘려 둘 첫 번째 사람', '전기를 흘려 둘 두 번째 사람(고르지 않아도 됨)'], witch: ['조종', '대상', '직접 찾아가 조종할 사람', '조종당한 사람이 능력을 쓸 대상'], busDriver: ['태우기', '바꿀 자리', '먼저 태울 사람(이 집이 먼저 바뀜)', '그 사람과 자리를 바꿀 사람'] };
 let twoLocal = null;   // 오른쪽만 먼저 고른 경우 (서버에는 왼쪽을 고를 때 함께 보냄)
 function twoPicks() {
   const mp = (V && V.me && V.me.myPicks) || [], loc = twoLocal && V && twoLocal.key === (V.code || '') + ':' + V.dayNo ? twoLocal.id : null;
@@ -3512,6 +3658,7 @@ function renderGame() {
   const [title, sub, cls] = phaseText(v);
   $('phaseName').textContent = title; $('phaseName').className = 'phase ph-' + cls;
   $('phaseSub').innerHTML = sub;
+  $('game').classList.toggle('acting', !!(v.me && v.me.act && v.me.alive !== false) && ['vote', 'night'].includes(v.phase));   // PC: 고를 때는 참가자 상자를 위로
   $('roomInfo').textContent = `방 ${v.code} ${PROG[s.progress]} ${TALK[s.talk]}`;
   $('aliveCount').textContent = `생존 ${v.players.filter(p => p.alive).length}/${v.players.length}`;
   $('deadlockBadge').classList.toggle('hide', !v.deadlockDay);
@@ -3601,9 +3748,14 @@ function drawLetters() {
 }
 // 직업 색 (texts.js ROLE_COLOR, 한국판 색상 코드)
 function rcol(id) { return (TX.ROLE_COLOR || {})[id] || ''; }
+// 직업 세부 분류: 이름 옆에 [살인직] [방어직]처럼. 중립은 [중립 선] [중립 악] [중립 살인] (noNeutral: 세력 표시가 이미 옆에 있으면 중립은 생략)
+function catTags(r, noNeutral) {
+  const L = ['nb', 'ne', 'nk'].includes(r.faction) ? (noNeutral ? [] : [r.faction]) : r.cats;
+  return L.length ? ' <span class="cattag">' + L.map(c => '[' + esc(R.CAT_NAME[c]) + ']').join(' ') + '</span>' : '';
+}
 function rcolR(id) { const c = rcol(id); return c ? readable(c) : ''; }   // 어두운 배경에서 읽히게 밝힌 직업 색 (대비 4.5:1 이상)
 function rname(role) { const c = role && rcolR(role.id); return role ? `<span class="rn" ${c ? `style="color:${c}"` : ''}>${esc(role.name)}</span>` : ''; }
-function rpill(role) { const c = rcol(role.id); return `<span class="pill ${role.faction}" ${c ? `style="color:${c};border-color:${c}"` : ''}>${esc(role.name)}</span>`; }
+function rpill(role) { const c = rcol(role.id); return `<span class="pill ${role.faction}" ${c ? `style="color:${readable(c)};border-color:${c}"` : ''}>${esc(role.name)}</span>`; }
 // 서로 아는 세력(마피아, 이교도, 비밀조합): 직업 명단과 같은 모양으로 "직업 - 닉네임", 나는 (나), 죽으면 취소선과 (사망)
 const TEAM_FAC = { '마피아': 'mafia', '이교도': 'nk', '비밀조합': 'town' };
 function renderTeam() {
@@ -3630,7 +3782,7 @@ function renderSlots() {
   const v = V, sl = v.slots || [], done = v.slotDone || [];
   $('slotCount').textContent = sl.length + '슬롯';
   $('slotList').innerHTML = sl.map((x, i) => { const d = done[i];
-    return `<li class="${slotFaction(x) || (x === 'any' || x === 'anySafe' ? 'any' : '')} ${d ? 'done' : ''}"><span class="bar"></span><span class="nm" ${rcol(x) && !d ? `style="color:${rcol(x)}"` : ''}>${esc(R.slotLabel(x))}</span>${d ? '' : slotMark(slotNote(x, v.settings))}${d ? `<span class="by">${esc(nameOf(d.pid))} (${esc(d.role)})</span>` : ''}</li>`; }).join('');
+    return `<li class="${slotFaction(x) || (x === 'any' || x === 'anySafe' ? 'any' : '')} ${d ? 'done' : ''}"><span class="bar"></span><span class="nm" ${rcol(x) && !d ? `style="color:${rcolR(x)}"` : ''}>${esc(R.slotLabel(x))}</span>${d ? '' : slotMark(slotNote(x, v.settings))}${d ? `<span class="by">${esc(nameOf(d.pid))} (${esc(d.role)})</span>` : ''}</li>`; }).join('');
 }
 const QUILL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h9l4 4v12H5z"></path><path d="M8 11h6M8 14h5M8 17h3"></path><path d="M21 3c-3 1-6 4-7.5 8l1.5 1c3-2 5-5 6-9z"></path></svg>';
 function renderGrave() {
@@ -3671,8 +3823,8 @@ function renderRole() {
     const r = R.byId[me.role.id], f = me.role.faction;
     const win = TX.WIN.ROLE[r.id] || TX.WIN[f] || '';
     rc.className = 'panel rolecard mt mt-role ' + f;
-    rc.innerHTML = `<div class="rolename" ${rcol(me.role.id) ? `style="color:${rcolR(me.role.id)}"` : ''}>${esc(me.role.name)}</div>
-      <div style="margin-top:6px"><span class="pill ${f}">${esc(me.role.factionName)}</span>${r.cats.filter(c => !['nb', 'ne', 'nk'].includes(c)).map(c => `<span class="pill">${esc(R.CAT_NAME[c])}</span>`).join('')}</div>
+    rc.innerHTML = `<div class="rolename"><span ${rcol(me.role.id) ? `style="color:${rcolR(me.role.id)}"` : ''}>${esc(me.role.name)}</span>${catTags(r, true)}</div>
+      <div style="margin-top:6px"><span class="pill ${f}">${esc(me.role.factionName)}</span></div>
       <div class="roledesc">${esc(r.desc)}</div>
       <div class="roleline"><b>특성</b></div><ul class="traits">${roleTraits(r, v.settings).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       <div class="roleline crimes"><b>범죄</b><span>${esc(crimesOf(r.id))}</span></div>
@@ -3829,7 +3981,7 @@ function fitRows() {
   if (window.innerWidth > 860 || mobTab !== 'todo') { pl.style.removeProperty('--rowH'); return; }
   const n = V.players.length, top = pl.getBoundingClientRect().top + window.scrollY;
   const below = ($('voteBar').classList.contains('hide') ? 0 : 56) + 12 + 64 + 8;
-  const h = Math.max(28, Math.min(52, Math.floor((window.innerHeight - top - below) / n)));
+  const h = Math.max(44, Math.min(52, Math.floor((window.innerHeight - top - below) / n)));   // 44px 아래로는 줄이지 않음(손가락 터치 크기). 사람이 많으면 스크롤
   pl.style.setProperty('--rowH', h + 'px');
 }
 window.addEventListener('resize', () => { if (V && V.phase !== 'lobby') fitRows(); });
@@ -4029,7 +4181,7 @@ function renderChat() {
   renderMsgs($('msgs'), shown);
   $('chatIn').disabled = !can; $('chatSend').disabled = !can;
   $('chatIn').placeholder = can ? (chatTab === 'anon' ? '익명으로 마을 전체에 보냅니다' : chatTab.startsWith('w:') ? nameOf(chatTab.slice(2)) + '에게 귓속말' : '메시지')
-    : (v.me && v.me.silenced ? '협박당해 말할 수 없습니다' : v.settings.talk === 'voice' && (chatTab === 'all' || chatTab === 'gen') ? '음성 모드: 말로 대화하세요' : '지금은 쓸 수 없습니다');
+    : (v.me && v.me.silenced ? '협박당해 말할 수 없습니다' : v.settings.talk === 'voice' && (chatTab === 'all' || chatTab === 'gen') ? '음성 모드: 말로 대화하세요' : v.phase === 'night' ? '밤에는 이 채팅을 쓸 수 없습니다' : '지금은 이 채팅을 쓸 수 없습니다');
 }
 // 내 채팅은 닉네임 앞에 ▶, 이름은 사람별 색상
 // 대기실에서 이름을 누르면: 그 사람이 가진 칭호 모두 (나중에 업적으로 받는 칭호도 여기에)
@@ -4038,7 +4190,7 @@ function showTitles(pid) {
   const list = p.titles || [];
   openModal(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${pchip(p)}님의 프로필</h2><button class="x" data-close="1" aria-label="닫기">✕</button></div>
     <h3 class="profh">칭호</h3>
-    ${list.length ? `<div class="small muted">${p.title ? '지금 다는 칭호: ' + esc(p.title) : '지금 다는 칭호는 없습니다.'}</div><div class="titlelist">${list.map(t => `<span class="ptitle">${esc(t)}</span>`).join('')}</div>`
+    ${list.length ? `<div class="small muted">${p.title ? '착용 중인 칭호: ' + esc(p.title) : '착용 중인 칭호가 없습니다.'}</div><div class="titlelist">${list.map(t => `<span class="ptitle">${esc(t)}</span>`).join('')}</div>`
       : `<p class="muted">${p.title === undefined && !p.titles ? '계정에 로그인하지 않았거나 ' : ''}가진 칭호가 없습니다.</p>`}
     <h3 class="profh">업적</h3><div id="profAch"><p class="muted small">불러오는 중</p></div>`, 'profbox');
   call('profile', { room: V && V.code, pid }).then(r => {
@@ -4074,10 +4226,10 @@ function titlePanel(a) {
   const cur = a.title || '', N = MafiaAccounts.ROLE_TITLE_WINS, all = titleEntries(a);
   const show = all.filter(t => titleShow === 'all' || t.st === titleShow);
   const row = t => `<li class="achrow trow ag-${t.group} ${t.st === 'done' ? 'ok' : ''} ${cur === t.id ? 'cur' : ''}"><div class="achmain"><span class="ptitle tbig ${t.st === 'done' ? '' : 'off'}">${esc(t.name)}</span><span class="small muted">${esc(t.sub)}</span></div>
-    <div class="achside">${t.st === 'done' ? (cur === t.id ? '<span class="achdone">다는 중</span>' : `<button class="subtle" data-settitle="${esc(t.id)}">달기</button>`) : t.prog ? `<span class="achprog">${t.prog}</span>` : '<span class="small muted">미획득</span>'}</div></li>`;
+    <div class="achside">${t.st === 'done' ? (cur === t.id ? '<span class="achdone">착용 중</span>' : `<button class="subtle" data-settitle="${esc(t.id)}">착용</button>`) : t.prog ? `<span class="achprog">${t.prog}</span>` : '<span class="small muted">미획득</span>'}</div></li>`;
   const sec = (k, h) => { const L = show.filter(t => t.kind === k); return L.length ? `<h3>${h} <span class="small muted">${all.filter(t => t.kind === k && t.st === 'done').length}/${all.filter(t => t.kind === k).length}</span></h3><ul class="achlist">${L.map(row).join('')}</ul>` : ''; };
   const curName = (a.titles || []).find(t => t.id === cur);
-  return `<div class="tcur"><div><span class="small muted">지금 다는 칭호</span><div>${curName ? `<span class="ptitle tbig">${esc(curName.name)}</span>` : '<span class="muted">없음</span>'}<b class="tnick">${esc(a.nick)}</b></div></div>${cur ? '<button class="subtle" data-settitle="">떼기</button>' : ''}</div>
+  return `<div class="tcur"><div><span class="small muted">착용 중인 칭호</span><div>${curName ? `<span class="ptitle tbig">${esc(curName.name)}</span>` : '<span class="muted">없음</span>'}<b class="tnick">${esc(a.nick)}</b></div></div>${cur ? '<button class="subtle" data-settitle="">해제</button>' : ''}</div>
     <p class="small muted">칭호는 사지 않고 얻습니다. 달성한 업적은 모두 칭호가 되고(직업 첫 승리 업적은 그 직업 이름), 한 직업으로 ${N}번 이기면 그 직업 칭호가 생깁니다. 고른 칭호는 대기실 채팅과 순위표에서 닉네임 앞에 보이고, 게임 안에서는 보이지 않습니다.</p>
     ${sec('ach', '업적 칭호') + sec('role', '직업 칭호') || '<p class="muted">해당하는 칭호가 없습니다.</p>'}`;
 }
@@ -4126,7 +4278,7 @@ function renderMsgs(el, list) {
     const lp = V && V.phase === 'lobby' && m.pid && pOf(m.pid);   // 대기실 채팅: 칭호를 이름 앞에, 이름을 누르면 칭호 목록
     const nameHtml = m.color != null ? (m.pid && pOf(m.pid) ? pchip(pOf(m.pid), m.name) : chip(m.name, m.color)) : esc(m.name);
     return `<div class="m ${m.ctag ? 'tagged ' + m.ctagCls : ''} ${m.anon ? 'anon' : ''} ${m.court === 'judge' ? 'judge' : m.court === 'anon' ? 'plain' : ''} ${mine && !m.court ? 'me' : ''}">${m.ctag ? `<span class="ctag">${esc(m.ctag)}</span>` : ''}<b>${mine ? '▶ ' : ''}${lp && lp.title ? `<span class="ptitle pre">${esc(lp.title)}</span>` : ''}${lp ? `<button class="tname" data-titles="${m.pid}">${nameHtml}</button>` : nameHtml}</b>${esc(m.text)}</div>`;
-  }).join('') || '<div class="muted small">메시지가 없습니다</div>';
+  }).join('') || '<div class="muted small">아직 메시지가 없습니다</div>';
   if (atBottom) el.scrollTop = el.scrollHeight;
   drawPending(el);
 }
@@ -4162,11 +4314,11 @@ async function saveWill() { willTimer = null; const r = await act('will', { text
 function roleIcons(list, big) {
   return list.map(x => { const id = x.id || x, r = R.byId[id], mx = x.max || 1;
     const c = rcol(id);
-    return `<span class="ricon ${big ? 'big' : ''} ${r.faction}" ${c ? `style="color:${c};border-color:${c}"` : ''} tabindex="0" data-r="${id}" data-max="${mx}" aria-label="${esc(r.name)} 최대 ${mx}명">${esc(r.abbr || r.name.slice(0, 2))}${mx > 1 ? `<span class="mx">×${mx}</span>` : ''}</span>`; }).join('');
+    return `<span class="ricon ${big ? 'big' : ''} ${r.faction}" ${c ? `style="color:${readable(c)};border-color:${c}"` : ''} tabindex="0" data-r="${id}" data-max="${mx}" aria-label="${esc(r.name)} 최대 ${mx}명">${esc(r.abbr || r.name.slice(0, 2))}${mx > 1 ? `<span class="mx">×${mx}</span>` : ''}</span>`; }).join('');
 }
 function tipHtml(id, mx) {
   const r = R.byId[id], s = V ? V.settings : null;
-  return `<b ${rcol(r.id) ? `style="color:${rcolR(r.id)}"` : ''}>${esc(r.name)}</b>${mx ? ` <span class="small muted">(이번 판 최대 ${mx}명)</span>` : ''} <span class="badge ${r.faction}">${esc(R.FACTION_NAME[r.faction])}</span> ${r.cats.map(c => `<span class="badge">${esc(R.CAT_NAME[c])}</span>`).join(' ')}${r.unique ? ' <span class="badge">한 판에 1명</span>' : ''}
+  return `<b ${rcol(r.id) ? `style="color:${rcolR(r.id)}"` : ''}>${esc(r.name)}</b>${catTags(r, true)}${mx ? ` <span class="small muted">(이번 판 최대 ${mx}명)</span>` : ''} <span class="badge ${r.faction}">${esc(R.FACTION_NAME[r.faction])}</span>${r.unique ? ' <span class="badge">한 판에 1명</span>' : ''}
     <div style="margin-top:6px">${esc(r.desc)}</div>${s ? `<ul>${roleTraits(r, s).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${roleWinCrime(r)}`;
 }
 // 승리 조건과 남을 수 있는 범죄 기록(생기는 조건). 직업 도감, 등장 가능 직업 설명에 함께
@@ -4244,7 +4396,7 @@ if (DEMO) {
     let i = 0; const step = () => { if (i >= SHOW.length) return; const ms = play(SHOW[i++]); showTimer = setTimeout(step, ms + 200); }; step();
   };
   $('demoReset').onclick = () => { stop(); Demo.reset(); session = null; V = null; show('home'); };
-  $('hName').value = '나';
+  $('homeName').value = '나';
   document.querySelector('#home h1').textContent = '마피아 (데모)';
   $('joinPanel').innerHTML = '<h2>데모 안내</h2><div class="muted small">서버 없이 이 화면 안에서만 돌아갑니다. 방을 만들면 봇 7명이 들어옵니다. 위쪽 "보는 사람"으로 다른 사람 시점을 볼 수 있고, "봇들 행동시키기"로 닉네임 확정, 투표, 밤 능력, 채팅을 시킬 수 있습니다.</div>';
   show('home');

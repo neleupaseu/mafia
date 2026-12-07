@@ -52,7 +52,7 @@ var MafiaRoles = (function () {
       desc: '밤에 두 명의 자리를 바꾼다. 한쪽에게 오는 능력이 다른 쪽에게 간다. 첫 번째로 고른 집은 버스가 먼저 차지하고, 두 번째 집이나 버스기사 자신을 노린 차단은 버스보다 먼저라 막히면 자리를 바꾸지 못한다. 마녀에게 조종당하면 그날 밤 능력이 무효가 된다. 바꾼 탓에 살인직이 자기 공격에 죽으면 로드킬이다.', opts: [b('self', '자기 자신 선택 가능', true)] },
     { id: 'bodyguard', abbr: '경호', name: '경호원', faction: 'town', cats: ['protect', 'killing'],
       desc: '밤에 한 명을 지킨다. 그 사람이 공격받으면 공격자와 싸워 둘 다 죽는다. 자경대원, 조합장의 처단, 퇴역군인의 경계 사격도 막는다. 처형, 자살, 방화, 저주는 막지 못한다.',
-      opts: [b('ignoreImmune', '강력한 반격(밤 무적 무시)', true), b('unhealable', '의사 치료 불가', true), b('blockConvert', '대상의 개종 막기', false), b('blockRecruit', '대상의 영입 막기', false)] },
+      opts: [b('ignoreImmune', '강력한 반격(밤 무적 무시)', true), b('unhealable', '의사에게 치료 받지 못함', true), b('blockConvert', '대상의 개종 막기', false), b('blockRecruit', '대상의 영입 막기', false)] },
     { id: 'vigilante', abbr: '자경', name: '자경대원', faction: 'town', cats: ['killing'],
       desc: '밤에 한 명을 공격한다(기본 공격).', opts: [n('shots', '공격 횟수', 2, 0, 4), b('guiltSuicide', '시민을 쏘면 죄책감에 자살', true), b('firstNight', '첫날 밤에도 공격 가능', false)] },
     { id: 'jailor', abbr: '간수', name: '간수', faction: 'town', cats: ['killing', 'power'],
@@ -169,4 +169,5 @@ var MafiaRoles = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = MafiaRoles;
 
-;if (typeof window !== 'undefined') (window.MAFIA_BUILDS = window.MAFIA_BUILDS || {})['roles'] = 'f61f3396';
+
+;if (typeof window !== 'undefined') (window.MAFIA_BUILDS = window.MAFIA_BUILDS || {})['roles'] = 'b671ed0d';

@@ -221,13 +221,13 @@ var MafiaTexts = (function () {
     DEFENSE: ['', '밤에 기본 방어.', '밤에 강력한 방어.', '밤에 절대 방어.'],
     unique: '한 판에 한 명만 등장 가능.', anonSpeak: '밤에 익명으로 마을 전체에 발언 가능.', chatOnly: '채팅 모드에서만 등장.',
     none: '특별한 특성 없음.',
-    ROLE: { marshal: '의사 치료 불가.', mason: '이교도에게 개종되지 않음.', jailor: '낮에 처형이 있던 날 밤에는 가두기 불가.', kidnapper: '낮에 처형이 있던 날 밤에는 납치 불가.' },
+    ROLE: { marshal: '의사에게 치료 받지 못함.', mason: '이교도에게 개종되지 않음.', jailor: '낮에 처형이 있던 날 밤에는 가두기 불가.', kidnapper: '낮에 처형이 있던 날 밤에는 납치 불가.' },
     // 직업별 세부 설정을 문장으로: 'role.key': [켜짐 또는 숫자({n}), 꺼짐 또는 0일 때]. 빈 문자열이면 쓰지 않음.
     // 방어 설정(nightImmune, defense)은 위 DEFENSE 문장으로 대신한다. 모든 마피아 공통 toMafioso 는 '*.toMafioso'
     OPT: {
       '*.toMafioso': ['마피아 중 혼자 남으면 마피아 일원이 됨.', '마피아 중 혼자 남아도 직업 유지.'],
       'mayor.extraVotes': ['정체 공개 후 투표 시 {n}표 추가.', ''],
-      'mayor.healable': ['정체 공개 후에도 의사 치료 가능.', '정체 공개 후 의사 치료 불가.'],
+      'mayor.healable': ['정체 공개 후에도 의사에게 치료 받을 수 있음.', '정체 공개 후 의사에게 치료 받지 못함.'],
       'mayor.loseOnConvert': ['개종이나 회계를 당하면 추가 투표권 상실.', '개종이나 회계를 당해도 추가 투표권 유지.'],
       'marshal.uses': ['집단처형 선포 {n}회 가능.', '집단처형 선포 횟수 무제한.'],
       'marshal.maxLynch': ['집단처형 날 최대 {n}명 처형.', ''],
@@ -262,7 +262,7 @@ var MafiaTexts = (function () {
       'escort.recruitToConsort': ['영입되면 매춘부가 됨.', '영입되면 직업 그대로 마피아 편이 됨.'],
       'busDriver.self': ['자기 자신 선택 가능.', '자기 자신 선택 불가.'],
       'bodyguard.ignoreImmune': ['밤 무적 공격자도 반격으로 죽임.', '밤 무적 공격자는 죽이지 못함.'],
-      'bodyguard.unhealable': ['의사 치료 불가.', '의사 치료 가능.'],
+      'bodyguard.unhealable': ['의사에게 치료 받지 못함.', '의사에게 치료 받을 수 있음.'],
       'bodyguard.blockConvert': ['지키는 대상의 개종을 막음.', '지켜도 개종은 막지 못함.'],
       'bodyguard.blockRecruit': ['지키는 대상의 영입을 막음.', '지켜도 영입은 막지 못함.'],
       'vigilante.shots': ['총알 {n}발.', '총알 무제한.'],
@@ -752,4 +752,5 @@ var MafiaTexts = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = MafiaTexts;
 
-;if (typeof window !== 'undefined') (window.MAFIA_BUILDS = window.MAFIA_BUILDS || {})['texts'] = 'f61f3396';
+
+;if (typeof window !== 'undefined') (window.MAFIA_BUILDS = window.MAFIA_BUILDS || {})['texts'] = 'b671ed0d';
